@@ -1,0 +1,1 @@
+{"description": "a prefixed mj-* element in a column is a raw node with its prefix, not the component (B11)"}

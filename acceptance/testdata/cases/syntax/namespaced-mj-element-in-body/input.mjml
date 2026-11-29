@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <x:mj-text color="red">x</x:mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

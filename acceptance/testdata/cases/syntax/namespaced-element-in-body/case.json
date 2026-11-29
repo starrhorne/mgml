@@ -1,1 +1,1 @@
-{"description": "prefixed element in mj-body: the node keeps only the local name"}
+{"description": "a prefixed element directly in mj-body keeps its prefix (B11)"}

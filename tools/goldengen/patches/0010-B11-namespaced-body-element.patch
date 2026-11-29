@@ -1,0 +1,155 @@
+diff --git a/packages/mrml-core/src/mj_body/parse.rs b/packages/mrml-core/src/mj_body/parse.rs
+index 2228f72..f22edbb 100644
+--- a/packages/mrml-core/src/mj_body/parse.rs
++++ b/packages/mrml-core/src/mj_body/parse.rs
+@@ -34,10 +34,53 @@ impl ParseElement<Node<MjBodyChild>> for MrmlParser<'_> {
+         cursor: &mut MrmlCursor<'a>,
+         tag: StrSpan<'a>,
+     ) -> Result<Node<MjBodyChild>, Error> {
+-        let tag = tag.to_string();
++        self.parse_body_node(cursor, tag.as_str(), tag.to_string())
++    }
++}
++
++/// The name kept for a raw element: its local name with its namespace
++/// prefix, if any (`o:p`).
++fn qualified_name(prefix: &StrSpan<'_>, local: &StrSpan<'_>) -> String {
++    if prefix.is_empty() {
++        local.to_string()
++    } else {
++        format!("{prefix}:{local}")
++    }
++}
++
++impl MrmlParser<'_> {
++    /// Parses a body element whose start tag name has been read. An element
++    /// with a namespace prefix is always a raw node that keeps its prefix,
++    /// never an mj-* component.
++    pub(crate) fn parse_body_child<'a>(
++        &self,
++        cursor: &mut MrmlCursor<'a>,
++        prefix: StrSpan<'a>,
++        local: StrSpan<'a>,
++    ) -> Result<MjBodyChild, Error> {
++        if prefix.is_empty() {
++            self.parse(cursor, local)
++        } else {
++            let tag = qualified_name(&prefix, &local);
++            Ok(MjBodyChild::Node(self.parse_body_node(
++                cursor,
++                local.as_str(),
++                tag,
++            )?))
++        }
++    }
++
++    /// Parses a raw element: `local` is its local name (for the void element
++    /// check), `tag` the name to keep.
++    fn parse_body_node(
++        &self,
++        cursor: &mut MrmlCursor<'_>,
++        local: &str,
++        tag: String,
++    ) -> Result<Node<MjBodyChild>, Error> {
+         let attributes = parse_attributes_map(cursor)?;
+         let ending = cursor.assert_element_end()?;
+-        if ending.empty || is_void_element(tag.as_str()) {
++        if ending.empty || is_void_element(local) {
+             return Ok(Node {
+                 tag,
+                 attributes,
+@@ -68,10 +111,40 @@ impl AsyncParseElement<Node<MjBodyChild>> for AsyncMrmlParser {
+         cursor: &mut MrmlCursor<'a>,
+         tag: StrSpan<'a>,
+     ) -> Result<Node<MjBodyChild>, Error> {
+-        let tag = tag.to_string();
++        self.async_parse_body_node(cursor, tag.as_str(), tag.to_string())
++            .await
++    }
++}
++
++#[cfg(feature = "async")]
++impl AsyncMrmlParser {
++    /// See [`MrmlParser::parse_body_child`].
++    pub(crate) async fn async_parse_body_child<'a>(
++        &self,
++        cursor: &mut MrmlCursor<'a>,
++        prefix: StrSpan<'a>,
++        local: StrSpan<'a>,
++    ) -> Result<MjBodyChild, Error> {
++        if prefix.is_empty() {
++            self.async_parse(cursor, local).await
++        } else {
++            let tag = qualified_name(&prefix, &local);
++            Ok(MjBodyChild::Node(
++                self.async_parse_body_node(cursor, local.as_str(), tag)
++                    .await?,
++            ))
++        }
++    }
++
++    async fn async_parse_body_node(
++        &self,
++        cursor: &mut MrmlCursor<'_>,
++        local: &str,
++        tag: String,
++    ) -> Result<Node<MjBodyChild>, Error> {
+         let attributes = parse_attributes_map(cursor)?;
+         let ending = cursor.assert_element_end()?;
+-        if ending.empty || is_void_element(tag.as_str()) {
++        if ending.empty || is_void_element(local) {
+             return Ok(Node {
+                 tag,
+                 attributes,
+@@ -170,7 +243,7 @@ impl ParseChildren<Vec<MjBodyChild>> for MrmlParser<'_> {
+                     result.push(MjBodyChild::Text(Text::from(inner.text.as_str())));
+                 }
+                 MrmlToken::ElementStart(inner) => {
+-                    result.push(self.parse(cursor, inner.local)?);
++                    result.push(self.parse_body_child(cursor, inner.prefix, inner.local)?);
+                 }
+                 // A void element is never open, so its end tag is stray: like
+                 // browsers (and mjml, which passes it through), read `</br>` as
+@@ -214,7 +287,10 @@ impl AsyncParseChildren<Vec<MjBodyChild>> for AsyncMrmlParser {
+                     result.push(MjBodyChild::Text(Text::from(inner.text.as_str())));
+                 }
+                 MrmlToken::ElementStart(inner) => {
+-                    result.push(self.async_parse(cursor, inner.local).await?);
++                    result.push(
++                        self.async_parse_body_child(cursor, inner.prefix, inner.local)
++                            .await?,
++                    );
+                 }
+                 // A void element is never open, so its end tag is stray: like
+                 // browsers (and mjml, which passes it through), read `</br>` as
+diff --git a/packages/mrml-core/src/mjml/parse.rs b/packages/mrml-core/src/mjml/parse.rs
+index 71157f9..0f23c41 100644
+--- a/packages/mrml-core/src/mjml/parse.rs
++++ b/packages/mrml-core/src/mjml/parse.rs
+@@ -81,6 +81,12 @@ impl ParseChildren<MjmlChildren> for MrmlParser<'_> {
+                 MrmlToken::Comment(_) => {
+                     // ignoring comment on purpose
+                 }
++                // mjml ignores a namespaced element (never an mj-* component).
++                MrmlToken::ElementStart(start) if !start.prefix.is_empty() => {
++                    cursor.add_warning(WarningKind::UnexpectedElement, start.span);
++                    let _: MjBodyChild =
++                        self.parse_body_child(cursor, start.prefix, start.local)?;
++                }
+                 MrmlToken::ElementStart(start) => match start.local.as_str() {
+                     MJ_HEAD => {
+                         children.head = Some(self.parse(cursor, start.local)?);
+@@ -168,6 +174,13 @@ impl AsyncParseChildren<MjmlChildren> for AsyncMrmlParser {
+                 MrmlToken::Comment(_) => {
+                     // ignoring comment on purpose
+                 }
++                // mjml ignores a namespaced element (never an mj-* component).
++                MrmlToken::ElementStart(start) if !start.prefix.is_empty() => {
++                    cursor.add_warning(WarningKind::UnexpectedElement, start.span);
++                    let _: MjBodyChild = self
++                        .async_parse_body_child(cursor, start.prefix, start.local)
++                        .await?;
++                }
+                 MrmlToken::ElementStart(start) => match start.local.as_str() {
+                     MJ_HEAD => {
+                         children.head = Some(self.async_parse(cursor, start.local).await?);
