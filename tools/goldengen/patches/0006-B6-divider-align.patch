@@ -1,0 +1,22 @@
+diff --git a/packages/mrml-core/src/mj_divider/render.rs b/packages/mrml-core/src/mj_divider/render.rs
+index badcef4..ec21553 100644
+--- a/packages/mrml-core/src/mj_divider/render.rs
++++ b/packages/mrml-core/src/mj_divider/render.rs
+@@ -4,7 +4,7 @@ use crate::prelude::render::*;
+ 
+ impl<'root> Renderer<'root, MjDivider, ()> {
+     fn set_style_p_without_width<'t>(&self, tag: Tag<'t>) -> Tag<'t> {
+-        let margin = match self.raw_attribute("align") {
++        let margin = match self.attribute("align") {
+             Some("left") => "0px",
+             Some("right") => "0px 0px 0px auto",
+             _ => "0px auto",
+@@ -59,7 +59,7 @@ impl<'root> Renderer<'root, MjDivider, ()> {
+     fn render_after(&self, buf: &mut RenderBuffer) -> Result<(), Error> {
+         let table = self
+             .set_style_outlook(Tag::table_presentation())
+-            .add_attribute("align", self.raw_attribute("align").unwrap_or("center"))
++            .add_attribute("align", self.attribute("align").unwrap_or("center"))
+             .maybe_add_attribute("width", self.get_outlook_width().map(|v| v.to_string()));
+         let tr = Tag::tr();
+         let td = Tag::td()
