@@ -1,0 +1,27 @@
+diff --git a/packages/mrml-core/src/prelude/render/mod.rs b/packages/mrml-core/src/prelude/render/mod.rs
+index e6c5fac..0d75c9b 100644
+--- a/packages/mrml-core/src/prelude/render/mod.rs
++++ b/packages/mrml-core/src/prelude/render/mod.rs
+@@ -142,14 +142,18 @@ pub(crate) trait Render<'root> {
+         Pixel::new(left + right)
+     }
+ 
++    /// The width of a border shorthand (`4px solid red`), like
++    /// [`Self::get_border_left`].
+     fn get_inner_border_left(&self) -> Option<Pixel> {
+-        self.attribute_as_pixel("inner-border-left")
+-            .or_else(|| self.attribute_as_spacing("inner-border").map(|s| s.left()))
++        self.attribute("inner-border-left")
++            .and_then(Pixel::from_border)
++            .or_else(|| self.attribute("inner-border").and_then(Pixel::from_border))
+     }
+ 
+     fn get_inner_border_right(&self) -> Option<Pixel> {
+-        self.attribute_as_pixel("inner-border-right")
+-            .or_else(|| self.attribute_as_spacing("inner-border").map(|s| s.right()))
++        self.attribute("inner-border-right")
++            .and_then(Pixel::from_border)
++            .or_else(|| self.attribute("inner-border").and_then(Pixel::from_border))
+     }
+ 
+     fn get_padding_top(&self) -> Option<Pixel> {
