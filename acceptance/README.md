@@ -376,7 +376,6 @@ to false; the flags in parentheses are the false ones. Their `fromjson` /
 `reparse.dense` ops are skipped. goldengen prints the list at the end of every
 run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly.
 
-- `head/mj-font/unknown-attribute` (json): an mj-font with empty name/href serializes as `{"type":"mj-font"}`, which mrml cannot deserialize (B13).
 - `head/mj-font/href-with-double-quote` (print_dense): the printer writes the `"` in the href as `&quot;`, which the parser keeps; the `<link href>` renders the same, but the `@import url(...)` (not an attribute, written verbatim) then contains `&quot;`.
 - `include/body/open-close-space-no-load` (print_dense): the printer drops mj-include children; reparsing the print tries to load the file (B14).
 - `include/body/with-children-no-load` (print_dense): mj-include children dropped by the printer (B14).
@@ -388,7 +387,6 @@ run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly
 - `json/body/mj-text-markup-in-string` (print_dense): text is printed without escaping, so `<` in it is reparsed as markup.
 - `json/body/void-node-with-children` (print_dense): a void element with children cannot be reproduced by the parser.
 - `json/head/mj-element-no-name` (print_dense): an mj-attributes element without a name prints as `< color="red" />`.
-- `json/head/mj-font-empty-fields` (json): `{"name":"","href":""}` serializes as `{"type":"mj-font"}`, which cannot be decoded again (B13).
 - `json/head/mj-style-multiline` (print_dense): the printer trims and joins mj-style lines, which changes the CSS text.
 - `json/include/body-css-type-becomes-node` (print_dense): decoded as a generic node; its print `<mj-include type="css">` in mj-body is an `invalid-attribute` error when reparsed.
 - `json/include/body-html` (print_dense): resolved include children are not printed; reparsing without a loader fails (B14).

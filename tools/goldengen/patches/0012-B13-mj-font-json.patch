@@ -1,0 +1,16 @@
+diff --git a/packages/mrml-core/src/mj_font/json.rs b/packages/mrml-core/src/mj_font/json.rs
+index 7fe3217..c401c5e 100644
+--- a/packages/mrml-core/src/mj_font/json.rs
++++ b/packages/mrml-core/src/mj_font/json.rs
+@@ -8,8 +8,10 @@ impl MjFontAttributes {
+ }
+ 
+ impl JsonAttributes for MjFontAttributes {
++    /// Always serialized: deserialization requires the attributes, so an
++    /// mj-font with empty name and href must keep them to round-trip.
+     fn has_attributes(&self) -> bool {
+-        !self.name.is_empty() || !self.href.is_empty()
++        true
+     }
+ 
+     fn try_from_serde<Err: serde::de::Error>(this: Option<Self>) -> Result<Self, Err>

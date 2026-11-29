@@ -3,7 +3,7 @@
   "preview": null,
   "warnings": [],
   "roundtrip": {
-    "json": false,
+    "json": true,
     "print_dense": true
   }
 }
