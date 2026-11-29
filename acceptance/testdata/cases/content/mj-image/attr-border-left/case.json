@@ -1,1 +1,1 @@
-{"description": "border-left is not styled (mrml reads attribute left)"}
+{"description": "border-left is styled on the img and subtracted from its width (B5)"}
