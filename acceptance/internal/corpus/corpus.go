@@ -41,6 +41,7 @@ const (
 	GoldenDense      = "print.dense.mjml"
 	GoldenPretty     = "print.pretty.mjml"
 	GoldenMrmlError  = "mrml_error.json"
+	GoldenRenderErr  = "render_error.json"
 	goldenRenderPref = "render."
 	goldenRenderSuf  = ".html"
 )
@@ -194,8 +195,8 @@ func (m *Manifest) Validate(jsonInput bool) []string {
 	if m.Expect != nil {
 		expect = *m.Expect
 	}
-	if expect != "ok" && expect != "error" {
-		add("expect: %q (want \"ok\" or \"error\")", expect)
+	if expect != "ok" && expect != "error" && expect != "render-error" {
+		add("expect: %q (want \"ok\", \"error\" or \"render-error\")", expect)
 	}
 	if m.Loader != nil {
 		if jsonInput {
@@ -220,6 +221,9 @@ func (m *Manifest) Validate(jsonInput bool) []string {
 		}
 	} else if m.Error != nil {
 		add("error: only allowed when expect is \"error\"")
+	}
+	if expect == "render-error" && m.Compare != nil {
+		add("compare: not allowed when expect is \"render-error\"")
 	}
 	if m.Renders != nil {
 		if len(m.Renders) == 0 {
@@ -412,6 +416,12 @@ type Case struct {
 // ExpectError reports whether the case expects a parse error.
 func (c *Case) ExpectError() bool { return c.Manifest.Expect != nil && *c.Manifest.Expect == "error" }
 
+// ExpectRenderError reports whether the case parses but every render variant
+// must fail (expect "render-error").
+func (c *Case) ExpectRenderError() bool {
+	return c.Manifest.Expect != nil && *c.Manifest.Expect == "render-error"
+}
+
 // Renders returns the render variants (the default variant when absent).
 func (c *Case) Renders() []RenderVariant {
 	if c.Manifest.Renders == nil {
@@ -431,8 +441,12 @@ func (c *Case) ExpectedGoldenFiles() []string {
 		return []string{GoldenMrmlError}
 	}
 	files := []string{GoldenParse, GoldenAST, GoldenDense, GoldenPretty}
-	for _, r := range c.Renders() {
-		files = append(files, GoldenRender(r.Name))
+	if c.ExpectRenderError() {
+		files = append(files, GoldenRenderErr)
+	} else {
+		for _, r := range c.Renders() {
+			files = append(files, GoldenRender(r.Name))
+		}
 	}
 	sort.Strings(files)
 	return files

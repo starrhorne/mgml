@@ -15,8 +15,12 @@ func TestAcceptance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range c.Problems() {
-		t.Logf("%v", p) // the affected cases fail in their own subtests
+	// Corpus load problems fail in their own "load" subtests (see Run).
+	// Cases the fake could not index (e.g. two cases with the same input
+	// and loader but disagreeing expectations) fail here; they are also
+	// reported per case by TestCorpusIntegrity.
+	for _, p := range c.Skipped() {
+		t.Errorf("%v", p)
 	}
 	acceptance.Run(t, c)
 }

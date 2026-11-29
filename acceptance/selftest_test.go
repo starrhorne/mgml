@@ -53,18 +53,22 @@ func (m *mutant) MultiLoader(r []mgml.LoaderRoute) mgml.IncludeLoader { return m
 
 type mutDoc struct {
 	acceptance.Document
-	render  func(string) string
-	title   func(string, bool) (string, bool)
-	preview func(string, bool) (string, bool)
-	json    func([]byte) []byte
-	dense   func(string) string
-	pretty  func(string) string
+	render    func(string) string
+	renderErr func(error) (string, error) // applied when Render fails
+	title     func(string, bool) (string, bool)
+	preview   func(string, bool) (string, bool)
+	json      func([]byte) []byte
+	dense     func(string) string
+	pretty    func(string) string
 }
 
 func (d *mutDoc) Render(o mgml.RenderOptions) (string, error) {
 	s, err := d.Document.Render(o)
 	if d.render != nil && err == nil {
 		s = d.render(s)
+	}
+	if d.renderErr != nil && err != nil {
+		s, err = d.renderErr(err)
 	}
 	return s, err
 }
@@ -173,7 +177,10 @@ func appendX(s string, ok bool) (string, bool) {
 
 func mutations() []mutation {
 	renderTargets := func(cs *corpus.Case, g *corpus.ParseGolden, op string) bool {
-		return okCase(cs) && isRenderOp(op)
+		return okCase(cs) && !cs.ExpectRenderError() && isRenderOp(op)
+	}
+	renderErrTargets := func(cs *corpus.Case, g *corpus.ParseGolden, op string) bool {
+		return cs.ExpectRenderError() && isRenderOp(op)
 	}
 	hasWarnings := func(cs *corpus.Case, g *corpus.ParseGolden, op string) bool {
 		return okCase(cs) && op == "warnings" && g != nil && len(g.Warnings) > 0
@@ -191,6 +198,9 @@ func mutations() []mutation {
 				return string(b)
 			}
 		}), renderTargets},
+		{"render-succeeds-on-render-error", docMutation(func(d *mutDoc) {
+			d.renderErr = func(error) (string, error) { return "<!doctype html><html></html>", nil }
+		}), renderErrTargets},
 		{"html-panic", docMutation(func(d *mutDoc) { d.render = func(string) string { panic("mutant render panic") } }), renderTargets},
 		{"warnings-drop-last", func(c acceptance.Compiler) acceptance.Compiler {
 			return &mutant{inner: c, parse: func(d acceptance.Document, w []mgml.Warning, err error) (acceptance.Document, []mgml.Warning, error) {

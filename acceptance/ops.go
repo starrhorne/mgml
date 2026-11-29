@@ -217,6 +217,15 @@ func checkMetaValue(r reporter, what string, doc Document, get func(Document) (s
 // compareRender compares rendered HTML with a golden under the case's mode.
 func (cr *caseRun) compareRender(r reporter, opName string, doc Document, rv corpus.RenderVariant) {
 	r.Helper()
+	if cr.cs.ExpectRenderError() {
+		// mrml fails to render this document (golden/render_error.json);
+		// the implementation must fail too. The error value is not checked.
+		if got, err := doc.Render(rv.Options.ToOptions()); err == nil {
+			cr.dump(opName, []byte(got))
+			r.Errorf("render %q succeeded, want an error (mrml fails to render this document, see golden/%s)", rv.Name, corpus.GoldenRenderErr)
+		}
+		return
+	}
 	want, ok := cr.readGolden(r, corpus.GoldenRender(rv.Name))
 	if !ok {
 		return
@@ -296,7 +305,8 @@ func (cr *caseRun) comparePrint(r reporter, opName, golden string, doc Document,
 }
 
 // checkFromJSON: FromJSON(golden ast.json) must give back the same JSON,
-// render the first variant identically and keep title and preview.
+// render the first variant identically (or fail to render it, for
+// render-error cases) and keep title and preview.
 func (cr *caseRun) checkFromJSON(r reporter) {
 	ast, ok := cr.readGolden(r, corpus.GoldenAST)
 	if !ok {

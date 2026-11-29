@@ -1,0 +1,8 @@
+{
+  "description": "mrml bug: with thumbnails hidden the radio fragment still fails on a comment child",
+  "expect": "render-error",
+  "renders": [
+    {"name": "default", "options": {}},
+    {"name": "nocomments", "options": {"disable_comments": true}}
+  ]
+}

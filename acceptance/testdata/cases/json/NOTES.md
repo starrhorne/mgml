@@ -84,3 +84,10 @@ counterpart that differs only in the field under test (for example
   carousel's radio/thumbnail loop calls `render_fragment` on every child, comments
   included. Rendering errors are not part of the contract, so there is no case.
   `body/carousel` has no comment child.
+
+## Update (verification)
+
+- The carousel-comment render failure is now pinned by `render-error` cases:
+  `interactive/mj-carousel/comment-render-error`,
+  `interactive/mj-carousel/comment-thumbnails-hidden-render-error`,
+  `json/body/carousel-comment-render-error` (README B1).

@@ -1,0 +1,12 @@
+{
+  "renders": [
+    {
+      "name": "default",
+      "message": "unknown fragment radio"
+    },
+    {
+      "name": "nocomments",
+      "message": "unknown fragment radio"
+    }
+  ]
+}

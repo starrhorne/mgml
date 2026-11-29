@@ -16,8 +16,9 @@ like [mrml](https://github.com/jdrouet/mrml) at commit
   `acceptance/fake`, a golden-backed fake that answers by content (input text plus a
   loader digest), never by case name. `TestHarnessDetectsWrongCompiler` wraps the
   fake in deliberately wrong compilers and checks that the harness catches each one.
-- When mrml differs from the original MJML, the suite follows mrml. Known
-  differences are listed under "Deviations from MJML and mrml quirks".
+- When mrml differs from the original MJML, the suite follows mrml, including its
+  bugs. Known differences are listed under "mrml vs MJML deviations" and
+  "Suspected mrml bugs (pinned as-is)".
 
 ## How to run
 
@@ -76,7 +77,7 @@ func TestAcceptance(t *testing.T) { acceptance.Run(t, adapter{}) }
 | `Compiler.MemoryLoader(map)` | loader with exact-key lookup |
 | `Compiler.LocalLoader(root)` | strips any leading `file:///` (repeatedly), joins the rest to root, resolves `..` and symlinks, refuses paths outside root |
 | `Compiler.MultiLoader(routes)` | first route whose `Prefix` is a prefix of the path wins (`""` matches all; the prefix is not stripped); a route with a nil loader always fails with not-found; no match fails with `no-matching-loader` |
-| `Document.Render(mgml.RenderOptions)` | HTML |
+| `Document.Render(mgml.RenderOptions)` | HTML, or an error where mrml fails to render (`render-error` cases) |
 | `Document.Title()`, `Document.Preview()` | content, and whether the element exists |
 | `Document.JSON()` | compact JSON, byte-identical to `serde_json::to_string` |
 | `Document.PrintDense()`, `Document.PrintPretty()` | the MJML printer |
@@ -108,6 +109,10 @@ case; if parsing fails, every op reports the parse error.
 Other case shapes:
 - **ok, JSON input** (`input.json`): `parse` is `FromJSON(input)`. There is no
   `warnings` op. The other ops are the same.
+- **render-error** (MJML or JSON input; mrml parses the document but fails to
+  render it, see B1): the same ops as an ok case, except that every `render.<name>`
+  op requires `Render` to return a non-nil error, and so do the render steps of
+  `fromjson` and `reparse.dense`. The error value is not checked.
 - **error, MJML input**: a single op `error`, checked against the error contract below.
 - **error, JSON input**: a single op `error`; requires `errors.Is(err, mgml.ErrInvalidJSON)`.
 
@@ -181,11 +186,13 @@ exactly one of `input.mjml` or `input.json`.
   case.json                 optional manifest; absent == {}
   files/...                 optional fixtures for the loader (any subtree)
   golden/                   OWNED BY goldengen; never hand-edit
-    parse.json              ok cases: title, preview, warnings, roundtrip flags
-    ast.json                ok cases: serde_json::to_string bytes
+    parse.json              ok and render-error cases: title, preview, warnings, roundtrip flags
+    ast.json                ok and render-error cases: serde_json::to_string bytes
     print.dense.mjml        ok cases
     print.pretty.mjml       ok cases
     render.<name>.html      ok cases: one per render variant
+    render_error.json       render-error cases (instead of render.*.html): mrml's
+                            render error per variant (informational)
     mrml_error.json         error cases only: what mrml reported (informational)
 ```
 
@@ -231,17 +238,17 @@ Decoding is strict: unknown fields are rejected by both Go and goldengen.
 | `renders[].options.disable_comments` | bool, default false |
 | `renders[].options.social_icon_origin` | non-empty string; omit it for the default |
 | `renders[].options.fonts` | omit it for the default fonts; an object (even `{}`) replaces the whole map |
-| `expect` | `"ok"` (default) or `"error"` |
+| `expect` | `"ok"` (default), `"error"` (parsing fails) or `"render-error"` (parsing succeeds, every render variant fails; goldengen checks that mrml really fails) |
 | `error` | required when `expect` is `"error"`, forbidden otherwise; hand-written (it is our contract) |
 | `error.kind` | a contract kind from the mapping table; `"invalid-json"` for `input.json` cases, whose `error` must be exactly `{"kind":"invalid-json"}` |
 | `error.origin` | required for MJML input: `{"include": false}` or `{"include": true, "path": "<path attribute as written>"}` |
 | `error.span` | `[start, end]` byte offsets. Required when mrml reports a span, unless `span_unchecked` is given. Forbidden for kinds without a position. |
-| `error.span_unchecked` | a non-empty reason, instead of `span`. Use it only for the nested-include span quirk (D15). |
+| `error.span_unchecked` | a non-empty reason, instead of `span`. Use it only for the nested-include span bug (D15). |
 | `error.attribute` | required for `missing-attribute`, forbidden otherwise |
 | `error.include_type` | `html` or `css-inline`; required for `unsupported-include`, forbidden otherwise |
 | `error.path`, `error.reason` | required for `include-load`, forbidden otherwise. `reason` is one of `not-found`, `no-matching-loader`, `unreadable` |
 | `compare` | optional; default `{"mode":"exact"}`. `{"mode":"structural","reason":"..."}` applies to `render.*` ops only, and needs a README entry (see "Comparison modes") |
-| `renders`, `compare` | not allowed when `expect` is `"error"` |
+| `renders`, `compare` | not allowed when `expect` is `"error"`; `compare` is not allowed with `"render-error"` either |
 
 ### Loader spec (recursive)
 
@@ -365,54 +372,133 @@ None.
 ## Round-trip exceptions
 
 Cases whose `golden/parse.json` has `roundtrip.json` or `roundtrip.print_dense` set
-to false. Their `fromjson` / `reparse.dense` ops are skipped. goldengen prints
-the list at the end of every run.
+to false; the flags in parentheses are the false ones. Their `fromjson` /
+`reparse.dense` ops are skipped. goldengen prints the list at the end of every
+run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly.
 
-- `roundtrip.json=false`: none so far.
-- `roundtrip.print_dense=false`: none so far.
+- `content/fonts/quoted-double` (print_dense): the printer writes `"` in an attribute value as `&quot;` and the parser does not decode entities, so the reparsed value differs (B3).
+- `head/mj-font/unknown-attribute` (json): an mj-font with empty name/href serializes as `{"type":"mj-font"}`, which mrml cannot deserialize (B13).
+- `include/body/open-close-space-no-load` (print_dense): the printer drops mj-include children; reparsing the print tries to load the file (B14).
+- `include/body/with-children-no-load` (print_dense): mj-include children dropped by the printer (B14).
+- `include/head/css-with-children` (print_dense): mj-include children dropped by the printer (B14).
+- `include/head/type-html-with-children` (print_dense): mj-include children dropped by the printer (B14).
+- `include/head/with-children-no-load` (print_dense): mj-include children dropped by the printer (B14).
+- `json/attributes/empty-string` (print_dense): an empty text child cannot be reproduced by the parser.
+- `json/body/mj-image-with-children-becomes-node` (json, print_dense): decoded as a generic node that serializes like an mj-image; re-decoding gives a real mj-image, which renders differently.
+- `json/body/mj-text-markup-in-string` (print_dense): text is printed without escaping, so `<` in it is reparsed as markup.
+- `json/body/void-node-with-children` (print_dense): a void element with children cannot be reproduced by the parser.
+- `json/head/mj-element-no-name` (print_dense): an mj-attributes element without a name prints as `< color="red" />`.
+- `json/head/mj-font-empty-fields` (json): `{"name":"","href":""}` serializes as `{"type":"mj-font"}`, which cannot be decoded again (B13).
+- `json/head/mj-style-multiline` (print_dense): the printer trims and joins mj-style lines, which changes the CSS text.
+- `json/include/body-css-type-becomes-node` (print_dense): decoded as a generic node; its print `<mj-include type="css">` in mj-body is an `invalid-attribute` error when reparsed.
+- `json/include/body-html` (print_dense): resolved include children are not printed; reparsing without a loader fails (B14).
+- `json/include/body-mjml` (print_dense): as above (B14).
+- `json/include/body-mjml-explicit-type` (print_dense): as above (B14).
+- `json/include/body-no-attributes-becomes-node` (print_dense): decoded as a generic node; its print, an `<mj-include>` without `path`, is a `missing-attribute` error when reparsed.
+- `json/include/body-no-children` (print_dense): reparsing the printed `<mj-include>` without a loader fails.
+- `json/include/head-css` (print_dense): resolved include children are not printed; reparsing without a loader fails (B14).
+- `json/include/head-html` (print_dense): as above (B14).
+- `json/include/head-mjml` (print_dense): as above (B14).
+- `json/include/head-no-children` (print_dense): reparsing the printed `<mj-include>` without a loader fails.
+- `options/fonts/quoted-and-spaced-names` (print_dense): `"` printed as `&quot;`, not decoded on reparse (B3).
+- `print/mj-style-multiline` (print_dense): the dense mj-style text re-renders with different CSS text.
+- `print/mj-style-newline-joins-tokens` (print_dense): `.a\n.b` prints densely as `.a.b`, which changes the selector (B14).
+- `syntax/attribute-value-with-quotes` (print_dense): `"` printed as `&quot;`, not decoded on reparse (B3).
+- `syntax/depth-64` (json): serde_json's recursion limit (128) rejects the AST JSON of a 64-level document.
+- `upstream/compare/mj-style` (print_dense): multi-line mj-style content is trimmed and joined by the printer.
+- `upstream/template/air-astana` (print_dense): multi-line mj-style content is trimmed and joined by the printer.
+- `warnings/unexpected-attribute-mj-include-in-head-with-children` (print_dense): the printer drops the include's children (and the unknown attribute), so the reparse tries to load the file (B14).
+- `warnings/unexpected-attribute-mj-include-with-children` (print_dense): as above (B14).
 
 ## Areas
 
-| area | owner | cases |
+| area | owner | cases | of which `error` | `render-error` |
+|---|---|---|---|---|
+| `sample` | foundation | 17 | 9 | 0 |
+| `upstream` | WP1 | 207 | 6 | 0 |
+| `layout` | WP2 | 245 | 0 | 0 |
+| `content` | WP3 | 234 | 2 | 0 |
+| `interactive` | WP4 | 243 | 0 | 2 |
+| `head` | WP5 | 79 | 1 | 0 |
+| `attributes` | WP5 | 58 | 1 | 0 |
+| `options` | WP5 | 19 | 0 | 0 |
+| `syntax` | WP6 | 83 | 0 | 0 |
+| `errors` | WP6 | 74 | 74 | 0 |
+| `warnings` | WP6 | 39 | 0 | 0 |
+| `include` | WP7 | 161 | 50 | 0 |
+| `json` | WP8 | 112 | 43 | 1 |
+| `print` | WP8 | 42 | 0 | 0 |
+| total | | 1613 | 186 | 3 |
+
+`sample/` is the foundation's seed area. Some of its cases duplicate later ones
+(same input and loader); that is allowed, as long as their expectations agree
+(see "Duplicate inputs").
+
+Each area has a `NOTES.md` with its authors' detailed findings. The two sections
+below consolidate them.
+
+## mrml vs MJML deviations
+
+Behaviour is pinned to mrml; these differences from MJML (the JS reference) are
+documented, not fixed. Case ids are examples, not complete lists.
+
+| # | Deviation | Example cases |
 |---|---|---|
-| `sample` | foundation | 17 |
-| `upstream` | WP1 | TBD |
-| `layout` | WP2 | TBD |
-| `content` | WP3 | TBD |
-| `interactive` | WP4 | TBD |
-| `head` | WP5 | TBD |
-| `attributes` | WP5 | TBD |
-| `options` | WP5 | TBD |
-| `syntax` | WP6 | TBD |
-| `errors` | WP6 | TBD |
-| `warnings` | WP6 | TBD |
-| `include` | WP7 | TBD |
-| `json` | WP8 | TBD |
-| `print` | WP8 | TBD |
+| D1 | Not implemented: `mj-html-attributes`, `mj-selector`, and per-class child defaults inside `mj-class` (children of mj-class are an `unexpected-token` error). | `attributes/mj-class/with-children-error` |
+| D2 | No validation levels (strict/soft/skip); mrml has its own warnings and hard errors. | `warnings/*`, `errors/*` |
+| D3 | No minify or beautify; output is one dense stream. Bytes differ from mjml (whitespace, attribute order), though the 157 upstream fixtures are structurally equivalent. | `upstream/compare/*` |
+| D4 | Head includes: `type="html"` is an `unsupported-include` error, raised only after the loader has loaded the file (unloadable gives `include-load`). `css-inline="inline"` is ignored with an `unexpected-attribute` warning and the CSS is included as a normal `<style>` (mjml inlines it). The `css-inline` kind of `unsupported-include` needs `Css{inline: true}`, which MJML parsing never produces, so it is unreachable through `Parse`; only a JSON AST can contain such a node, and JSON input is never loaded. | `include/errors/head-type-html`, `include/errors/head-type-html-not-loadable`, `include/errors/head-css-inline-ignored` |
+| D5 | CSS inlining (`mj-style inline="inline"`) is not tested at the moment (see "Not tested"). | none |
+| D6 | Unknown elements: in mj-head a hard `unexpected-element` error; in mj-body and its descendants a raw HTML node (an uppercase `mj-*` too); as a child of `<mjml>` (also mj-style, mj-section, mj-title there) ignored with an `unexpected-element` warning, while warnings inside the ignored element are still reported. | `upstream/compare-error/mj-head-unknown-tag`, `syntax/unknown-mj-element-in-body`, `warnings/unexpected-element-mj-style-in-mjml`, `warnings/warning-inside-ignored-element` |
+| D7 | Duplicate attributes: the first value wins, with a `duplicate-attribute` warning. Exceptions: on `<mjml>` and `mj-font` (hand-written attribute parsers) the last value wins and there is no warning. In JSON input the last value wins at the first key's position. | `warnings/duplicate-attribute-mj-text`, `warnings/duplicate-attribute-mjml-no-warning`, `warnings/duplicate-attribute-mj-font-no-warning`, `json/attributes/duplicate-key` |
+| D8 | Include paths go to the loader as written: resolved against the loader's root, not the including file; no `.mjml` extension fallback; memory keys are not normalised (`./a.mjml` is not `a.mjml`). Local `..` is allowed while it stays inside the root. | `include/errors/memory-no-extension-fallback`, `include/errors/memory-key-not-normalized`, `include/loader/local-dotdot-inside-root` |
+| D9 | An `mj-include` with children is never loaded; its children are used. In mj-attributes even an empty open/close include is not loaded. A single-space body is a text child (no load); a newline-only body is skipped (loads). | `include/body/with-children-no-load`, `include/attributes/open-close-empty-no-load`, `include/body/open-close-space-no-load`, `include/body/open-close-newline-loads` |
+| D10 | Body `type="html"` content is parsed as MJML body children (not kept as raw HTML) and wrapped in a default `mj-wrapper`. | `include/body/html-type`, `include/body/html-type-nested-include` |
+| D11 | Include directly under `<mjml>`: no AST node of its own; an included head or body replaces the existing one (last wins). A partial wrapped in `<mjml>` gives an `unexpected-element` warning and is dropped. An mjml-type body include accepts only `mj-*` components, comments and text at its top level (raw HTML or `mj-include` there is `unexpected-element`). | `include/mjml/replaces-existing-head`, `include/mjml/partial-with-mjml-root`, `include/errors/body-toplevel-raw-html`, `include/errors/body-toplevel-include` |
+| D12 | mrml additions: depth limits (64 element levels, counted across includes and inside mj-raw; 8 include levels; include cycles end in `depth-limit`), the warnings API, the JSON AST, the MJML printer, title/preview getters. | `errors/depth-limit-65`, `errors/depth-limit-in-mj-raw`, `include/errors/chain-of-9`, `include/errors/cycle-mutual` |
+| D13 | Numbers are computed and printed as f32 (`33.333332%`, `200.33331px`, VML `0.29999998`) where mjml uses JS doubles. | `layout/body/attr-width-fractional-601px-3-cols`, `interactive/mj-carousel/seven-images` |
+| D14 | Printer: attribute values always double-quoted with `"` as `&quot;`; mj-include printed without children; mj-style lines trimmed and joined; pretty print does not preserve whitespace in text; `<mjml>` attributes printed as dir, lang, owa. (It also drops `inline` on mj-style, which the corpus does not use.) | `print/attr-single-quoted-with-double-quote`, `print/include-body`, `print/mj-style-multiline`, `print/text-mixed-inline`, `print/mjml-attributes-order` |
+| D15 | Spans of warnings and errors from includes nested two or more levels deep are shifted back by the wrapper length once more per extra level, saturating at 0: depth 2 by 15 bytes, depth 3 by 30 (the `<mrml-fragment>` wrapper); an `<mjml>`-level chain by 6. Depth-1 spans are correct. Warning goldens replicate this; error manifests there use `span_unchecked`. mrml bug B2. | `include/warnings/body-depth-2`, `include/warnings/body-depth-3`, `include/warnings/mjml-level-depth-2`, `include/errors/depth-2-head-parse-error`, `sample/error-nested-include` |
+| D16 | Root: whitespace, a UTF-8 BOM and comments around `<mjml>` are accepted (comments only by the crate-level `mrml::parse`, which goldengen uses, not by the CLI's `Mjml::parse`). Text before or after the root, a second `<mjml>` root and an extra close tag are `syntax` errors. A later `mj-head`/`mj-body` replaces an earlier one silently. | `syntax/bom-before-root`, `syntax/comment-before-mjml`, `errors/syntax-second-root`, `errors/syntax-text-before-root`, `syntax/two-bodies-last-wins` |
+| D17 | Upstream `.html` fixtures are mjml output and are not used; goldens are regenerated from mrml. | `upstream/compare/*` |
+| D18 | The tokenizer is XML-like and strict: close-tag names are never checked; `<` in text, `--` in comments, doctype, XML declaration, CDATA and processing instructions are errors; mj-raw must hold balanced HTML and HTML inside conditional comments is parsed as elements (so the mjml "open a table in one mj-raw, close it in another" pattern fails or nests); conditional comments are only allowed in mj-raw and ending-tag content; comments are rejected in mj-attributes, mj-title and mj-accordion-element. Entities are never decoded (text, attributes, title). | `syntax/mismatched-close-tag`, `errors/syntax-lt-in-text`, `errors/unexpected-token-doctype`, `errors/unexpected-eof-unbalanced-html-in-mj-raw`, `print/conditional-comments`, `errors/unexpected-token-conditional-comment-in-body`, `syntax/entities-in-text` |
+| D19 | Font imports: only fonts named in the `font-family` attribute of mj-text, mj-button, mj-table, the accordion parts, mj-navbar-link and mj-social are imported (mjml scans the generated HTML), so mj-social-element, navbar `ico-font-family`, mj-raw and inline styles import nothing. Matching is case-sensitive; quotes are stripped; first-use order. `mj-font` beats the render-option font map; a duplicate `mj-font` name: last wins. | `content/fonts/raw-font-style-ignored`, `interactive/mj-social-element/attr-font-family`, `content/fonts/case-sensitive`, `head/mj-font/override-default-name`, `options/fonts/mj-font-beats-option` |
+| D20 | Attribute precedence is inline > parent-propagated > mj-class > per-tag > mj-all > default. Parents propagate their defaults too (mj-social to elements, mj-accordion to title/text, mj-carousel to images), so mj-attributes and mj-class on those children lose to the parent's defaults. mj-class `css-class` is replaced, not merged, by an inline one. Per-tag `mj-body` defaults are ignored (mj-all and mj-class apply). The accordion label uses only the element's own `font-family`. | `attributes/precedence/matrix`, `attributes/precedence/parent-extra-over-class`, `interactive/mj-social/inherit-mj-attributes`, `attributes/mj-class/css-class`, `attributes/element/mj-body-ignored`, `interactive/mj-accordion/attr-font-family` |
+| D21 | Head: last `mj-title`, `mj-preview` and `mj-breakpoint` win; the title is not trimmed or decoded; an empty preview still emits the hidden div; each `mj-style` is its own `<style>`; `mj-breakpoint` accepts only px (else 480px); `owa="desktop"` has no effect; head comments are never rendered; lang/dir/role/aria-label on mj-body are ignored. | `head/mj-title/duplicate-last-wins`, `head/mj-title/whitespace`, `head/mj-preview/empty`, `head/mj-style/multiple`, `head/mj-breakpoint/width-unitless`, `head/mjml-attr/owa-desktop` |
+| D22 | Lenient attribute values: `full-width` (section, image) is enabled by presence, even `"false"`; unparsable sizes count as 0 or fall back (border keywords, percent padding, unitless body width drops widths, unitless column width becomes `mj-column-px-200` with no unit); `hamburger`, `thumbnails`, `mode`, `icon-position` accept only their exact keyword; `fluid-on-mobile` only `true`; `base-url` is concatenated even to absolute hrefs; social share URLs are not URL-encoded. | `layout/section/attr-full-width-any-value`, `content/mj-image/attr-full-width-false`, `layout/section/attr-border-non-px`, `layout/body/attr-width-unitless`, `layout/column/attr-width-unitless`, `content/mj-image/attr-fluid-on-mobile-invalid` |
+| D23 | Ignored attributes: mj-button `title`, mj-image `sizes`, mj-button `inner-padding-left/right` (width only), section and wrapper `text-padding`. mj-image `height` in % gives the bare number. | `content/mj-button/attr-title`, `content/mj-image/attr-sizes`, `layout/section/attr-text-padding`, `layout/wrapper/attr-text-padding`, `content/mj-image/attr-height-percent` |
+| D24 | JSON AST decoding: in body context anything that fails its own variant (unknown `mj-*` type, children on a leaf, comment with array children, body mj-include without attributes or with `type: "css"`) falls back to a generic node rendered as a literal tag; elsewhere such input is an error. Unknown keys on nodes are errors, unknown keys inside the mjml `attributes` are dropped; `null` attribute values are accepted; mj-accordion-element children are reordered (title first) and comments dropped. | `json/body/unknown-mj-tag-becomes-node`, `json/body/mj-image-with-children-becomes-node`, `json/errors/head-unknown-type`, `json/mjml/attribute-unknown-ignored`, `json/attributes/null-value`, `json/body/accordion-element-reorder-and-drop` |
 
-## Deviations from MJML and mrml quirks
+## Suspected mrml bugs (pinned as-is)
 
-Behaviour is pinned to mrml. These are documented, not fixed.
+The goldens reproduce these; the port must too.
 
-| # | Deviation or quirk |
-|---|---|
-| D1 | Not implemented: `mj-html-attributes`, `mj-selector`. |
-| D2 | No validation levels (strict/soft/skip); mrml has its own warnings and hard errors. |
-| D3 | No minify or beautify; output is a single dense stream. The bytes differ from mjml (whitespace, attribute order), though the 157 upstream fixtures are structurally equivalent. |
-| D4 | `mj-include type="html"` in mj-head is unsupported (error). `type="css" css-inline="inline"` is unsupported (error). |
-| D5 | CSS inlining (`mj-style inline="inline"`) is not tested at the moment (see "Not tested"). |
-| D6 | An unknown element in mj-head is a hard error. An unknown element in mj-body or its descendants is accepted as a raw HTML node. An unknown child of `<mjml>` is ignored with an `unexpected-element` warning. |
-| D7 | Duplicate attributes: the first wins, with a warning. |
-| D8 | Include paths are resolved by the loader against its root, not relative to the including file. There is no automatic `.mjml` extension and no path fallback. |
-| D9 | An `mj-include` that has children is never loaded; its children are used. |
-| D10 | Body `mj-include type="html"` content is parsed as body children and wrapped in a default `mj-wrapper`. |
-| D11 | Include directly under `<mjml>`: an included head or body replaces the existing one. |
-| D12 | mrml additions with no mjml equivalent: depth limits (64 element levels, 8 include levels, then an error), the warnings API, the JSON AST, the MJML printer, and the title/preview getters. |
-| D13 | Numbers are formatted from f32 (e.g. `33.333332%`, `199.9998px`) where mjml uses JS doubles. |
-| D14 | The printer drops `inline` on `mj-style`; JSON keeps it. Pretty print does not preserve whitespace. |
-| D15 | mrml bug (confirmed by `sample/error-nested-include`): spans of warnings and errors from includes nested two or more levels deep are shifted back by the wrapper length once per level (saturating at 0). Warning goldens replicate this; error manifests use `span_unchecked` there. |
-| D16 | Comments around `<mjml>` are tolerated by the crate-level `mrml::parse` (which goldengen uses), not by `Mjml::parse` (which the mrml CLI uses). Multiple `<mjml>` roots are accepted; the first wins. |
-| D17 | Upstream `.html` fixtures are mjml output and are not used; goldens are regenerated from mrml. |
+- **B1** A comment child of `mj-carousel` parses (also from JSON), but rendering fails with `UnknownFragment("radio")`, even with `disable_comments`: the radio/thumbnail loops call `render_fragment` on every child and the comment renderer only knows `main`. Comments also count as carousel children in the thumbnail width. Cases: `interactive/mj-carousel/comment-render-error`, `interactive/mj-carousel/comment-thumbnails-hidden-render-error`, `json/body/carousel-comment-render-error` (expect `render-error`).
+- **B2** Double span adjustment for nested includes (D15).
+- **B3** A `"` inside an attribute value (e.g. `font-family='"Roboto", Arial'`) is copied verbatim into the rendered `style="..."`, which breaks the HTML; the printer writes it as `&quot;`, which the parser keeps, so the dense print does not round-trip. Cases: `content/fonts/quoted-double`, `syntax/attribute-value-with-quotes`, `options/fonts/quoted-and-spaced-names`.
+- **B4** A void end tag such as `</br>` is accepted only right after its start tag (`<br></br>` gives two `br`); after text or another element it is a `syntax` error, although the parser has a branch meant to read a stray `</br>` as `<br>`. Cases: `content/mj-text/stray-br-close-error`, `errors/syntax-stray-close-br`, `syntax/void-close-br`.
+- **B5** mj-image: `border-left` is subtracted from the width but not rendered; the img border styles are read from attributes named `left`/`right`/`top`/`bottom`. Cases: `content/mj-image/attr-border-left`, `content/mj-image/attr-border-sides-quirk`.
+- **B6** mj-divider reads `align` with `raw_attribute`, so an align from mj-attributes/mj-class only reaches the column td. Case: `content/mj-divider/mj-attributes-align`.
+- **B7** mj-button without `href` puts `rel` and `name` on the `<p>` and drops `target`. Case: `content/mj-button/attr-rel-without-href`.
+- **B8** mj-hero: `mode="fluid-height"` is not recognised (only `fluid`); the fluid `padding-bottom` ratio has no unit (`66.666664;`); `align` is also written as a `width` attribute on the content div; children get the full hero width (padding not subtracted); default height `0px`. Cases: `layout/hero/attr-mode-fluid-height`, `layout/hero/attr-mode-fluid`, `layout/hero/attr-align-left`, `layout/hero/image-child-with-padding`, `layout/hero/default`.
+- **B9** mj-column `inner-border` with a style (`4px solid red`) does not reduce the content width; only bare px values do. Cases: `layout/column/attr-inner-border`, `layout/column/attr-inner-border-px-only`.
+- **B10** `mj-carousel-image tb-width` writes `width` twice in the thumbnail style. Case: `interactive/mj-carousel-image/attr-tb-width`.
+- **B11** A namespaced element directly in a body container loses its prefix (`<o:p>` becomes `p`), while inside mj-raw/mj-text it keeps it. Cases: `syntax/namespaced-element-in-body`, `syntax/namespaced-element-in-mj-raw`.
+- **B12** Attribute-less elements (mj-head, mj-title, mj-preview, mj-raw, mj-attributes) warn about a first attribute, but a second one is a hard `unexpected-token` error. Cases: `warnings/unexpected-attribute-mj-title`, `errors/unexpected-token-second-attribute-on-mj-title`.
+- **B13** An mj-font with empty name and href serializes to `{"type":"mj-font"}`, which mrml cannot deserialize. Cases: `head/mj-font/unknown-attribute`, `json/head/mj-font-empty-fields`.
+- **B14** Printer losses: mj-include children are never printed (inline-children includes lose their content), and joining trimmed mj-style lines can merge tokens (`.a\n.b` becomes `.a.b`). Cases: `include/body/with-children-no-load`, `print/mj-style-newline-joins-tokens`.
+- **B15** Known valueless attributes (`mj-font name`, `mj-breakpoint width`) are reported as `unexpected-attribute`. Cases: `warnings/unexpected-attribute-mj-font-valueless-name`, `warnings/unexpected-attribute-mj-breakpoint-valueless-width`.
+
+## Duplicate inputs
+
+The fake answers by content, so cases with the same input and loader share one
+index entry. mrml is deterministic, so such cases must expect the same results.
+`fake.New` merges them (render variants are combined; a span given by only one of
+two otherwise identical error manifests is kept) and reports a disagreement on
+anything else (outcome, error kind, origin, span, attribute, include type,
+loader path or reason, title, preview, JSON, print or HTML) as a skipped case.
+The shared input then fails for both cases with a message naming them, and
+`TestCorpusIntegrity/fake-index` and `TestAcceptance` fail.
 
 ## Not tested
 
@@ -420,9 +506,15 @@ Behaviour is pinned to mrml. These are documented, not fixed.
   mrml's optional `css-inline` feature, which re-serializes the whole document
   with html5ever. Goldens are built without it. In that build such a style is
   emitted as a normal `<style>` plus an `inline-style-unsupported` warning; no
-  corpus case relies on this.
+  corpus case relies on this, so the `inline-style-unsupported` warning kind is
+  untested.
 - The HTTP include loader (`http-loader*` features) and HTTP includes.
 - The `size-limit` error (it needs an input over 4 GiB).
+- The `invalid-format` error: mrml declares `Error::InvalidFormat` but never
+  constructs it at this commit, so it is unreachable.
+- The `css-inline` kind of `unsupported-include` (unreachable, see D4).
+- Render error values: for `render-error` cases only the failure itself is
+  checked, not the error.
 - mrml's async API (`async_parse*`). It shares the parser with the sync API, so
   async variants of the tests would be duplicates.
 
@@ -476,5 +568,5 @@ The mrml dependency is pinned by git rev in `tools/goldengen/Cargo.toml`, and
   included file is parsed inside a synthetic wrapper (`<mrml-fragment>`, or
   `<mjml>` for an include directly under `<mjml>`), and spans are shifted back so
   they are offsets into the included file (see D15 for nested includes).
-- **Rendering** never fails for valid documents in this build. `Render` still
-  returns an error for future use.
+- **Rendering can fail.** mrml returns an error when an `mj-carousel` has a
+  comment child (B1), whatever the options; `render-error` cases pin this.

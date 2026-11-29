@@ -11,12 +11,14 @@ import (
 	"testing"
 
 	"github.com/starrhorne/mgml/acceptance"
+	"github.com/starrhorne/mgml/acceptance/fake"
 	"github.com/starrhorne/mgml/acceptance/internal/corpus"
 )
 
 // TestCorpusIntegrity checks the corpus layout and the README without cargo:
-// naming, manifests, golden file sets, the inlining ban, and the README
-// "Structural cases" and "Areas" sections.
+// naming, manifests, golden file sets, the inlining ban, disagreeing
+// duplicate inputs (fake-index), and the README "Structural cases",
+// "Round-trip exceptions" and "Areas" sections.
 func TestCorpusIntegrity(t *testing.T) {
 	root := acceptance.DefaultCasesDir()
 	cases, problems := corpus.Load(root)
@@ -68,12 +70,24 @@ func TestCorpusIntegrity(t *testing.T) {
 	}
 	walk(t, root, "", 0)
 
+	// Content-addressed duplicates: two cases with the same input and loader
+	// must expect the same results (mrml is deterministic). The fake detects
+	// disagreeing duplicates while indexing; each is a corpus error.
+	if fk, err := fake.New(root); err != nil {
+		t.Errorf("fake index: %v", err)
+	} else {
+		for _, p := range fk.Skipped() {
+			t.Run("fake-index", func(t *testing.T) { t.Error(p) })
+		}
+	}
+
 	readme, err := os.ReadFile("README.md")
 	if err != nil {
 		t.Fatalf("README: %v", err)
 	}
 	t.Run("readme", func(t *testing.T) {
 		checkStructuralSection(t, string(readme), cases)
+		checkRoundtripSection(t, string(readme), cases)
 		checkAreasSection(t, string(readme), cases)
 	})
 }
@@ -194,6 +208,73 @@ func checkStructuralSection(t *testing.T, readme string, cases []*corpus.Case) {
 			t.Errorf("README \"Structural cases\" lists %s, whose manifest is not structural", id)
 		}
 	}
+}
+
+// checkRoundtripSection: the README "Round-trip exceptions" list must name
+// exactly the cases whose golden parse.json has a false roundtrip flag, with
+// the false flags, as lines "- `<case-id>` (json, print_dense): <reason>".
+func checkRoundtripSection(t *testing.T, readme string, cases []*corpus.Case) {
+	body := section(t, readme, "Round-trip exceptions")
+	want := map[string]string{}
+	for _, cs := range cases {
+		if cs.ExpectError() {
+			continue
+		}
+		g, err := cs.ReadParseGolden()
+		if err != nil {
+			continue // reported by checkCaseDir / TestAcceptance
+		}
+		var flags []string
+		if !g.Roundtrip.JSON {
+			flags = append(flags, "json")
+		}
+		if !g.Roundtrip.PrintDense {
+			flags = append(flags, "print_dense")
+		}
+		if len(flags) > 0 {
+			want[cs.ID] = strings.Join(flags, ", ")
+		}
+	}
+	itemRE := regexp.MustCompile("^- `([^`]+)` \\(([a-z_, ]+)\\): \\S.*$")
+	got := map[string]string{}
+	for _, line := range strings.Split(body, "\n") {
+		line = strings.TrimSpace(line)
+		if !strings.HasPrefix(line, "- `") {
+			continue
+		}
+		m := itemRE.FindStringSubmatch(line)
+		if m == nil {
+			t.Errorf("README \"Round-trip exceptions\": malformed entry %q (want \"- `<case-id>` (<flags>): <reason>\")", line)
+			continue
+		}
+		if _, dup := got[m[1]]; dup {
+			t.Errorf("README \"Round-trip exceptions\" lists %s twice", m[1])
+		}
+		got[m[1]] = m[2]
+	}
+	for _, id := range sortedKeys(want) {
+		g, ok := got[id]
+		switch {
+		case !ok:
+			t.Errorf("README \"Round-trip exceptions\" does not list %s (%s false in golden/parse.json)", id, want[id])
+		case g != want[id]:
+			t.Errorf("README \"Round-trip exceptions\" entry for %s says (%s), golden/parse.json has (%s) false", id, g, want[id])
+		}
+	}
+	for _, id := range sortedKeys(got) {
+		if _, ok := want[id]; !ok {
+			t.Errorf("README \"Round-trip exceptions\" lists %s, whose round-trip flags are all true (or which is not a case)", id)
+		}
+	}
+}
+
+func sortedKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 func checkAreasSection(t *testing.T, readme string, cases []*corpus.Case) {

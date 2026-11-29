@@ -7,6 +7,7 @@ package fake
 import (
 	"bytes"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -22,12 +23,17 @@ import (
 type Compiler struct {
 	index    map[[32]byte]*entry
 	problems []error
+	skipped  []error
 }
 
 var _ acceptance.Compiler = (*Compiler)(nil)
 
 type entry struct {
 	caseID string // first case registering the key (diagnostics only)
+	// conflict is set when two cases with this key disagree; every lookup
+	// of the key then fails with it, so neither case is silently answered
+	// from the other's goldens.
+	conflict string
 
 	errSpec  *corpus.ErrorSpec
 	jsonErr  bool
@@ -37,8 +43,12 @@ type entry struct {
 	title, preview *string
 	ast            []byte
 	dense, pretty  []byte
-	renders        map[string]string // canonical options -> golden html path
+	renders        map[string]string // canonical options -> golden html path, or renderFails
 }
+
+// renderFails marks a render variant that mrml fails to render
+// (expect "render-error"); Render returns an error for it.
+const renderFails = ""
 
 // New loads every case under casesDir and indexes its goldens. Cases that
 // cannot be loaded or indexed (bad manifest, missing goldens, conflicting
@@ -51,7 +61,9 @@ func New(casesDir string) (*Compiler, error) {
 	indexed := 0
 	for _, cs := range cases {
 		if err := c.addCase(cs); err != nil {
-			c.problems = append(c.problems, fmt.Errorf("fake: case %s skipped: %w", cs.ID, err))
+			err = fmt.Errorf("fake: case %s skipped: %w", cs.ID, err)
+			c.problems = append(c.problems, err)
+			c.skipped = append(c.skipped, err)
 			continue
 		}
 		indexed++
@@ -64,6 +76,12 @@ func New(casesDir string) (*Compiler, error) {
 
 // Problems lists the corpus problems and skipped cases found by New.
 func (c *Compiler) Problems() []error { return c.problems }
+
+// Skipped lists only the cases New could not index: missing or unreadable
+// goldens, and cases whose input and loader equal another case's while
+// their expected results disagree (see register). Load problems of the
+// corpus itself are not included; corpus.Load reports those.
+func (c *Compiler) Skipped() []error { return c.skipped }
 
 func parseKey(source, loaderDigest string) [32]byte {
 	return sha256.Sum256([]byte("mjml\x00" + source + "\x00" + loaderDigest))
@@ -105,6 +123,10 @@ func (c *Compiler) addCase(cs *corpus.Case) error {
 		return err
 	}
 	for _, rv := range cs.Renders() {
+		if cs.ExpectRenderError() {
+			e.renders[canonicalOptions(rv.Options.ToOptions())] = renderFails
+			continue
+		}
 		p := filepath.Join(cs.Dir, corpus.GoldenDir, corpus.GoldenRender(rv.Name))
 		if _, err := os.Stat(p); err != nil {
 			return err
@@ -149,15 +171,21 @@ func (c *Compiler) register(key [32]byte, e *entry) error {
 		return nil
 	}
 	conflict := func(what string) error {
-		return fmt.Errorf("same input as case %s but different %s", old.caseID, what)
+		err := fmt.Errorf("same input and loader as case %s but different %s", old.caseID, what)
+		if old.conflict == "" {
+			old.conflict = fmt.Sprintf("fake: cases %s and %s have the same input and loader but disagree on %s", old.caseID, e.caseID, what)
+		}
+		return err
 	}
 	if (old.errSpec == nil) != (e.errSpec == nil) {
 		return conflict("outcome (ok vs error)")
 	}
 	if old.errSpec != nil {
-		if old.errSpec.Kind != e.errSpec.Kind {
-			return conflict("error kind")
+		merged, what := mergeErrSpec(old.errSpec, e.errSpec)
+		if what != "" {
+			return conflict("expected error (" + what + ")")
 		}
+		old.errSpec = merged
 		return nil
 	}
 	if !eqStrPtr(old.title, e.title) || !eqStrPtr(old.preview, e.preview) {
@@ -171,6 +199,12 @@ func (c *Compiler) register(key [32]byte, e *entry) error {
 	}
 	for opts, p := range e.renders {
 		if prev, ok := old.renders[opts]; ok {
+			if (prev == renderFails) != (p == renderFails) {
+				return conflict("render outcome (render-error vs ok) for the same options")
+			}
+			if p == renderFails {
+				continue
+			}
 			a, err1 := os.ReadFile(prev)
 			b, err2 := os.ReadFile(p)
 			if err1 != nil || err2 != nil || !bytes.Equal(a, b) {
@@ -181,6 +215,45 @@ func (c *Compiler) register(key [32]byte, e *entry) error {
 		old.renders[opts] = p
 	}
 	return nil
+}
+
+// mergeErrSpec combines the expected errors of two cases with the same
+// input and loader. mrml is deterministic, so they must describe the same
+// error: kind, origin, attribute, include type, loader path and reason must
+// be equal, and spans must be equal where both cases give one. A span given
+// by only one case (the other omits it or uses span_unchecked) is kept, so
+// that the case checking it gets it. It returns a non-empty description of
+// the first disagreement instead.
+func mergeErrSpec(a, b *corpus.ErrorSpec) (*corpus.ErrorSpec, string) {
+	switch {
+	case a.Kind != b.Kind:
+		return nil, fmt.Sprintf("kind %s vs %s", a.Kind, b.Kind)
+	case a.Origin == nil || b.Origin == nil:
+		if (a.Origin == nil) != (b.Origin == nil) {
+			return nil, "origin"
+		}
+	case a.Origin.ToOrigin() != b.Origin.ToOrigin():
+		return nil, "origin"
+	}
+	if !eqStrPtr(a.Attribute, b.Attribute) {
+		return nil, "attribute"
+	}
+	if !eqStrPtr(a.IncludeType, b.IncludeType) {
+		return nil, "include_type"
+	}
+	if !eqStrPtr(a.Path, b.Path) || !eqStrPtr(a.Reason, b.Reason) {
+		return nil, "loader path/reason"
+	}
+	m := *a
+	switch {
+	case a.Span != nil && b.Span != nil:
+		if *a.Span != *b.Span {
+			return nil, fmt.Sprintf("span %v vs %v", *a.Span, *b.Span)
+		}
+	case b.Span != nil:
+		m.Span, m.SpanUnchecked = b.Span, nil
+	}
+	return &m, ""
 }
 
 func eqStrPtr(a, b *string) bool {
@@ -219,6 +292,9 @@ func (c *Compiler) Parse(source string, opts mgml.ParseOptions) (acceptance.Docu
 	if !ok {
 		return nil, nil, fmt.Errorf("fake: no golden for input (sha256 %x)", key)
 	}
+	if e.conflict != "" {
+		return nil, nil, errors.New(e.conflict)
+	}
 	if e.errSpec != nil {
 		return nil, nil, parseError(e.errSpec)
 	}
@@ -231,6 +307,9 @@ func (c *Compiler) FromJSON(data []byte) (acceptance.Document, error) {
 	e, ok := c.index[key]
 	if !ok {
 		return nil, fmt.Errorf("fake: no golden for JSON input (sha256 %x)", key)
+	}
+	if e.conflict != "" {
+		return nil, errors.New(e.conflict)
 	}
 	if e.errSpec != nil {
 		return nil, fmt.Errorf("fake: golden says invalid: %w", mgml.ErrInvalidJSON)
@@ -264,6 +343,9 @@ func (d *Document) Render(opts mgml.RenderOptions) (string, error) {
 	p, ok := d.e.renders[key]
 	if !ok {
 		return "", fmt.Errorf("fake: no golden render for options %s", key)
+	}
+	if p == renderFails {
+		return "", fmt.Errorf("fake: golden says rendering fails for options %s", key)
 	}
 	b, err := os.ReadFile(p)
 	return string(b), err

@@ -48,3 +48,13 @@ Parser edge cases that mrml accepts. Rejected inputs live in `errors/`.
   harness has no render-error case type, so there is no case for it.
 - Multiple `<mjml>` roots are rejected (see `errors/syntax-second-root`), which
   contradicts README D16.
+
+## Update (verification)
+
+- The carousel-comment render failure is now pinned by `render-error` cases:
+  `interactive/mj-carousel/comment-render-error`,
+  `interactive/mj-carousel/comment-thumbnails-hidden-render-error`,
+  `json/body/carousel-comment-render-error` (README B1).
+- `syntax/attribute-value-with-quotes`: the printer does escape `"` as `&quot;`;
+  the round trip fails because the parser does not decode it (README B3).
+- README D16 is corrected: a second root is a `syntax` error.

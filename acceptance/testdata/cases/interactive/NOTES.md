@@ -84,3 +84,10 @@ mj-accordion-title) are in `errors/` (WP6), so they are not repeated here.
 - `icon-size="50%"` on mj-social gives `width:50%` styles and `width="50"` on the img.
 - The thumbnail width is `min(container / count, 110px)` in f32 (`85.71429px` for 7
   images in 600px).
+
+## Update (verification)
+
+- The carousel-comment render failure is now pinned by `render-error` cases:
+  `interactive/mj-carousel/comment-render-error`,
+  `interactive/mj-carousel/comment-thumbnails-hidden-render-error`,
+  `json/body/carousel-comment-render-error` (README B1).
