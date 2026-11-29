@@ -1,0 +1,9 @@
+{
+  "description": "duplicate type on a body mj-include: the first type wins and the second, invalid value is not validated (duplicate-attribute warning, no invalid-attribute error)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "a.html": "<p>A</p>"
+    }
+  }
+}
