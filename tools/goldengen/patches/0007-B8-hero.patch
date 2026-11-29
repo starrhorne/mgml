@@ -1,0 +1,46 @@
+diff --git a/packages/mrml-core/src/mj_hero/render.rs b/packages/mrml-core/src/mj_hero/render.rs
+index 5b959fd..6ac915b 100644
+--- a/packages/mrml-core/src/mj_hero/render.rs
++++ b/packages/mrml-core/src/mj_hero/render.rs
+@@ -28,8 +28,12 @@ impl<'root> Renderer<'root, MjHero, ()> {
+                 self.attribute_as_size("background-width")
+                     .map(|width| height.value() * 100.0 / width.value())
+             });
++        // mjml: Math.round(height / width * 100) + '%'
+         tag.add_style("mso-padding-bottom-alt", "0")
+-            .maybe_add_style("padding-bottom", bg_ratio.map(|v| v.to_string()))
++            .maybe_add_style(
++                "padding-bottom",
++                bg_ratio.map(|v| format!("{}%", v.round())),
++            )
+             .add_style("width", "0.01%")
+     }
+ 
+@@ -149,7 +153,8 @@ impl<'root> Renderer<'root, MjHero, ()> {
+             renderer.set_index(index);
+             renderer.set_siblings(siblings);
+             renderer.set_raw_siblings(raw_siblings);
+-            renderer.set_container_width(self.container_width);
++            // children get the hero width minus its horizontal padding
++            renderer.set_container_width(self.inner_container_width());
+             if child.is_raw() {
+                 renderer.render(cursor)?;
+             } else {
+@@ -198,7 +203,7 @@ impl<'root> Renderer<'root, MjHero, ()> {
+         let outlook_inner_td = self.set_style_outlook_inner_td(Tag::td());
+         let outlook_inner_div = self
+             .set_style_inner_div(Tag::div())
+-            .maybe_add_attribute("width", self.attribute("align"))
++            .maybe_add_attribute("align", self.attribute("align"))
+             .add_class("mj-hero-content");
+         let inner_table = self.set_style_inner_table(Tag::table_presentation());
+ 
+@@ -271,7 +276,7 @@ impl<'root> Renderer<'root, MjHero, ()> {
+ 
+     fn render_mode(&self, cursor: &mut RenderCursor) -> Result<(), Error> {
+         match self.attribute("mode") {
+-            Some(inner) if inner.eq("fluid") => self.render_mode_fluid(cursor),
++            Some(inner) if inner.eq("fluid-height") => self.render_mode_fluid(cursor),
+             _ => self.render_mode_fixed(cursor),
+         }
+     }

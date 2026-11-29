@@ -1,6 +1,6 @@
 <mjml>
   <mj-body>
-    <mj-hero mode="fluid">
+    <mj-hero mode="fluid-height">
       <mj-text>
         A
       </mj-text>
