@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-hero>
+      <mj-raw>
+        <p>
+          raw
+        </p>
+      </mj-raw>
+    </mj-hero>
+  </mj-body>
+</mjml>

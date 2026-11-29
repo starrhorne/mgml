@@ -1,0 +1,9 @@
+{
+  "description": "an included body replaces a body that came before the include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "body.mjml": "<mj-body><mj-section><mj-column><mj-text>Included body wins</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

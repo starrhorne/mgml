@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-hero background-color="#eee">
+      <mj-text>
+        hero
+      </mj-text>
+    </mj-hero>
+  </mj-body>
+</mjml>

@@ -1,0 +1,21 @@
+{
+  "description": "text inside an mj-attributes include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "attrs.mjml": "<mj-all color=\"red\" /> text"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-token",
+    "origin": {
+      "include": true,
+      "path": "attrs.mjml"
+    },
+    "span": [
+      22,
+      27
+    ]
+  }
+}

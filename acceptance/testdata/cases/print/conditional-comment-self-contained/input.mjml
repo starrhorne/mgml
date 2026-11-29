@@ -1,0 +1,10 @@
+<mjml>
+  <mj-body>
+    <mj-raw><!--[if mso]><p>mso only</p><![endif]--></mj-raw>
+    <mj-section>
+      <mj-column>
+        <mj-text>x</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

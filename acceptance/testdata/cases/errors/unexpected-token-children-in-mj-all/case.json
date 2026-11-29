@@ -1,0 +1,1 @@
+{"description": "mj-all with text content", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [58, 59]}}

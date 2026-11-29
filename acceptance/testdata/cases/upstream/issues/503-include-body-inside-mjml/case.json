@@ -1,0 +1,1 @@
+{"description": "body provided by include directly inside mjml", "loader": {"type": "memory", "files": {"body.mjml": "<mj-body><mj-section><mj-column><mj-text>Included</mj-text></mj-column></mj-section></mj-body>"}}}

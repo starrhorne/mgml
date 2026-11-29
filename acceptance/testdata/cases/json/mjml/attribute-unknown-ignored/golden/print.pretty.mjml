@@ -1,0 +1,11 @@
+<mjml lang="de">
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          hi
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

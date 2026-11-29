@@ -1,0 +1,9 @@
+{
+  "description": "include inside mj-wrapper",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "section.mjml": "<mj-section><mj-column><mj-text>Section in wrapper</mj-text></mj-column></mj-section>"
+    }
+  }
+}

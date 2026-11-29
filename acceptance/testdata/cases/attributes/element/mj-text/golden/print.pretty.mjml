@@ -1,0 +1,19 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-text color="#ff0000" font-size="20px" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          A
+        </mj-text>
+        <mj-text>
+          B
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

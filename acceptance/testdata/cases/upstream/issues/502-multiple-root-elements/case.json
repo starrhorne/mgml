@@ -1,0 +1,1 @@
+{"description": "included file with two root elements", "loader": {"type": "memory", "files": {"buttons.mjml": "<mj-button>Test 1</mj-button>\n<mj-button>Test 2</mj-button>"}}}

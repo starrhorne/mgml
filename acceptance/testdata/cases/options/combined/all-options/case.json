@@ -1,0 +1,19 @@
+{
+  "description": "all options set at once",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "all",
+      "options": {
+        "disable_comments": true,
+        "social_icon_origin": "https://icons.example.com/",
+        "fonts": {
+          "Brand": "https://fonts.example.com/brand.css"
+        }
+      }
+    }
+  ]
+}

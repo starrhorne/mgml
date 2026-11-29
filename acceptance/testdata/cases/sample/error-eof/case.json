@@ -1,0 +1,1 @@
+{"description": "truncated document", "expect": "error", "error": {"kind": "unexpected-eof", "origin": {"include": false}}}

@@ -1,0 +1,1 @@
+{"description": "local loader rooted at files/, with and without file:///", "loader": {"type": "local", "root": "files"}}

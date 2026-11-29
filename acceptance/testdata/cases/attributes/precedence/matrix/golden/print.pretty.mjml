@@ -1,0 +1,27 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-all color="#000001" font-size="1px" line-height="1px" letter-spacing="1px" />
+      <mj-text color="#000002" font-size="2px" line-height="2px" />
+      <mj-class name="c" color="#000003" font-size="3px" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text mj-class="c" color="#000004">
+          level 4,3,2,1
+        </mj-text>
+        <mj-text mj-class="c">
+          level 3,3,2,1
+        </mj-text>
+        <mj-text>
+          level 2,2,2,1
+        </mj-text>
+        <mj-button href="#">
+          button sees mj-all only
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

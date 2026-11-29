@@ -1,0 +1,20 @@
+{
+  "title": null,
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "duplicate-attribute",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        100,
+        112
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

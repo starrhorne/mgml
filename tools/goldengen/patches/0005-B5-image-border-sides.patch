@@ -1,0 +1,19 @@
+diff --git a/packages/mrml-core/src/mj_image/render.rs b/packages/mrml-core/src/mj_image/render.rs
+index 2e81aa5..5b3ef53 100644
+--- a/packages/mrml-core/src/mj_image/render.rs
++++ b/packages/mrml-core/src/mj_image/render.rs
+@@ -44,10 +44,10 @@ impl<'root> Renderer<'root, MjImage, ()> {
+     {
+         let tag = tag
+             .maybe_add_style("border", self.attribute("border"))
+-            .maybe_add_style("border-left", self.attribute("left"))
+-            .maybe_add_style("border-right", self.attribute("right"))
+-            .maybe_add_style("border-top", self.attribute("top"))
+-            .maybe_add_style("border-bottom", self.attribute("bottom"))
++            .maybe_add_style("border-left", self.attribute("border-left"))
++            .maybe_add_style("border-right", self.attribute("border-right"))
++            .maybe_add_style("border-top", self.attribute("border-top"))
++            .maybe_add_style("border-bottom", self.attribute("border-bottom"))
+             .maybe_add_style("border-radius", self.attribute("border-radius"))
+             .add_style("display", "block")
+             .add_style("outline", "none")

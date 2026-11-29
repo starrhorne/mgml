@@ -1,0 +1,50 @@
+{
+  "title": "t",
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "unexpected-attribute",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        6,
+        13
+      ]
+    },
+    {
+      "kind": "unexpected-attribute",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        26,
+        33
+      ]
+    },
+    {
+      "kind": "unexpected-element",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        77,
+        86
+      ]
+    },
+    {
+      "kind": "duplicate-attribute",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        140,
+        152
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

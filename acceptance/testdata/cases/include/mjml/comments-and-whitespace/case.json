@@ -1,0 +1,9 @@
+{
+  "description": "comments and whitespace at the top of an mjml-level include are ignored",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "<!-- head comment -->\n  \n<mj-head><mj-title>T</mj-title></mj-head>\n<!-- body comment -->\n<mj-body><mj-section><mj-column><mj-text>Body</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "description": "element nesting depth is counted across include boundaries",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "deep.mjml": "<mj-raw><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div><div>x</div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></div></mj-raw>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "depth-limit",
+    "origin": {
+      "include": true,
+      "path": "deep.mjml"
+    }
+  }
+}

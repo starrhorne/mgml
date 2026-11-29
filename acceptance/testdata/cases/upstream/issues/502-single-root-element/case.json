@@ -1,0 +1,1 @@
+{"description": "single root include still works", "loader": {"type": "memory", "files": {"button.mjml": "<mj-button>Only one</mj-button>"}}}

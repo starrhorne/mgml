@@ -1,0 +1,22 @@
+<mjml>
+  <mj-head>
+    <mj-style>
+      .a { color: red; }
+    </mj-style>
+    <mj-raw>
+      <meta name="m" content="1" />
+    </mj-raw>
+    <mj-style>
+      .b { color: blue; }
+    </mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          Hello
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

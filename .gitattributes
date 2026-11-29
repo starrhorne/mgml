@@ -1,0 +1,4 @@
+# Inputs and goldens are compared byte-for-byte: never normalize line endings.
+acceptance/testdata/** -text
+# Patches against mrml are applied byte-exact.
+tools/goldengen/patches/** -text

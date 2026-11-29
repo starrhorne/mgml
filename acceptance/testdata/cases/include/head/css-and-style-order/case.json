@@ -1,0 +1,10 @@
+{
+  "description": "style order across local mj-style, css include and mjml include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "style.css": ".css-file { color: green; }",
+      "head.mjml": "<mj-style>.mjml-file { color: pink; }</mj-style>"
+    }
+  }
+}

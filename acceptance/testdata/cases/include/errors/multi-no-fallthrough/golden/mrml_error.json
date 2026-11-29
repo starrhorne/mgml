@@ -1,0 +1,17 @@
+{
+  "variant": "IncludeLoaderError",
+  "kind": "include-load",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    63,
+    73
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": "mem:text.mjml",
+  "reason": "not-found",
+  "message": "unable to load included template in root template at position 63:73",
+  "source": "mem:text.mjml entity not found"
+}

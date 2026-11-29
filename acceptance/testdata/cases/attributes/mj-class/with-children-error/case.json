@@ -1,0 +1,14 @@
+{
+  "description": "mj-class with child elements (mjml nested class defaults) is not supported: error",
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-token",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      87,
+      95
+    ]
+  }
+}

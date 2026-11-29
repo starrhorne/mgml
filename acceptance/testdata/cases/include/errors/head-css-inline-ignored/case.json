@@ -1,0 +1,20 @@
+{
+  "description": "css-inline is not parsed (only a warning), so css(inline) is unreachable: parsing continues to a later error",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "style.css": ".a { color: red; }"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      91,
+      99
+    ]
+  }
+}

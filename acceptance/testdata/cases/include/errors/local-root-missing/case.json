@@ -1,0 +1,20 @@
+{
+  "description": "local loader root does not exist",
+  "loader": {
+    "type": "local",
+    "root": "nope"
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "text.mjml",
+    "reason": "not-found",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "memory loader fed from a fixture file",
+  "loader": {
+    "type": "memory",
+    "files_from": {
+      "text.mjml": "files/text.mjml"
+    }
+  }
+}

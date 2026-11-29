@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-hero>
+      <mj-text css-class="t" container-background-color="#ff0000">Hello</mj-text>
+    </mj-hero>
+  </mj-body>
+</mjml>

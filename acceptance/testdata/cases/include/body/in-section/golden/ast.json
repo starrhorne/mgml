@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-include","attributes":{"path":"column.mjml"},"children":[{"type":"mj-column","children":[{"type":"mj-text","children":["Column from include"]}]}]}]}]}]}

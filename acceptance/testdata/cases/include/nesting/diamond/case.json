@@ -1,0 +1,11 @@
+{
+  "description": "two partials including the same leaf (not a cycle)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "a.mjml": "<mj-section><mj-column><mj-include path=\"shared.mjml\" /></mj-column></mj-section>",
+      "b.mjml": "<mj-section><mj-column><mj-include path=\"shared.mjml\" /></mj-column></mj-section>",
+      "shared.mjml": "<mj-text>Shared</mj-text>"
+    }
+  }
+}

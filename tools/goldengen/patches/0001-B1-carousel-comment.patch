@@ -1,0 +1,92 @@
+diff --git a/packages/mrml-core/src/mj_carousel/render.rs b/packages/mrml-core/src/mj_carousel/render.rs
+index f464222..849bc94 100644
+--- a/packages/mrml-core/src/mj_carousel/render.rs
++++ b/packages/mrml-core/src/mj_carousel/render.rs
+@@ -33,8 +33,21 @@ struct MjCarouselExtra {
+ }
+ 
+ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
++    /// The carousel images, without comments: only images get a radio, a
++    /// thumbnail, controls and an index.
++    fn images(&self) -> impl Iterator<Item = &'root crate::mj_carousel_image::MjCarouselImage> {
++        self.element
++            .children
++            .iter()
++            .filter_map(|child| child.as_mj_carousel_image())
++    }
++
++    fn image_count(&self) -> usize {
++        self.images().count()
++    }
++
+     fn get_thumbnails_width(&self) -> Pixel {
+-        let count = self.element.children.len();
++        let count = self.image_count();
+         if count == 0 {
+             Pixel::new(0.0)
+         } else {
+@@ -99,7 +112,7 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
+         let tb_border = self.attribute("tb-border");
+         let tb_border_radius = self.attribute("tb-border-radius");
+ 
+-        for (index, child) in self.element.children.iter().enumerate() {
++        for (index, child) in self.images().enumerate() {
+             let mut renderer = child.renderer(self.context());
+             renderer.add_extra_attribute("carousel-id", &self.extra.id);
+             renderer.maybe_add_extra_attribute("border-radius", border_radius);
+@@ -120,7 +133,7 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
+             let tb_border = self.attribute("tb-border");
+             let tb_border_radius = self.attribute("tb-border-radius");
+ 
+-            for (index, child) in self.element.children.iter().enumerate() {
++            for (index, child) in self.images().enumerate() {
+                 let mut renderer = child.renderer(self.context());
+                 renderer.add_extra_attribute("carousel-id", &self.extra.id);
+                 renderer.maybe_add_extra_attribute("border-radius", border_radius);
+@@ -153,7 +166,7 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
+ 
+         td.render_open(buf)?;
+         div.render_open(buf)?;
+-        for (index, _) in self.element.children.iter().enumerate() {
++        for index in 0..self.image_count() {
+             let img = self
+                 .set_style_controls_img(Tag::new("img"))
+                 .add_attribute("src", icon.to_string())
+@@ -183,8 +196,14 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
+         td.render_open(&mut cursor.buffer)?;
+         div.render_open(&mut cursor.buffer)?;
+ 
+-        for (index, child) in self.element.children.iter().enumerate() {
+-            let mut renderer = child.renderer(self.context());
++        // Comments are rendered in place; images are indexed among images only.
++        let mut index = 0;
++        for child in self.element.children.iter() {
++            let Some(image) = child.as_mj_carousel_image() else {
++                child.renderer(self.context()).render(cursor)?;
++                continue;
++            };
++            let mut renderer = image.renderer(self.context());
+             renderer.add_extra_attribute("carousel-id", &self.extra.id);
+             renderer.maybe_add_extra_attribute("border-radius", self.attribute("border-radius"));
+             renderer.maybe_add_extra_attribute("tb-border", self.attribute("tb-border"));
+@@ -193,6 +212,7 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
+             renderer.set_index(index);
+             renderer.set_container_width(self.container_width);
+             renderer.render(cursor)?;
++            index += 1;
+         }
+ 
+         div.render_close(&mut cursor.buffer);
+@@ -255,10 +275,10 @@ impl<'root> Renderer<'root, MjCarousel, MjCarouselExtra> {
+     }
+ 
+     fn render_style(&self) -> Option<String> {
+-        if self.element.children.is_empty() {
++        let length = self.image_count();
++        if length == 0 {
+             return None;
+         }
+-        let length = self.element.children.len();
+         let mut style = vec![
+             Style::default()
+                 .add_selector(".mj-carousel")

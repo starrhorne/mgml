@@ -1,0 +1,9 @@
+{
+  "description": "type=html with plain text inside a column",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "snippet.html": "plain text & more"
+    }
+  }
+}

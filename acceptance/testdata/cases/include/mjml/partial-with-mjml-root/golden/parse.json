@@ -1,0 +1,21 @@
+{
+  "title": null,
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "unexpected-element",
+      "origin": {
+        "include": true,
+        "path": "page.mjml"
+      },
+      "span": [
+        0,
+        5
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

@@ -1,0 +1,16 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-social color="#111111" icon-size="40px" font-size="20px" inner-padding="9px">
+          <mj-social-element name="facebook" href="https://f/" color="#222222" icon-size="10px" font-size="9px" padding="1px">
+            F
+          </mj-social-element>
+          <mj-social-element name="twitter" href="https://t/">
+            T
+          </mj-social-element>
+        </mj-social>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

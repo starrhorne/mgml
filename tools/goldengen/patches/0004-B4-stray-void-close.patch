@@ -1,0 +1,192 @@
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index 0a941c6..d526b8c 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -230,6 +230,10 @@ const MAX_INCLUDE_DEPTH: usize = 8;
+ 
+ pub struct MrmlCursor<'a> {
+     tokenizer: Tokenizer<'a>,
++    /// The text being tokenized (see [`token::VoidCloseTracker`]).
++    source: &'a str,
++    /// Keeps the tokenizer going past stray void end tags such as `</br>`.
++    void_close: token::VoidCloseTracker,
+     buffer: Vec<MrmlToken<'a>>,
+     origin: Origin,
+     warnings: Vec<Warning>,
+@@ -253,6 +257,8 @@ impl<'a> MrmlCursor<'a> {
+     pub fn new(source: &'a str) -> Self {
+         Self {
+             tokenizer: Tokenizer::from(source),
++            source,
++            void_close: Default::default(),
+             buffer: Default::default(),
+             origin: Origin::Root,
+             warnings: Default::default(),
+@@ -277,6 +283,8 @@ impl<'a> MrmlCursor<'a> {
+         }
+         Ok(MrmlCursor {
+             tokenizer: Tokenizer::from(source),
++            source,
++            void_close: Default::default(),
+             buffer: Default::default(),
+             origin,
+             warnings: Default::default(),
+diff --git a/packages/mrml-core/src/prelude/parser/token.rs b/packages/mrml-core/src/prelude/parser/token.rs
+index a1fce8d..1864ca9 100644
+--- a/packages/mrml-core/src/prelude/parser/token.rs
++++ b/packages/mrml-core/src/prelude/parser/token.rs
+@@ -1,6 +1,6 @@
+ use std::fmt::Display;
+ 
+-use htmlparser::{StrSpan, Token};
++use htmlparser::{StrSpan, Token, Tokenizer};
+ 
+ use super::MrmlCursor;
+ 
+@@ -213,25 +213,131 @@ pub(crate) struct Text<'a> {
+     pub text: StrSpan<'a>,
+ }
+ 
++/// Lets a stray void end tag (`</br>` after text, say) through the
++/// tokenizer.
++///
++/// htmlparser counts the depth of open elements itself: `<br>` (not
++/// self-closed) counts as open and every end tag closes one. When that count
++/// drops to 0 it only accepts comments and whitespace (the root has ended).
++/// A void end tag that matches no earlier `<br>`-style open makes its count
++/// one lower than the real nesting, so the real root end tag was rejected.
++///
++/// This mirrors htmlparser's count. On such a stray void end tag it restarts
++/// the tokenizer in fragment mode after the tag (fragment mode never ends the
++/// root) and keeps counting itself, without the stray decrement; once that
++/// count drops to 0, it rejects what htmlparser would reject after the root.
++#[derive(Debug, Default)]
++pub(crate) struct VoidCloseTracker {
++    /// htmlparser's depth, corrected for the stray void end tags.
++    depth: usize,
++    /// Void elements opened with `>` and not yet matched by a void end tag.
++    open_voids: usize,
++    /// The last element start was a void element.
++    last_start_void: bool,
++    /// The tokenizer has been restarted in fragment mode.
++    fragment: bool,
++    /// In fragment mode: the root element has ended.
++    after_root: bool,
++}
++
++/// What [`super::MrmlCursor::track_token`] decided about a token.
++enum Tracked {
++    Keep,
++    Skip,
++}
++
+ impl<'a> super::MrmlCursor<'a> {
++    fn track_token(&mut self, token: &Token<'a>) -> Result<Tracked, super::Error> {
++        use crate::prelude::is_void_element;
++
++        let state = &mut self.void_close;
++        if state.after_root {
++            // What htmlparser accepts once the root has ended.
++            return match token {
++                Token::Comment { .. }
++                | Token::ConditionalCommentStart { .. }
++                | Token::ConditionalCommentEnd { .. }
++                | Token::ProcessingInstruction { .. } => Ok(Tracked::Keep),
++                Token::Text { text }
++                    if text
++                        .as_str()
++                        .bytes()
++                        .all(|c| matches!(c, b' ' | b'\t' | b'\n' | b'\r')) =>
++                {
++                    Ok(Tracked::Skip)
++                }
++                other => {
++                    let start = Span::from(*other).start;
++                    let pos = htmlparser::Stream::from(self.source).gen_text_pos_from(start);
++                    Err(super::Error::ParserError {
++                        origin: self.origin(),
++                        source: htmlparser::Error::UnknownToken(pos),
++                    })
++                }
++            };
++        }
++        match token {
++            Token::ElementStart { local, .. } => {
++                state.last_start_void = is_void_element(local.as_str());
++            }
++            Token::ElementEnd {
++                end: htmlparser::ElementEnd::Open,
++                ..
++            } => {
++                state.depth += 1;
++                if state.last_start_void {
++                    state.open_voids += 1;
++                }
++            }
++            Token::ElementEnd {
++                end: htmlparser::ElementEnd::Close(_, local),
++                span,
++            } => {
++                if is_void_element(local.as_str()) && state.open_voids == 0 {
++                    // Stray: htmlparser has counted it as closing an element.
++                    if !state.fragment {
++                        state.fragment = true;
++                        self.tokenizer =
++                            Tokenizer::from_fragment(self.source, span.end()..self.source.len());
++                    }
++                } else {
++                    if is_void_element(local.as_str()) {
++                        state.open_voids -= 1;
++                    }
++                    state.depth = state.depth.saturating_sub(1);
++                    if state.fragment && state.depth == 0 {
++                        state.after_root = true;
++                    }
++                }
++            }
++            _ => {}
++        }
++        Ok(Tracked::Keep)
++    }
++
+     fn read_next_token(&mut self) -> Option<Result<MrmlToken<'a>, super::Error>> {
+-        self.tokenizer
+-            .next()
+-            .map(|res| {
+-                res.map_err(|source| super::Error::ParserError {
++        let token = match self.tokenizer.next()? {
++            Ok(token) => token,
++            Err(source) => {
++                return Some(Err(super::Error::ParserError {
+                     origin: self.origin(),
+                     source,
+-                })
+-                .and_then(|token| MrmlToken::parse(self, token))
+-            })
+-            .and_then(|token| match token {
+-                Ok(MrmlToken::Text(inner))
+-                    if inner.text.starts_with(['\n', '\r']) && inner.text.trim().is_empty() =>
+-                {
+-                    self.read_next_token()
+-                }
+-                other => Some(other),
+-            })
++                }))
++            }
++        };
++        match self.track_token(&token) {
++            Ok(Tracked::Keep) => {}
++            Ok(Tracked::Skip) => return self.read_next_token(),
++            Err(err) => return Some(Err(err)),
++        }
++        Some(MrmlToken::parse(self, token)).and_then(|token| match token {
++            Ok(MrmlToken::Text(inner))
++                if inner.text.starts_with(['\n', '\r']) && inner.text.trim().is_empty() =>
++            {
++                self.read_next_token()
++            }
++            other => Some(other),
++        })
+     }
+ 
+     pub(crate) fn next_token(&mut self) -> Option<Result<MrmlToken<'a>, super::Error>> {

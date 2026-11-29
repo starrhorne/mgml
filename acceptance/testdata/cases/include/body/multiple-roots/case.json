@@ -1,0 +1,9 @@
+{
+  "description": "body include with several root elements and a comment",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "many.mjml": "<mj-section><mj-column><mj-text>First</mj-text></mj-column></mj-section>\n<!-- between -->\n<mj-section><mj-column><mj-text>Second</mj-text></mj-column></mj-section>"
+    }
+  }
+}

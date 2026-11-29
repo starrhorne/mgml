@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-head","children":[{"type":"mj-style","children":"@media only screen and (max-width:480px) { .x { display: none !important; } }"}]},{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-text","children":["Hello"]}]}]}]}]}

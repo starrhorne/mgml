@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          &amp; &lt; &gt; &nbsp; &#169; &#x263A; &copy;
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

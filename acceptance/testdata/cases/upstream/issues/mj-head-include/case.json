@@ -1,0 +1,1 @@
+{"description": "head include providing mj-attributes with mj-all and mj-class", "loader": {"type": "memory", "files": {"mj-head-include-attributes.mjml": "<mj-attributes>\n        <mj-all font-family=\"serif\" />\n        <mj-class name=\"heading\" color=\"red\" />\n    </mj-attributes>"}}}

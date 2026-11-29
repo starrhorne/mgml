@@ -1,0 +1,1 @@
+{"description": "void end tag right after its start tag: </br> becomes a second <br>, </hr> is dropped"}

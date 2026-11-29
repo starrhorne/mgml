@@ -1,0 +1,1 @@
+{"description": "include with several attribute elements", "loader": {"type": "memory", "files": {"test.mjml": "<mj-all font-size=\"20px\" /><mj-button background-color=\"red\" />"}}}

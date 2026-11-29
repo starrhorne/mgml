@@ -1,0 +1,15 @@
+{
+  "description": "mj-attributes include without path",
+  "expect": "error",
+  "error": {
+    "attribute": "path",
+    "kind": "missing-attribute",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      46,
+      56
+    ]
+  }
+}

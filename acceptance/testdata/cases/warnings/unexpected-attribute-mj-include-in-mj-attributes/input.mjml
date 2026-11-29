@@ -1,0 +1,8 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-include path="x.mjml" foo="bar"><mj-all color="red" /></mj-include>
+    </mj-attributes>
+  </mj-head>
+  <mj-body><mj-text>x</mj-text></mj-body>
+</mjml>

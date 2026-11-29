@@ -1,0 +1,27 @@
+{
+  "description": "multi catch-all noop route",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "",
+        "loader": {
+          "type": "noop"
+        }
+      }
+    ]
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "text.mjml",
+    "reason": "not-found",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

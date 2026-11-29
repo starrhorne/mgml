@@ -1,0 +1,1 @@
+{"description": "self-closing accordion with no elements still emits the style block"}

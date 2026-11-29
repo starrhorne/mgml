@@ -1,0 +1,10 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text   color = "#00ff00"
+          align="center"   >x</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

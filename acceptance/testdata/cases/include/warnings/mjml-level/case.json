@@ -1,0 +1,9 @@
+{
+  "description": "warning inside an mjml-level include (wrapper <mjml>)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "<mj-body>\n<mj-section><mj-column><mj-text color=\"red\" color=\"blue\">dup</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

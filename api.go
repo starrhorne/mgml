@@ -1,0 +1,195 @@
+// Package mgml is a Go port of mrml (https://github.com/jdrouet/mrml), the
+// Rust implementation of the MJML email templating language.
+//
+// This file holds the shared contract types only: options, include loaders,
+// positions, warnings and errors. The acceptance suite in ./acceptance checks
+// an implementation against goldens produced by mrml at a pinned commit.
+package mgml
+
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
+
+// DefaultSocialIconOrigin is the icon base URL used when
+// RenderOptions.SocialIconOrigin is empty.
+const DefaultSocialIconOrigin = "https://www.mailjet.com/images/theme/v1/icons/ico-social/"
+
+// RenderOptions controls HTML rendering.
+type RenderOptions struct {
+	// DisableComments drops comments from the rendered output.
+	DisableComments bool
+	// SocialIconOrigin overrides the base URL of built-in social icons.
+	// "" means DefaultSocialIconOrigin.
+	SocialIconOrigin string
+	// Fonts maps font family names to stylesheet URLs. nil means
+	// DefaultFonts(); a non-nil map (even an empty one) replaces the whole
+	// default map.
+	Fonts map[string]string
+}
+
+var defaultFontNames = []string{"Open Sans", "Droid Sans", "Lato", "Roboto", "Ubuntu"}
+
+// DefaultFonts returns a fresh copy of the default font map: Open Sans,
+// Droid Sans, Lato, Roboto and Ubuntu, each mapped to
+// https://fonts.googleapis.com/css?family=<Name with '+'>:300,400,500,700.
+func DefaultFonts() map[string]string {
+	m := make(map[string]string, len(defaultFontNames))
+	for _, name := range defaultFontNames {
+		m[name] = "https://fonts.googleapis.com/css?family=" + strings.ReplaceAll(name, " ", "+") + ":300,400,500,700"
+	}
+	return m
+}
+
+// ParseOptions controls parsing.
+type ParseOptions struct {
+	// IncludeLoader resolves mj-include paths. nil means every mj-include
+	// that needs loading fails with a LoaderNotFound LoaderError.
+	IncludeLoader IncludeLoader
+}
+
+// IncludeLoader resolves the path attribute of an mj-include to its content.
+// Failures should be reported as *LoaderError.
+type IncludeLoader interface {
+	Resolve(path string) (string, error)
+}
+
+// LoaderRoute is one route of a multi loader.
+type LoaderRoute struct {
+	// Prefix selects the route when strings.HasPrefix(path, Prefix);
+	// "" matches every path. The prefix is not stripped from the path.
+	Prefix string
+	// Loader handles matching paths. nil always fails with LoaderNotFound.
+	Loader IncludeLoader
+}
+
+// LoaderErrorReason classifies include loader failures.
+type LoaderErrorReason string
+
+const (
+	// LoaderNotFound: missing key or file, or a local path escaping the root.
+	LoaderNotFound LoaderErrorReason = "not-found"
+	// LoaderNoMatchingLoader: a multi loader had no route for the path.
+	LoaderNoMatchingLoader LoaderErrorReason = "no-matching-loader"
+	// LoaderUnreadable: the resource exists but cannot be read (e.g. a
+	// directory, or content that is not valid UTF-8).
+	LoaderUnreadable LoaderErrorReason = "unreadable"
+)
+
+// LoaderError is returned by include loaders.
+type LoaderError struct {
+	Path   string
+	Reason LoaderErrorReason
+	Err    error // optional underlying cause
+}
+
+func (e *LoaderError) Error() string {
+	msg := fmt.Sprintf("mgml: cannot load include %q: %s", e.Path, e.Reason)
+	if e.Err != nil {
+		msg += ": " + e.Err.Error()
+	}
+	return msg
+}
+
+func (e *LoaderError) Unwrap() error { return e.Err }
+
+// Origin identifies the source text a position refers to. The zero value is
+// the root template.
+type Origin struct {
+	// Include is true when the position is inside an included file.
+	Include bool
+	// Path is the mj-include path attribute exactly as written (Include only).
+	Path string
+}
+
+func (o Origin) String() string {
+	if !o.Include {
+		return "root template"
+	}
+	return fmt.Sprintf("include %q", o.Path)
+}
+
+// Span is a half-open range of byte offsets into the source text of an
+// Origin.
+type Span struct {
+	Start, End int
+}
+
+func (s Span) String() string { return fmt.Sprintf("%d:%d", s.Start, s.End) }
+
+// WarningKind classifies non-fatal parse diagnostics.
+type WarningKind string
+
+const (
+	WarnUnexpectedAttribute    WarningKind = "unexpected-attribute"
+	WarnDuplicateAttribute     WarningKind = "duplicate-attribute"
+	WarnInlineStyleUnsupported WarningKind = "inline-style-unsupported"
+	WarnUnexpectedElement      WarningKind = "unexpected-element"
+)
+
+// Warning is a non-fatal parse diagnostic.
+type Warning struct {
+	Kind   WarningKind
+	Origin Origin
+	Span   Span
+}
+
+// ErrorKind classifies parse errors.
+type ErrorKind string
+
+const (
+	ErrUnexpectedElement  ErrorKind = "unexpected-element"
+	ErrUnexpectedToken    ErrorKind = "unexpected-token"
+	ErrMissingAttribute   ErrorKind = "missing-attribute" // Attribute is set
+	ErrInvalidAttribute   ErrorKind = "invalid-attribute"
+	ErrInvalidFormat      ErrorKind = "invalid-format"
+	ErrUnexpectedEOF      ErrorKind = "unexpected-eof"      // no span
+	ErrSizeLimit          ErrorKind = "size-limit"          // input larger than 4GiB; no span
+	ErrSyntax             ErrorKind = "syntax"              // tokenizer-level malformed markup; no span
+	ErrNoRootElement      ErrorKind = "no-root-element"     // no span, root origin
+	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
+	ErrUnsupportedInclude ErrorKind = "unsupported-include" // IncludeType is "html" or "css-inline"
+	ErrDepthLimit         ErrorKind = "depth-limit"         // no span
+)
+
+// ParseError is the error returned by parsing. Its message wording is not
+// part of the contract; Kind, Origin, Span, Attribute, IncludeType and (for
+// ErrIncludeLoad) the wrapped *LoaderError are.
+type ParseError struct {
+	Kind        ErrorKind
+	Origin      Origin
+	Span        *Span  // nil when no position is known
+	Attribute   string // ErrMissingAttribute: the missing attribute name
+	IncludeType string // ErrUnsupportedInclude: "html" or "css-inline"
+	Err         error  // underlying cause, if any
+}
+
+func (e *ParseError) Error() string {
+	var b strings.Builder
+	b.WriteString("mgml: ")
+	b.WriteString(string(e.Kind))
+	switch {
+	case e.Attribute != "":
+		fmt.Fprintf(&b, " %q", e.Attribute)
+	case e.IncludeType != "":
+		fmt.Fprintf(&b, " %q", e.IncludeType)
+	}
+	b.WriteString(" in ")
+	b.WriteString(e.Origin.String())
+	if e.Span != nil {
+		b.WriteString(" at ")
+		b.WriteString(e.Span.String())
+	}
+	if e.Err != nil {
+		b.WriteString(": ")
+		b.WriteString(e.Err.Error())
+	}
+	return b.String()
+}
+
+func (e *ParseError) Unwrap() error { return e.Err }
+
+// ErrInvalidJSON is wrapped by every error returned when building a document
+// from its JSON form fails.
+var ErrInvalidJSON = errors.New("mgml: invalid JSON document")

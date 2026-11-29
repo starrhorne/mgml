@@ -1,0 +1,1 @@
+{"description": "an image tb-width sets its own thumbnail width (one width declaration and the img width attribute); other thumbnails keep the computed width (B10)"}

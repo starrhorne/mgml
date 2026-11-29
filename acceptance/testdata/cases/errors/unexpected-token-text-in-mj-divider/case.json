@@ -1,0 +1,1 @@
+{"description": "element content in a childless component (mj-divider)", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [74, 79]}}

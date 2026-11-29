@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body width="800px">
+    <mj-hero background-url="https://example.com/bg.jpg" padding="0 30px">
+      <mj-text>A</mj-text>
+    </mj-hero>
+  </mj-body>
+</mjml>

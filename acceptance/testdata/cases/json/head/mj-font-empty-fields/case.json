@@ -1,0 +1,1 @@
+{"description": "mj-font with empty name/href serializes its attributes, so the JSON round-trips (B13)"}

@@ -1,0 +1,1 @@
+{"description": "html include with several roots", "loader": {"type": "memory", "files": {"partial.html": "<h1>Hello</h1><p>World</p>"}}}

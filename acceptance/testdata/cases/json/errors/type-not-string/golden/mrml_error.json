@@ -1,0 +1,12 @@
+{
+  "variant": "serde_json",
+  "kind": "invalid-json",
+  "origin": null,
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "invalid type: integer `1`, expected a string at line 1 column 9",
+  "source": null
+}

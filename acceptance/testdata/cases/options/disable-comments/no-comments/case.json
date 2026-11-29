@@ -1,0 +1,15 @@
+{
+  "description": "disable_comments on a document without comments keeps mso conditionals",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

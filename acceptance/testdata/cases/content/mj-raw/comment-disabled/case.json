@@ -1,0 +1,1 @@
+{"description": "comments in mj-raw honour disable_comments", "renders": [{"name": "default", "options": {}}, {"name": "nocomments", "options": {"disable_comments": true}}]}

@@ -1,0 +1,9 @@
+{
+  "description": "open/close mjml-level include with no content still loads",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "body.mjml": "<mj-body><mj-section><mj-column><mj-text>Loaded</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "include inside mj-group",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "columns.mjml": "<mj-column><mj-text>A</mj-text></mj-column><mj-column><mj-text>B</mj-text></mj-column>"
+    }
+  }
+}

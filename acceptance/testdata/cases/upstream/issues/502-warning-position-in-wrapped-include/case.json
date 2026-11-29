@@ -1,0 +1,1 @@
+{"description": "warning spans in a wrapped html include are not shifted", "loader": {"type": "memory", "files": {"warn.html": "<mj-raw foo=\"bar\"><p>Hi</p></mj-raw>"}}}

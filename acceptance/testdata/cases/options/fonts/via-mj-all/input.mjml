@@ -1,0 +1,15 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-all font-family="Brand, Arial" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>T</mj-text>
+        <mj-button href="#">B</mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

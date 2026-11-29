@@ -1,0 +1,20 @@
+{
+  "description": "local loader escape through file:/// and a subdirectory",
+  "loader": {
+    "type": "local",
+    "root": "files/root"
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "file:///sub/../../outside.mjml",
+    "reason": "not-found",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

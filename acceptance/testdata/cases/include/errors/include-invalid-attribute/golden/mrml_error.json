@@ -1,0 +1,18 @@
+{
+  "variant": "InvalidAttribute",
+  "kind": "invalid-attribute",
+  "origin": {
+    "include": true,
+    "path": "button.mjml"
+  },
+  "span": [
+    38,
+    41
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "invalid attribute in template from \"button.mjml\" at position 38:41",
+  "source": null
+}

@@ -1,0 +1,18 @@
+{
+  "variant": "UnexpectedElement",
+  "kind": "unexpected-element",
+  "origin": {
+    "include": true,
+    "path": "inner.mjml"
+  },
+  "span": [
+    47,
+    55
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unexpected element in template from \"inner.mjml\" at position 47:55",
+  "source": null
+}

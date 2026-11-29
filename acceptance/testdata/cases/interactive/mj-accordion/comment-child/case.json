@@ -1,0 +1,1 @@
+{"description": "comments between accordion elements, rendered with and without disable_comments", "renders": [{"name": "default"}, {"name": "nocomments", "options": {"disable_comments": true}}]}

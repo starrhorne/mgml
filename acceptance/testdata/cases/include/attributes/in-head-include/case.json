@@ -1,0 +1,10 @@
+{
+  "description": "include in mj-attributes inside a head include (depth 2)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-attributes><mj-include path=\"attrs.mjml\" /></mj-attributes>",
+      "attrs.mjml": "<mj-class name=\"big\" font-size=\"30px\" />"
+    }
+  }
+}

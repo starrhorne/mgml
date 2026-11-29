@@ -1,0 +1,1 @@
+{"description": "root type is not mjml", "expect": "error", "error": {"kind": "invalid-json"}}

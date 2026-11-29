@@ -1,0 +1,7 @@
+{
+  "description": "a comment child of mj-carousel from JSON is not a carousel image: it renders in place inside the images div and is skipped by radios, thumbnails and controls",
+  "renders": [
+    {"name": "default", "options": {}},
+    {"name": "nocomments", "options": {"disable_comments": true}}
+  ]
+}

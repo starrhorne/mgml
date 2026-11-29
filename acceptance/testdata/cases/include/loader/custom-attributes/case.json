@@ -1,0 +1,9 @@
+{
+  "description": "custom loader serving an mj-attributes include",
+  "loader": {
+    "type": "custom",
+    "files": {
+      "attrs.mjml": "<mj-class name=\"big\" font-size=\"30px\" />"
+    }
+  }
+}

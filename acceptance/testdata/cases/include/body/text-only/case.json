@@ -1,0 +1,9 @@
+{
+  "description": "a body include whose content is plain text",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "text.txt": "Just some text"
+    }
+  }
+}

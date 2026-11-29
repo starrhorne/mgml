@@ -1,0 +1,1 @@
+{"description": "mj-breakpoint with attributes but no width", "expect": "error", "error": {"kind": "invalid-json"}}

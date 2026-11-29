@@ -1,0 +1,9 @@
+{
+  "description": "an empty body partial",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "empty.mjml": ""
+    }
+  }
+}

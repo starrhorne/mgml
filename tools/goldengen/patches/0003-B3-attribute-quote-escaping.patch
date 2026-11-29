@@ -1,0 +1,90 @@
+diff --git a/packages/mrml-core/src/mj_head/render.rs b/packages/mrml-core/src/mj_head/render.rs
+index fa5cab9..e82f0d2 100644
+--- a/packages/mrml-core/src/mj_head/render.rs
++++ b/packages/mrml-core/src/mj_head/render.rs
+@@ -114,9 +114,10 @@ fn render_font_import(target: &mut String, href: &str) {
+ }
+ 
+ fn render_font_link(target: &mut String, href: &str) {
+-    target.push_str("<link href=\"");
+-    target.push_str(href);
+-    target.push_str("\" rel=\"stylesheet\" type=\"text/css\">");
++    target.push_str("<link href=");
++    // a `"` in the href is written as `&quot;`
++    let _ = crate::prelude::write_attribute_value(target, href);
++    target.push_str(" rel=\"stylesheet\" type=\"text/css\">");
+ }
+ 
+ impl Renderer<'_, MjHead, ()> {
+diff --git a/packages/mrml-core/src/prelude/render/header.rs b/packages/mrml-core/src/prelude/render/header.rs
+index 9524156..66735a3 100644
+--- a/packages/mrml-core/src/prelude/render/header.rs
++++ b/packages/mrml-core/src/prelude/render/header.rs
+@@ -56,8 +56,19 @@ impl VariableHeader {
+     }
+ 
+     pub fn add_font_families<T: AsRef<str>>(&mut self, value: T) {
+-        for name in parse_font_families(value.as_ref()) {
+-            self.add_used_font_family(name);
++        let value = value.as_ref();
++        // Attribute values are never entity-decoded, so a font family list
++        // printed by the MJML printer (`"` as `&quot;`) and parsed again
++        // holds `&quot;`: treat it as a quote.
++        if value.contains("&quot;") {
++            let decoded = value.replace("&quot;", "\"");
++            for name in parse_font_families(&decoded) {
++                self.add_used_font_family(name);
++            }
++        } else {
++            for name in parse_font_families(value) {
++                self.add_used_font_family(name);
++            }
+         }
+     }
+ 
+diff --git a/packages/mrml-core/src/prelude/render/tag.rs b/packages/mrml-core/src/prelude/render/tag.rs
+index f343365..c430e5d 100644
+--- a/packages/mrml-core/src/prelude/render/tag.rs
++++ b/packages/mrml-core/src/prelude/render/tag.rs
+@@ -7,29 +7,33 @@ use crate::prelude::hash::{Map, Set};
+ #[derive(Default)]
+ pub(super) struct Styles<'a>(Vec<(Cow<'a, str>, Cow<'a, str>)>);
+ 
++/// Writes the quoted `style` attribute value; a `"` in a declaration is
++/// written as `&quot;` so that it cannot end the attribute.
+ impl std::fmt::Debug for Styles<'_> {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+-        f.write_char('"')?;
+-        for (key, value) in self.0.iter() {
+-            write!(f, "{key}:{value};")?;
++        let mut value = String::new();
++        for (key, val) in self.0.iter() {
++            write!(value, "{key}:{val};")?;
+         }
+-        f.write_char('"')
++        crate::prelude::write_attribute_value(f, &value)
+     }
+ }
+ 
+ #[derive(Default)]
+ pub(super) struct Classes<'a>(Set<Cow<'a, str>>);
+ 
++/// Writes the quoted `class` attribute value; a `"` in a class name is
++/// written as `&quot;` so that it cannot end the attribute.
+ impl std::fmt::Debug for Classes<'_> {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+-        f.write_char('"')?;
++        let mut value = String::new();
+         for (i, c) in self.0.iter().enumerate() {
+             if i > 0 {
+-                f.write_char(' ')?;
++                value.push(' ');
+             }
+-            f.write_str(c)?;
++            value.push_str(c);
+         }
+-        f.write_char('"')
++        crate::prelude::write_attribute_value(f, &value)
+     }
+ }
+ 

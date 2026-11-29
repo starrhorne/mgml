@@ -1,0 +1,16 @@
+{
+  "description": "type=html in mj-head without a loadable file fails on loading first",
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "head.html",
+    "reason": "not-found",
+    "span": [
+      24,
+      34
+    ]
+  }
+}

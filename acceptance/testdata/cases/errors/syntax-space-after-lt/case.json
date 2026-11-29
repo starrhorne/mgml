@@ -1,0 +1,1 @@
+{"description": "whitespace between < and the tag name", "expect": "error", "error": {"kind": "syntax", "origin": {"include": false}}}

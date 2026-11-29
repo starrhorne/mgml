@@ -1,0 +1,20 @@
+{
+  "description": "type=css is only valid in mj-head",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "style.css": ".a{}"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "invalid-attribute",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      58,
+      61
+    ]
+  }
+}

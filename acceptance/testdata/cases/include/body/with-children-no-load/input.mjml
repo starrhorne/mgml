@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-include path="missing.mjml">
+      <mj-section><mj-column><mj-text>Inline</mj-text></mj-column></mj-section>
+    </mj-include>
+  </mj-body>
+</mjml>

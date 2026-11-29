@@ -1,0 +1,9 @@
+{
+  "description": "open/close include in mj-attributes with no content loads, as in mj-head and mj-body",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "attrs.mjml": "<mj-class name=\"big\" font-size=\"30px\" />\n<mj-button background-color=\"#ff0000\" />"
+    }
+  }
+}

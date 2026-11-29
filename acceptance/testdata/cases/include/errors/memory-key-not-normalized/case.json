@@ -1,0 +1,22 @@
+{
+  "description": "memory keys are exact: ./text.mjml does not match text.mjml",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "text.mjml": "<mj-text>x</mj-text>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "./text.mjml",
+    "reason": "not-found",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

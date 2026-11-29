@@ -1,0 +1,1 @@
+{"description": "XML declaration before the root", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [0, 38]}}

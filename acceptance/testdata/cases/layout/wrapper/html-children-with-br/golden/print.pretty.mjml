@@ -1,0 +1,13 @@
+<mjml>
+  <mj-body>
+    <mj-wrapper>
+      <h1>
+        hello
+      </h1>
+      <br />
+      <h2>
+        world
+      </h2>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

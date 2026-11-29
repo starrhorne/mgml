@@ -1,0 +1,13 @@
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index d526b8c..53527f4 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -519,7 +519,7 @@ pub(crate) fn parse_attributes_map(
+ }
+ 
+ pub(crate) fn parse_attributes_empty(cursor: &mut MrmlCursor<'_>) -> Result<(), Error> {
+-    if let Some(attr) = cursor.next_attribute()? {
++    while let Some(attr) = cursor.next_attribute()? {
+         cursor.add_warning(WarningKind::UnexpectedAttribute, attr.span);
+     }
+     Ok(())

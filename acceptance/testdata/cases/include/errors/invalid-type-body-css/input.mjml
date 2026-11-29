@@ -1,0 +1,5 @@
+<mjml>
+  <mj-body>
+    <mj-include path="style.css" type="css" />
+  </mj-body>
+</mjml>

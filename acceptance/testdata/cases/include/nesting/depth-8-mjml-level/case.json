@@ -1,0 +1,16 @@
+{
+  "description": "a chain of 8 mjml-level includes is accepted",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "p1.mjml": "<mj-include path=\"p2.mjml\" />",
+      "p2.mjml": "<mj-include path=\"p3.mjml\" />",
+      "p3.mjml": "<mj-include path=\"p4.mjml\" />",
+      "p4.mjml": "<mj-include path=\"p5.mjml\" />",
+      "p5.mjml": "<mj-include path=\"p6.mjml\" />",
+      "p6.mjml": "<mj-include path=\"p7.mjml\" />",
+      "p7.mjml": "<mj-include path=\"p8.mjml\" />",
+      "p8.mjml": "<mj-body><mj-section><mj-column><mj-text>depth 8</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

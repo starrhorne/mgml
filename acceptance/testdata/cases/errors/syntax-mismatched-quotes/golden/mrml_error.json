@@ -1,0 +1,14 @@
+{
+  "variant": "ParserError",
+  "kind": "syntax",
+  "origin": {
+    "include": false
+  },
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unable to parse next template in root template",
+  "source": "invalid attribute at 5:17 cause unexpected end of stream"
+}

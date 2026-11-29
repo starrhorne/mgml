@@ -1,0 +1,30 @@
+{
+  "title": "t",
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "unexpected-attribute",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        33,
+        38
+      ]
+    },
+    {
+      "kind": "unexpected-attribute",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        39,
+        44
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

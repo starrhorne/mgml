@@ -1,0 +1,10 @@
+{
+  "description": "duplicate path on a body mj-include: the first path (a.mjml) is loaded, the second gets a duplicate-attribute warning",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "a.mjml": "<mj-text>A</mj-text>",
+      "b.mjml": "<mj-text>B</mj-text>"
+    }
+  }
+}

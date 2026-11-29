@@ -1,0 +1,14 @@
+{
+  "description": "a tag-like '<b>' inside mj-style text is tokenized as markup: error",
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-token",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      55,
+      57
+    ]
+  }
+}

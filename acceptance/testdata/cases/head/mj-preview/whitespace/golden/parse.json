@@ -1,0 +1,9 @@
+{
+  "title": null,
+  "preview": "\n       padded preview   \n    ",
+  "warnings": [],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

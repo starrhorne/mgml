@@ -1,0 +1,1 @@
+{"description": "conditional comment directly in mj-head", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [23, 36]}}

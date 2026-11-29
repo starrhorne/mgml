@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-social><mj-social-element name="facebook">f</mj-social-element></mj-social>
+        <mj-navbar><mj-navbar-link href="/a">a</mj-navbar-link></mj-navbar>
+        <mj-carousel><mj-carousel-image src="https://e.x/1.png" /></mj-carousel>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

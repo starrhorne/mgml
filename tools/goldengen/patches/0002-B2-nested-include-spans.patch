@@ -1,0 +1,391 @@
+diff --git a/packages/mrml-core/src/mj_attributes/parse.rs b/packages/mrml-core/src/mj_attributes/parse.rs
+index ea490b2..c9dcbf6 100644
+--- a/packages/mrml-core/src/mj_attributes/parse.rs
++++ b/packages/mrml-core/src/mj_attributes/parse.rs
+@@ -83,16 +83,16 @@ impl MrmlParser<'_> {
+ 
+         let wrapped = format!("{FRAGMENT_OPEN}{content}{FRAGMENT_CLOSE}");
+         let offset = FRAGMENT_OPEN.len();
+-        let with_position = |err: Error| err.adjust_positions(offset);
+         let mut sub = cursor.new_child(&path, wrapped.as_str())?;
+         sub.set_source_offset(offset);
+-        sub.assert_element_start().map_err(with_position)?;
+-        sub.assert_element_end().map_err(with_position)?;
+-        let children: Vec<MjAttributesChild> =
+-            self.parse_children(&mut sub).map_err(with_position)?;
+-        sub.assert_element_close().map_err(with_position)?;
+-        cursor.with_warnings(sub.warnings());
+-        Ok(children)
++        let res = (|| {
++            sub.assert_element_start()?;
++            sub.assert_element_end()?;
++            let children: Vec<MjAttributesChild> = self.parse_children(&mut sub)?;
++            sub.assert_element_close()?;
++            Ok(children)
++        })();
++        cursor.finish_sub(sub, res)
+     }
+ }
+ 
+@@ -167,18 +167,17 @@ impl AsyncMrmlParser {
+ 
+         let wrapped = format!("{FRAGMENT_OPEN}{content}{FRAGMENT_CLOSE}");
+         let offset = FRAGMENT_OPEN.len();
+-        let with_position = |err: Error| err.adjust_positions(offset);
+         let mut sub = cursor.new_child(&path, wrapped.as_str())?;
+         sub.set_source_offset(offset);
+-        sub.assert_element_start().map_err(with_position)?;
+-        sub.assert_element_end().map_err(with_position)?;
+-        let children: Vec<MjAttributesChild> = self
+-            .async_parse_children(&mut sub)
+-            .await
+-            .map_err(with_position)?;
+-        sub.assert_element_close().map_err(with_position)?;
+-        cursor.with_warnings(sub.warnings());
+-        Ok(children)
++        let res = async {
++            sub.assert_element_start()?;
++            sub.assert_element_end()?;
++            let children: Vec<MjAttributesChild> = self.async_parse_children(&mut sub).await?;
++            sub.assert_element_close()?;
++            Ok(children)
++        }
++        .await;
++        cursor.finish_sub(sub, res)
+     }
+ }
+ 
+diff --git a/packages/mrml-core/src/mj_include/body/parse.rs b/packages/mrml-core/src/mj_include/body/parse.rs
+index a2b86cb..54f6a91 100644
+--- a/packages/mrml-core/src/mj_include/body/parse.rs
++++ b/packages/mrml-core/src/mj_include/body/parse.rs
+@@ -296,17 +296,18 @@ impl ParseElement<MjIncludeBody> for MrmlParser<'_> {
+             // XML tokenizer can handle content with multiple root elements.
+             let wrapped = format!("{FRAGMENT_OPEN}{child}{FRAGMENT_CLOSE}");
+             let offset = FRAGMENT_OPEN.len();
+-            let with_position = |err: Error| err.adjust_positions(offset);
+             match attributes.kind {
+                 MjIncludeBodyKind::Html => {
+                     let mut sub = cursor.new_child(&attributes.path, wrapped.as_str())?;
+                     sub.set_source_offset(offset);
+-                    sub.assert_element_start().map_err(with_position)?;
+-                    sub.assert_element_end().map_err(with_position)?;
+-                    let children: Vec<MjBodyChild> =
+-                        self.parse_children(&mut sub).map_err(with_position)?;
+-                    sub.assert_element_close().map_err(with_position)?;
+-                    cursor.with_warnings(sub.warnings());
++                    let res = (|| {
++                        sub.assert_element_start()?;
++                        sub.assert_element_end()?;
++                        let children: Vec<MjBodyChild> = self.parse_children(&mut sub)?;
++                        sub.assert_element_close()?;
++                        Ok(children)
++                    })();
++                    let children = cursor.finish_sub(sub, res)?;
+                     vec![MjIncludeBodyChild::MjWrapper(MjWrapper::new(
+                         Default::default(),
+                         children,
+@@ -315,12 +316,14 @@ impl ParseElement<MjIncludeBody> for MrmlParser<'_> {
+                 MjIncludeBodyKind::Mjml => {
+                     let mut sub = cursor.new_child(&attributes.path, wrapped.as_str())?;
+                     sub.set_source_offset(offset);
+-                    sub.assert_element_start().map_err(with_position)?;
+-                    sub.assert_element_end().map_err(with_position)?;
+-                    let children = self.parse_children(&mut sub).map_err(with_position)?;
+-                    sub.assert_element_close().map_err(with_position)?;
+-                    cursor.with_warnings(sub.warnings());
+-                    children
++                    let res = (|| {
++                        sub.assert_element_start()?;
++                        sub.assert_element_end()?;
++                        let children = self.parse_children(&mut sub)?;
++                        sub.assert_element_close()?;
++                        Ok(children)
++                    })();
++                    cursor.finish_sub(sub, res)?
+                 }
+             }
+         } else {
+@@ -361,19 +364,20 @@ impl crate::prelude::parser::AsyncParseElement<MjIncludeBody> for AsyncMrmlParse
+             // XML tokenizer can handle content with multiple root elements.
+             let wrapped = format!("{FRAGMENT_OPEN}{child}{FRAGMENT_CLOSE}");
+             let offset = FRAGMENT_OPEN.len();
+-            let with_position = |err: Error| err.adjust_positions(offset);
+             match attributes.kind {
+                 MjIncludeBodyKind::Html => {
+                     let mut sub = cursor.new_child(&attributes.path, wrapped.as_str())?;
+                     sub.set_source_offset(offset);
+-                    sub.assert_element_start().map_err(with_position)?;
+-                    sub.assert_element_end().map_err(with_position)?;
+-                    let children: Vec<MjBodyChild> = self
+-                        .async_parse_children(&mut sub)
+-                        .await
+-                        .map_err(with_position)?;
+-                    sub.assert_element_close().map_err(with_position)?;
+-                    cursor.with_warnings(sub.warnings());
++                    let res = async {
++                        sub.assert_element_start()?;
++                        sub.assert_element_end()?;
++                        let children: Vec<MjBodyChild> =
++                            self.async_parse_children(&mut sub).await?;
++                        sub.assert_element_close()?;
++                        Ok(children)
++                    }
++                    .await;
++                    let children = cursor.finish_sub(sub, res)?;
+                     vec![MjIncludeBodyChild::MjWrapper(MjWrapper::new(
+                         Default::default(),
+                         children,
+@@ -382,15 +386,15 @@ impl crate::prelude::parser::AsyncParseElement<MjIncludeBody> for AsyncMrmlParse
+                 MjIncludeBodyKind::Mjml => {
+                     let mut sub = cursor.new_child(&attributes.path, wrapped.as_str())?;
+                     sub.set_source_offset(offset);
+-                    sub.assert_element_start().map_err(with_position)?;
+-                    sub.assert_element_end().map_err(with_position)?;
+-                    let children = self
+-                        .async_parse_children(&mut sub)
+-                        .await
+-                        .map_err(with_position)?;
+-                    sub.assert_element_close().map_err(with_position)?;
+-                    cursor.with_warnings(sub.warnings());
+-                    children
++                    let res = async {
++                        sub.assert_element_start()?;
++                        sub.assert_element_end()?;
++                        let children = self.async_parse_children(&mut sub).await?;
++                        sub.assert_element_close()?;
++                        Ok(children)
++                    }
++                    .await;
++                    cursor.finish_sub(sub, res)?
+                 }
+             }
+         } else {
+diff --git a/packages/mrml-core/src/mj_include/head/parse.rs b/packages/mrml-core/src/mj_include/head/parse.rs
+index 891398a..813dd14 100644
+--- a/packages/mrml-core/src/mj_include/head/parse.rs
++++ b/packages/mrml-core/src/mj_include/head/parse.rs
+@@ -241,7 +241,6 @@ impl ParseElement<MjIncludeHead> for MrmlParser<'_> {
+             // XML tokenizer can handle content with multiple root elements.
+             let wrapped = format!("{FRAGMENT_OPEN}{child}{FRAGMENT_CLOSE}");
+             let offset = FRAGMENT_OPEN.len();
+-            let with_position = |err: Error| err.adjust_positions(offset);
+             match attributes.kind {
+                 MjIncludeHeadKind::Css { inline: false } => {
+                     vec![MjIncludeHeadChild::MjStyle(crate::mj_style::MjStyle::from(
+@@ -258,12 +257,14 @@ impl ParseElement<MjIncludeHead> for MrmlParser<'_> {
+                 MjIncludeHeadKind::Mjml => {
+                     let mut sub = cursor.new_child(&attributes.path, wrapped.as_str())?;
+                     sub.set_source_offset(offset);
+-                    sub.assert_element_start().map_err(with_position)?;
+-                    sub.assert_element_end().map_err(with_position)?;
+-                    let children = self.parse_children(&mut sub).map_err(with_position)?;
+-                    sub.assert_element_close().map_err(with_position)?;
+-                    cursor.with_warnings(sub.warnings());
+-                    children
++                    let res = (|| {
++                        sub.assert_element_start()?;
++                        sub.assert_element_end()?;
++                        let children = self.parse_children(&mut sub)?;
++                        sub.assert_element_close()?;
++                        Ok(children)
++                    })();
++                    cursor.finish_sub(sub, res)?
+                 }
+                 MjIncludeHeadKind::Html => {
+                     return Err(Error::UnsupportedIncludeKind {
+@@ -310,7 +311,6 @@ impl AsyncParseElement<MjIncludeHead> for AsyncMrmlParser {
+             // XML tokenizer can handle content with multiple root elements.
+             let wrapped = format!("{FRAGMENT_OPEN}{child}{FRAGMENT_CLOSE}");
+             let offset = FRAGMENT_OPEN.len();
+-            let with_position = |err: Error| err.adjust_positions(offset);
+             match attributes.kind {
+                 MjIncludeHeadKind::Css { inline: false } => {
+                     vec![MjIncludeHeadChild::MjStyle(crate::mj_style::MjStyle::from(
+@@ -327,15 +327,15 @@ impl AsyncParseElement<MjIncludeHead> for AsyncMrmlParser {
+                 MjIncludeHeadKind::Mjml => {
+                     let mut sub = cursor.new_child(&attributes.path, wrapped.as_str())?;
+                     sub.set_source_offset(offset);
+-                    sub.assert_element_start().map_err(with_position)?;
+-                    sub.assert_element_end().map_err(with_position)?;
+-                    let children = self
+-                        .async_parse_children(&mut sub)
+-                        .await
+-                        .map_err(with_position)?;
+-                    sub.assert_element_close().map_err(with_position)?;
+-                    cursor.with_warnings(sub.warnings());
+-                    children
++                    let res = async {
++                        sub.assert_element_start()?;
++                        sub.assert_element_end()?;
++                        let children = self.async_parse_children(&mut sub).await?;
++                        sub.assert_element_close()?;
++                        Ok(children)
++                    }
++                    .await;
++                    cursor.finish_sub(sub, res)?
+                 }
+                 MjIncludeHeadKind::Html => {
+                     return Err(Error::UnsupportedIncludeKind {
+diff --git a/packages/mrml-core/src/mjml/parse.rs b/packages/mrml-core/src/mjml/parse.rs
+index b844b0c..71157f9 100644
+--- a/packages/mrml-core/src/mjml/parse.rs
++++ b/packages/mrml-core/src/mjml/parse.rs
+@@ -105,15 +105,16 @@ impl ParseChildren<MjmlChildren> for MrmlParser<'_> {
+                                 })?;
+                         let wrapped = format!("{WRAPPER_OPEN}{content}{WRAPPER_CLOSE}");
+                         let offset = WRAPPER_OPEN.len();
+-                        let with_position = |err: Error| err.adjust_positions(offset);
+                         let mut sub = cursor.new_child(&path, wrapped.as_str())?;
+                         sub.set_source_offset(offset);
+-                        sub.assert_element_start().map_err(with_position)?;
+-                        sub.assert_element_end().map_err(with_position)?;
+-                        let included: MjmlChildren =
+-                            self.parse_children(&mut sub).map_err(with_position)?;
+-                        sub.assert_element_close().map_err(with_position)?;
+-                        cursor.with_warnings(sub.warnings());
++                        let res = (|| {
++                            sub.assert_element_start()?;
++                            sub.assert_element_end()?;
++                            let included: MjmlChildren = self.parse_children(&mut sub)?;
++                            sub.assert_element_close()?;
++                            Ok(included)
++                        })();
++                        let included = cursor.finish_sub(sub, res)?;
+                         merge_include_children(&mut children, included);
+                     }
+                     // mjml ignores anything else here, like an mj-style outside
+@@ -192,17 +193,18 @@ impl AsyncParseChildren<MjmlChildren> for AsyncMrmlParser {
+                             })?;
+                         let wrapped = format!("{WRAPPER_OPEN}{content}{WRAPPER_CLOSE}");
+                         let offset = WRAPPER_OPEN.len();
+-                        let with_position = |err: Error| err.adjust_positions(offset);
+                         let mut sub = cursor.new_child(&path, wrapped.as_str())?;
+                         sub.set_source_offset(offset);
+-                        sub.assert_element_start().map_err(with_position)?;
+-                        sub.assert_element_end().map_err(with_position)?;
+-                        let included: MjmlChildren = self
+-                            .async_parse_children(&mut sub)
+-                            .await
+-                            .map_err(with_position)?;
+-                        sub.assert_element_close().map_err(with_position)?;
+-                        cursor.with_warnings(sub.warnings());
++                        let res = async {
++                            sub.assert_element_start()?;
++                            sub.assert_element_end()?;
++                            let included: MjmlChildren =
++                                self.async_parse_children(&mut sub).await?;
++                            sub.assert_element_close()?;
++                            Ok(included)
++                        }
++                        .await;
++                        let included = cursor.finish_sub(sub, res)?;
+                         merge_include_children(&mut children, included);
+                     }
+                     // mjml ignores anything else here, like an mj-style outside
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index 55f941f..0a941c6 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -236,6 +236,10 @@ pub struct MrmlCursor<'a> {
+     /// Byte offset to subtract from token positions when reporting warnings.
+     /// Used when content is wrapped in a synthetic root element for parsing.
+     source_offset: usize,
++    /// Set when an error raised inside a nested include cursor is
++    /// propagating through this cursor: its positions are already relative
++    /// to the file it comes from and must not be corrected again.
++    nested_error: bool,
+     /// Element/HTML nesting depth. Inherited (not reset) by
+     /// [`Self::new_child`] so it keeps bounding real call-stack depth across
+     /// an include chain.
+@@ -253,6 +257,7 @@ impl<'a> MrmlCursor<'a> {
+             origin: Origin::Root,
+             warnings: Default::default(),
+             source_offset: 0,
++            nested_error: false,
+             element_depth: 0,
+             include_depth: 0,
+         }
+@@ -276,6 +281,7 @@ impl<'a> MrmlCursor<'a> {
+             origin,
+             warnings: Default::default(),
+             source_offset: 0,
++            nested_error: false,
+             element_depth: self.element_depth,
+             include_depth,
+         })
+@@ -285,6 +291,33 @@ impl<'a> MrmlCursor<'a> {
+         self.source_offset = offset;
+     }
+ 
++    /// Finishes parsing an included file with the cursor `sub` (created by
++    /// [`Self::new_child`]). On success the warnings of `sub` are merged into
++    /// this cursor. On failure the error positions are corrected for the
++    /// wrapper of `sub`, unless the error comes from an include nested
++    /// inside `sub` (already corrected at its own level).
++    pub(crate) fn finish_sub<T>(
++        &mut self,
++        sub: MrmlCursor<'_>,
++        res: Result<T, Error>,
++    ) -> Result<T, Error> {
++        match res {
++            Ok(value) => {
++                self.with_warnings(sub.warnings());
++                Ok(value)
++            }
++            Err(err) => {
++                let err = if sub.nested_error {
++                    err
++                } else {
++                    err.adjust_positions(sub.source_offset)
++                };
++                self.nested_error = true;
++                Err(err)
++            }
++        }
++    }
++
+     pub(crate) fn origin(&self) -> Origin {
+         self.origin.clone()
+     }
+diff --git a/packages/mrml-core/src/prelude/parser/output.rs b/packages/mrml-core/src/prelude/parser/output.rs
+index b906003..45407b6 100644
+--- a/packages/mrml-core/src/prelude/parser/output.rs
++++ b/packages/mrml-core/src/prelude/parser/output.rs
+@@ -43,28 +43,22 @@ pub struct Warning {
+ }
+ 
+ impl super::MrmlCursor<'_> {
++    /// Records a warning. The span is corrected for the synthetic wrapper of
++    /// this cursor right away, so warnings merged from nested includes (which
++    /// are already corrected for their own wrapper) are never shifted again.
+     pub(crate) fn add_warning<S: Into<super::Span>>(&mut self, kind: WarningKind, span: S) {
++        let mut span: super::Span = span.into();
++        span.start = span.start.saturating_sub(self.source_offset);
++        span.end = span.end.saturating_sub(self.source_offset);
+         self.warnings.push(Warning {
+             kind,
+             origin: self.origin.clone(),
+-            span: span.into(),
++            span,
+         });
+     }
+ 
+     pub(crate) fn warnings(self) -> Vec<Warning> {
+-        if self.source_offset > 0 {
+-            let offset = self.source_offset;
+-            self.warnings
+-                .into_iter()
+-                .map(|mut w| {
+-                    w.span.start = w.span.start.saturating_sub(offset);
+-                    w.span.end = w.span.end.saturating_sub(offset);
+-                    w
+-                })
+-                .collect()
+-        } else {
+-            self.warnings
+-        }
++        self.warnings
+     }
+ 
+     pub(crate) fn with_warnings(&mut self, others: Vec<Warning>) {

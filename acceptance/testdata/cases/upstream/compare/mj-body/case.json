@@ -1,0 +1,1 @@
+{"description": "upstream mj-body fixture; also rendered with comments disabled", "renders": [{"name": "default", "options": {}}, {"name": "nocomments", "options": {"disable_comments": true}}]}

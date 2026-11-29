@@ -1,0 +1,23 @@
+{
+  "description": "a load failure inside an included file has the include origin",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-section><mj-column><mj-include path=\"missing.mjml\" /></mj-column></mj-section>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": true,
+      "path": "outer.mjml"
+    },
+    "path": "missing.mjml",
+    "reason": "not-found",
+    "span": [
+      24,
+      34
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-head","children":[{"type":"mj-include","attributes":{"path":"head.mjml"},"children":[{"type":"mj-preview","children":["Included preview"]}]}]},{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-text","children":["Body"]}]}]}]}]}

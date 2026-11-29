@@ -1,0 +1,9 @@
+{
+  "description": "included attribute rules are spliced in place: later rules win",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "attrs.mjml": "<mj-text color=\"#ff0000\" />\n<mj-button background-color=\"#ff0000\" />"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"description": "single-quoted strings", "expect": "error", "error": {"kind": "invalid-json"}}

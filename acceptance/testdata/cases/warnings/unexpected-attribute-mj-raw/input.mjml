@@ -1,0 +1,5 @@
+<mjml>
+  <mj-body>
+    <mj-raw foo="bar"><p>x</p></mj-raw>
+  </mj-body>
+</mjml>

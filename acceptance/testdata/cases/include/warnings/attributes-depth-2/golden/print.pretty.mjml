@@ -1,0 +1,18 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-all font-size="14px" />
+      <mj-all padding="4px" />
+      <mj-text color="red" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          Body
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

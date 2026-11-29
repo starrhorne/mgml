@@ -1,0 +1,17 @@
+{
+  "variant": "MissingAttribute",
+  "kind": "missing-attribute",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    46,
+    56
+  ],
+  "attribute": "path",
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "missing attribute \"path\" in element in root template at position 46:56",
+  "source": null
+}

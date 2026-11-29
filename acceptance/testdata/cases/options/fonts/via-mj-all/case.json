@@ -1,0 +1,17 @@
+{
+  "description": "font from mj-all resolved through the option map",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "brand",
+      "options": {
+        "fonts": {
+          "Brand": "https://fonts.example.com/brand.css"
+        }
+      }
+    }
+  ]
+}

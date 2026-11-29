@@ -1,0 +1,22 @@
+{
+  "description": "open/close include in mj-attributes with no content is loaded, so a missing file is an include-load error",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "other.mjml": "<mj-all color=\"red\" />"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "missing.mjml",
+    "reason": "not-found",
+    "span": [
+      46,
+      56
+    ]
+  }
+}

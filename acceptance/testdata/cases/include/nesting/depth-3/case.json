@@ -1,0 +1,11 @@
+{
+  "description": "body includes nested three levels",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "p1.mjml": "<mj-wrapper css-class=\"level-1\"><mj-include path=\"p2.mjml\" /></mj-wrapper>",
+      "p2.mjml": "<mj-wrapper css-class=\"level-2\"><mj-include path=\"p3.mjml\" /></mj-wrapper>",
+      "p3.mjml": "<mj-section><mj-column><mj-text>level 3</mj-text></mj-column></mj-section>"
+    }
+  }
+}

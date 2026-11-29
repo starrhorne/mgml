@@ -1,0 +1,1 @@
+{"description": "body mj-include: printer emits the include element, not the loaded content", "loader": {"type": "memory", "files": {"part.mjml": "<mj-section><mj-column><mj-text>from include</mj-text></mj-column></mj-section>"}}}

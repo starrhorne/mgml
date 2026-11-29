@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-hero vertical-align="bottom" height="200px">
+      <mj-text>
+        A
+      </mj-text>
+    </mj-hero>
+  </mj-body>
+</mjml>

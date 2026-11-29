@@ -1,0 +1,1 @@
+{"description": "the dense print keeps mj-style content verbatim, so the newline between .a and .b survives and the selector is unchanged (B14)"}

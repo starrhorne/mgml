@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-hero mode="bogus" height="100px">
+      <mj-text>A</mj-text>
+    </mj-hero>
+  </mj-body>
+</mjml>

@@ -1,0 +1,5 @@
+<mjml>
+  <mj-body>
+    <mj-include path="snippet.html" type="html" />
+  </mj-body>
+</mjml>

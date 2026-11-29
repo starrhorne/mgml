@@ -1,0 +1,7 @@
+{
+  "description": "nested include paths resolve against the loader root, not the including file",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "body include with a wrapper",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "wrapper.mjml": "<mj-wrapper background-color=\"#eeeeee\"><mj-section><mj-column><mj-text>In wrapper</mj-text></mj-column></mj-section></mj-wrapper>"
+    }
+  }
+}

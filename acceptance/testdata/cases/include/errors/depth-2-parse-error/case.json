@@ -1,0 +1,22 @@
+{
+  "description": "parse error two include levels deep: the span is the offset in inner.mjml (B2)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-section><mj-column><mj-include path=\"inner.mjml\" /></mj-column></mj-section>",
+      "inner.mjml": "<mj-text>ok</mj-text>\n<mj-text>more</mj-text>\n<mj-title>x</mj-title>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": true,
+      "path": "inner.mjml"
+    },
+    "span": [
+      47,
+      55
+    ]
+  }
+}

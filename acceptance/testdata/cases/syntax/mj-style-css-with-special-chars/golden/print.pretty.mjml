@@ -1,0 +1,8 @@
+<mjml>
+  <mj-head>
+    <mj-style>
+      .a > .b { content: "x"; } .c{color:red}
+    </mj-style>
+  </mj-head>
+  <mj-body />
+</mjml>

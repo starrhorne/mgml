@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section css-class="sec-a sec-b">
+      <mj-column>
+        <mj-text>
+          A
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

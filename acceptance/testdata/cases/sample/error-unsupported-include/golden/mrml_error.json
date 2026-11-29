@@ -1,0 +1,17 @@
+{
+  "variant": "UnsupportedIncludeKind",
+  "kind": "unsupported-include",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    24,
+    34
+  ],
+  "attribute": null,
+  "include_type": "html",
+  "path": null,
+  "reason": null,
+  "message": "unsupported mj-include type \"html\" in root template at position 24:34",
+  "source": null
+}

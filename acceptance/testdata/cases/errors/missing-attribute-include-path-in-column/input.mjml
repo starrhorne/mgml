@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-include></mj-include>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

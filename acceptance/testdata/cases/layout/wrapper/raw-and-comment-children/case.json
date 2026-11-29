@@ -1,0 +1,15 @@
+{
+  "description": "mj-raw and comment inside a wrapper",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

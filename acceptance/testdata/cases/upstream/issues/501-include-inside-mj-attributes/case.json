@@ -1,0 +1,1 @@
+{"description": "include inside mj-attributes applies defaults", "loader": {"type": "memory", "files": {"test.mjml": "<mj-button background-color=\"red\" />"}}}

@@ -1,0 +1,1 @@
+{"description": "head mj-include without attributes", "expect": "error", "error": {"kind": "invalid-json"}}

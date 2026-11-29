@@ -1,0 +1,22 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-accordion>
+          <!--acc-->
+          <mj-accordion-element>
+            <mj-accordion-title>
+              Title
+            </mj-accordion-title>
+            <mj-accordion-text>
+              Body 
+              <b>
+                bold
+              </b>
+            </mj-accordion-text>
+          </mj-accordion-element>
+        </mj-accordion>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

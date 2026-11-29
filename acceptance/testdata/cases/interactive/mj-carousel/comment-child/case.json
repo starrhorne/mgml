@@ -1,0 +1,7 @@
+{
+  "description": "a comment between carousel images: images are indexed 1 and 2; the comment renders in place in the images div (dropped with disable_comments)",
+  "renders": [
+    {"name": "default", "options": {}},
+    {"name": "nocomments", "options": {"disable_comments": true}}
+  ]
+}

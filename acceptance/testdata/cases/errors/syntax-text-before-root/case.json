@@ -1,0 +1,1 @@
+{"description": "text before the root element is rejected by the tokenizer", "expect": "error", "error": {"kind": "syntax", "origin": {"include": false}}}

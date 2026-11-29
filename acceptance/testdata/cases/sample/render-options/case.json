@@ -1,0 +1,9 @@
+{
+  "description": "one input rendered with several option sets",
+  "renders": [
+    {"name": "default", "options": {}},
+    {"name": "nocomments", "options": {"disable_comments": true}},
+    {"name": "custom", "options": {"social_icon_origin": "https://icons.example.com/", "fonts": {"Lato": "https://fonts.example.com/lato.css"}}},
+    {"name": "no-fonts", "options": {"fonts": {}}}
+  ]
+}

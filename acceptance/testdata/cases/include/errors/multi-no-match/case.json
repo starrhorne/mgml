@@ -1,0 +1,30 @@
+{
+  "description": "multi loader with no matching route",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "mem:",
+        "loader": {
+          "type": "memory",
+          "files": {
+            "mem:text.mjml": "x"
+          }
+        }
+      }
+    ]
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "other:text.mjml",
+    "reason": "no-matching-loader",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

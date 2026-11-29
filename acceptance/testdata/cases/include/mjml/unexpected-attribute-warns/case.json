@@ -1,0 +1,9 @@
+{
+  "description": "unknown attribute on an mjml-level include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "body.mjml": "<mj-body><mj-section><mj-column><mj-text>Body</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

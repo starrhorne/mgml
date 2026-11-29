@@ -1,0 +1,1 @@
+{"description": "unknown element in mj-head at the root", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": false}, "span": [24, 34]}}

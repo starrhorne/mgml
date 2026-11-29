@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-hero>
+      <mj-include path="text.mjml" />
+    </mj-hero>
+  </mj-body>
+</mjml>

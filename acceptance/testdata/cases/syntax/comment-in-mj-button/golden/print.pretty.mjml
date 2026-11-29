@@ -1,0 +1,12 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-button href="#">
+          Go 
+          <!-- button comment -->
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -1,0 +1,18 @@
+<mjml>
+  <mj-head>
+    <mj-font name="Raleway" href="https://fonts.googleapis.com/css?family=Raleway" />
+    <mj-font name="Pacifico" href="https://example.com/pacifico.css" />
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text font-family="Pacifico, sans-serif">
+          A
+        </mj-text>
+        <mj-text font-family="Raleway">
+          B
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

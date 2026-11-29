@@ -1,0 +1,9 @@
+{
+  "description": "a stray </br> inside an included partial is read as <br> (B4)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "partial.mjml": "<mj-section><mj-column><mj-text>a</br>b</mj-text></mj-column></mj-section>"
+    }
+  }
+}

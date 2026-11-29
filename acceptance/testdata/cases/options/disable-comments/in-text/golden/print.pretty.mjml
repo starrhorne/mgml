@@ -1,0 +1,17 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          before 
+          <!-- inside text -->
+           after
+        </mj-text>
+        <mj-button href="#">
+          btn 
+          <!-- inside button -->
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

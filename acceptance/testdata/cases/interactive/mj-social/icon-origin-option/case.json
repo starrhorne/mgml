@@ -1,0 +1,1 @@
+{"description": "social_icon_origin render option, with a built-in and a custom-src element", "renders": [{"name": "default"}, {"name": "origin", "options": {"social_icon_origin": "https://icons.example.com/"}}]}

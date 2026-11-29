@@ -1,0 +1,9 @@
+{
+  "description": "a body include with each simple content component",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "content.mjml": "<mj-text>T</mj-text>\n<mj-button href=\"https://example.com\">B</mj-button>\n<mj-image src=\"https://example.com/i.png\" />\n<mj-divider />\n<mj-spacer height=\"10px\" />\n<mj-table><tr><td>cell</td></tr></mj-table>"
+    }
+  }
+}

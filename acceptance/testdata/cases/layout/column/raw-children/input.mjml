@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <!-- c -->
+        <mj-raw><b>raw</b></mj-raw>
+        <mj-text>A</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

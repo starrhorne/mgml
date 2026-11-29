@@ -1,0 +1,1 @@
+{"description": "non mj-social-element child of mj-social", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": false}, "span": [84, 89]}}

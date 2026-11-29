@@ -1,0 +1,9 @@
+{
+  "title": "Inline title",
+  "preview": null,
+  "warnings": [],
+  "roundtrip": {
+    "json": true,
+    "print_dense": false
+  }
+}

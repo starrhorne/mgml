@@ -1,0 +1,6 @@
+<mjml>
+  <mj-head>
+    <mj-include path="a.mjml" type="bogus" />
+  </mj-head>
+  <mj-body></mj-body>
+</mjml>

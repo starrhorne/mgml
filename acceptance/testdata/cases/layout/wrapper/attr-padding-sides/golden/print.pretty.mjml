@@ -1,0 +1,13 @@
+<mjml>
+  <mj-body>
+    <mj-wrapper padding-top="1px" padding-right="2px" padding-bottom="3px" padding-left="4px">
+      <mj-section>
+        <mj-column>
+          <mj-text>
+            A
+          </mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

@@ -1,0 +1,29 @@
+<mjml>
+  <mj-head>
+    <!-- head comment -->
+    <mj-attributes>
+      <mj-all font-family="Arial" />
+      <mj-class name="big" font-size="20px" />
+      <mj-text color="#333" />
+    </mj-attributes>
+    <mj-breakpoint width="400px" />
+    <mj-font name="Lato" href="https://fonts.example/lato.css" />
+    <mj-preview>Preview text</mj-preview>
+    <mj-raw>
+      <meta name="x" content="y" />
+    </mj-raw>
+    <mj-style>
+      .a { color: red; }
+    </mj-style>
+    <mj-title>Every head element</mj-title>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text mj-class="big">
+          body
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -1,0 +1,1 @@
+{"description": "empty input", "expect": "error", "error": {"kind": "no-root-element", "origin": {"include": false}}}

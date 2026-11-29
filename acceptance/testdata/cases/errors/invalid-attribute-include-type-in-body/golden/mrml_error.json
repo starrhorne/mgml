@@ -1,0 +1,17 @@
+{
+  "variant": "InvalidAttribute",
+  "kind": "invalid-attribute",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    55,
+    60
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "invalid attribute in root template at position 55:60",
+  "source": null
+}

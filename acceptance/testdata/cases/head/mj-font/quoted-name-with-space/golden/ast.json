@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-head","children":[{"type":"mj-font","attributes":{"name":"Source Sans 3","href":"https://example.com/ss3.css"}}]},{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-text","attributes":{"font-family":"'Source Sans 3', Helvetica"},"children":["Hello"]}]}]}]}]}

@@ -1,0 +1,1 @@
+{"description": "input ends inside mj-raw", "expect": "error", "error": {"kind": "unexpected-eof", "origin": {"include": false}}}

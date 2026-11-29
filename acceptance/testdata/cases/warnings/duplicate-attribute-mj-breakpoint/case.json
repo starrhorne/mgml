@@ -1,0 +1,1 @@
+{"description": "duplicate width on mj-breakpoint: the first value (320px) is used in the media query, the second gets a duplicate-attribute warning"}

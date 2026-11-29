@@ -1,0 +1,9 @@
+{
+  "description": "mj-font from a head include is used by the body",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-font name=\"Comic\" href=\"https://fonts.example.com/comic.css\" />"
+    }
+  }
+}

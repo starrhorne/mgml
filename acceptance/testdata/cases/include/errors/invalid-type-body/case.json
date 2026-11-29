@@ -1,0 +1,20 @@
+{
+  "description": "unknown type in mj-body",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "section.mjml": "<mj-section><mj-column><mj-text>x</mj-text></mj-column></mj-section>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "invalid-attribute",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      61,
+      64
+    ]
+  }
+}

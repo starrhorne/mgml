@@ -1,0 +1,1 @@
+{"description": "trailing comma in object", "expect": "error", "error": {"kind": "invalid-json"}}

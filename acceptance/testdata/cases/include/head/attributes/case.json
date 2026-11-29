@@ -1,0 +1,9 @@
+{
+  "description": "mj-attributes from a head include apply to the body",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-attributes><mj-text color=\"#ff0000\" /></mj-attributes>"
+    }
+  }
+}

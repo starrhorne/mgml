@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text container-background-color="#ff0" padding="7px 3px" align="right" css-class="t">x</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

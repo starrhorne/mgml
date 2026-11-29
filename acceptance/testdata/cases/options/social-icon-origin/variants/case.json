@@ -1,0 +1,27 @@
+{
+  "description": "built-in, noshare and custom-src icons under several origins",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "trailing-slash",
+      "options": {
+        "social_icon_origin": "https://icons.example.com/social/"
+      }
+    },
+    {
+      "name": "no-trailing-slash",
+      "options": {
+        "social_icon_origin": "https://icons.example.com/social"
+      }
+    },
+    {
+      "name": "relative",
+      "options": {
+        "social_icon_origin": "/icons/"
+      }
+    }
+  ]
+}

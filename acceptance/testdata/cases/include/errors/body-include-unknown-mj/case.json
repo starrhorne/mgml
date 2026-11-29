@@ -1,0 +1,21 @@
+{
+  "description": "head element at the top level of a body include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "text.mjml": "<mj-text>ok</mj-text><mj-title>no</mj-title>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": true,
+      "path": "text.mjml"
+    },
+    "span": [
+      22,
+      30
+    ]
+  }
+}

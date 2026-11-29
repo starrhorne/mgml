@@ -1,0 +1,15 @@
+{
+  "description": "comments in body and containers, with and without disable_comments",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

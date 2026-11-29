@@ -1,0 +1,1 @@
+{"description": "error span inside an include is not shifted by the wrapper", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": true, "path": "bad.mjml"}, "span": [1, 16]}, "loader": {"type": "memory", "files": {"bad.mjml": "<unknown-element />"}}}

@@ -1,0 +1,1 @@
+{"description": "comment that is never closed", "expect": "error", "error": {"kind": "syntax", "origin": {"include": false}}}

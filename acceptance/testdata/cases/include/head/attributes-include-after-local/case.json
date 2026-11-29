@@ -1,0 +1,9 @@
+{
+  "description": "mj-all precedence: included mj-attributes after local ones win",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-attributes><mj-all color=\"#ff0000\" /></mj-attributes>"
+    }
+  }
+}

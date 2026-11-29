@@ -1,0 +1,1 @@
+{"description": "conditional comment in mj-raw, with and without comments", "renders": [{"name": "default", "options": {}}, {"name": "nocomments", "options": {"disable_comments": true}}]}

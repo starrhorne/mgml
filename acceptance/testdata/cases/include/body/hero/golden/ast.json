@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-include","attributes":{"path":"hero.mjml"},"children":[{"type":"mj-hero","attributes":{"background-color":"#cccccc"},"children":[{"type":"mj-text","children":["Hero"]}]}]}]}]}

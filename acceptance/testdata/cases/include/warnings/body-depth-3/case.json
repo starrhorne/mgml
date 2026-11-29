@@ -1,0 +1,11 @@
+{
+  "description": "warning three include levels deep: the span is the offset in p3.mjml (B2)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "p1.mjml": "<mj-wrapper><mj-include path=\"p2.mjml\" /></mj-wrapper>",
+      "p2.mjml": "<mj-section><mj-column><mj-include path=\"p3.mjml\" /></mj-column></mj-section>",
+      "p3.mjml": "<mj-text>ok</mj-text>\n<mj-text>more text here</mj-text>\n<mj-text color=\"red\" color=\"blue\">dup</mj-text>"
+    }
+  }
+}

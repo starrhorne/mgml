@@ -1,0 +1,5 @@
+<mjml>
+  <mj-body>
+    <mj-raw><?php echo 1; ?></mj-raw>
+  </mj-body>
+</mjml>

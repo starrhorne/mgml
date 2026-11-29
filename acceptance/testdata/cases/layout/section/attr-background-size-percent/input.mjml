@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section background-url="https://example.com/bg.jpg" background-size="50%">
+      <mj-column>
+        <mj-text>A</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

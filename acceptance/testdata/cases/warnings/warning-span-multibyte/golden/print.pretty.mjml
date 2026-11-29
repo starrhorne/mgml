@@ -1,0 +1,14 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          日本語
+        </mj-text>
+        <mj-text color="red">
+          x
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

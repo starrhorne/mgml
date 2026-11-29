@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section text-align="left">
+      <mj-column>
+        <mj-text>A</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

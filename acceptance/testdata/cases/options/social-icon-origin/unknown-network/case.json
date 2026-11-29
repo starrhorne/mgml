@@ -1,0 +1,15 @@
+{
+  "description": "unknown network name has no icon under any origin",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "origin",
+      "options": {
+        "social_icon_origin": "https://icons.example.com/"
+      }
+    }
+  ]
+}

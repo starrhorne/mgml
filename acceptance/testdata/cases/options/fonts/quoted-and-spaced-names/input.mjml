@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text font-family='"Open Sans", "My Font", Droid Sans'>x</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

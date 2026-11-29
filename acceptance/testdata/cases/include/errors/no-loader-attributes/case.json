@@ -1,0 +1,16 @@
+{
+  "description": "no loader: mj-attributes include",
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "attrs.mjml",
+    "reason": "not-found",
+    "span": [
+      46,
+      56
+    ]
+  }
+}

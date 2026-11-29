@@ -1,0 +1,1 @@
+{"description": "non head/body element in mjml", "expect": "error", "error": {"kind": "invalid-json"}}

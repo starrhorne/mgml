@@ -1,0 +1,9 @@
+{
+  "description": "explicit type=mjml in mj-head",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-title>Typed</mj-title>"
+    }
+  }
+}

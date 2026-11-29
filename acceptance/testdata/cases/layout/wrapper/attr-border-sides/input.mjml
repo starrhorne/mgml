@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-wrapper border-left="5px solid red" border-right="7px solid blue" border-top="1px solid green" border-bottom="3px dotted black">
+      <mj-section>
+        <mj-column>
+          <mj-text>A</mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

@@ -1,0 +1,9 @@
+<mjml foo="1">
+  <mj-head bar="2">
+    <mj-title>t</mj-title>
+  </mj-head>
+  <mj-style>.a{}</mj-style>
+  <mj-body>
+    <mj-text color="red" color="blue">x</mj-text>
+  </mj-body>
+</mjml>

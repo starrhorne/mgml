@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-head","children":[{"type":"mj-attributes","children":[{"type":"mj-all","attributes":{"font-size":"20px"}},{"type":"mj-element","name":"mj-button","attributes":{"background-color":"red"}}]}]},{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-button","children":["Click"]}]}]}]}]}

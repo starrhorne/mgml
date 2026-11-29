@@ -1,0 +1,20 @@
+{
+  "description": "unknown type in mj-head",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-title>t</mj-title>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "invalid-attribute",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      58,
+      61
+    ]
+  }
+}

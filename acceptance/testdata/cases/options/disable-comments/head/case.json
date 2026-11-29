@@ -1,0 +1,15 @@
+{
+  "description": "comments in head and in head mj-raw",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

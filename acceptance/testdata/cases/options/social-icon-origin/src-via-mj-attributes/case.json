@@ -1,0 +1,15 @@
+{
+  "description": "src from mj-attributes beats the origin",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "origin",
+      "options": {
+        "social_icon_origin": "https://icons.example.com/"
+      }
+    }
+  ]
+}

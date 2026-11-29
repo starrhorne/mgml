@@ -1,0 +1,1 @@
+{"description": "comment with array children is not a Comment; the untagged fallback makes it an html node <comment>"}

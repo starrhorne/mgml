@@ -1,0 +1,345 @@
+diff --git a/packages/mrml-core/src/mj_attributes/parse.rs b/packages/mrml-core/src/mj_attributes/parse.rs
+index c9dcbf6..db8aed6 100644
+--- a/packages/mrml-core/src/mj_attributes/parse.rs
++++ b/packages/mrml-core/src/mj_attributes/parse.rs
+@@ -4,11 +4,12 @@ use super::MjAttributesChild;
+ use crate::mj_attributes_all::NAME as MJ_ALL;
+ use crate::mj_attributes_class::NAME as MJ_CLASS;
+ use crate::mj_include::NAME as MJ_INCLUDE;
+-#[cfg(feature = "async")]
+-use crate::prelude::parser::{AsyncMrmlParser, AsyncParseChildren, AsyncParseElement};
+ use crate::prelude::parser::{
+-    Error, MrmlCursor, MrmlParser, MrmlToken, ParseChildren, ParseElement, WarningKind,
++    is_duplicate_attribute, Error, MrmlCursor, MrmlParser, MrmlToken, ParseChildren, ParseElement,
++    WarningKind,
+ };
++#[cfg(feature = "async")]
++use crate::prelude::parser::{AsyncMrmlParser, AsyncParseChildren, AsyncParseElement};
+ 
+ const FRAGMENT_OPEN: &str = "<mrml-fragment>";
+ const FRAGMENT_CLOSE: &str = "</mrml-fragment>";
+@@ -44,25 +45,32 @@ impl AsyncParseElement<MjAttributesChild> for AsyncMrmlParser {
+     }
+ }
+ 
++fn parse_include_path(cursor: &mut MrmlCursor<'_>, tag: &StrSpan<'_>) -> Result<String, Error> {
++    let mut path = None;
++    let mut seen_path = false;
++    while let Some(attr) = cursor.next_attribute()? {
++        if attr.local.as_str() == "path" {
++            if !is_duplicate_attribute(cursor, &mut seen_path, attr.span) {
++                path = attr.value.map(|v| v.to_string());
++            }
++        } else {
++            cursor.add_warning(WarningKind::UnexpectedAttribute, attr.span);
++        }
++    }
++    path.ok_or_else(|| Error::MissingAttribute {
++        name: "path",
++        origin: cursor.origin(),
++        position: tag.into(),
++    })
++}
++
+ impl MrmlParser<'_> {
+     fn parse_mj_include_attributes_children(
+         &self,
+         cursor: &mut MrmlCursor<'_>,
+         tag: StrSpan<'_>,
+     ) -> Result<Vec<MjAttributesChild>, Error> {
+-        let mut path = None;
+-        while let Some(attr) = cursor.next_attribute()? {
+-            if attr.local.as_str() == "path" {
+-                path = attr.value.map(|v| v.to_string());
+-            } else {
+-                cursor.add_warning(WarningKind::UnexpectedAttribute, attr.span);
+-            }
+-        }
+-        let path = path.ok_or_else(|| Error::MissingAttribute {
+-            name: "path",
+-            origin: cursor.origin(),
+-            position: tag.into(),
+-        })?;
++        let path = parse_include_path(cursor, &tag)?;
+ 
+         let ending = cursor.assert_element_end()?;
+         if !ending.empty {
+@@ -133,19 +141,7 @@ impl AsyncMrmlParser {
+         cursor: &mut MrmlCursor<'a>,
+         tag: StrSpan<'a>,
+     ) -> Result<Vec<MjAttributesChild>, Error> {
+-        let mut path = None;
+-        while let Some(attr) = cursor.next_attribute()? {
+-            if attr.local.as_str() == "path" {
+-                path = attr.value.map(|v| v.to_string());
+-            } else {
+-                cursor.add_warning(WarningKind::UnexpectedAttribute, attr.span);
+-            }
+-        }
+-        let path = path.ok_or_else(|| Error::MissingAttribute {
+-            name: "path",
+-            origin: cursor.origin(),
+-            position: tag.into(),
+-        })?;
++        let path = parse_include_path(cursor, &tag)?;
+ 
+         let ending = cursor.assert_element_end()?;
+         if !ending.empty {
+diff --git a/packages/mrml-core/src/mj_breakpoint/parse.rs b/packages/mrml-core/src/mj_breakpoint/parse.rs
+index d819ddb..43c7be0 100644
+--- a/packages/mrml-core/src/mj_breakpoint/parse.rs
++++ b/packages/mrml-core/src/mj_breakpoint/parse.rs
+@@ -3,15 +3,20 @@ use htmlparser::StrSpan;
+ use super::MjBreakpointAttributes;
+ #[cfg(feature = "async")]
+ use crate::prelude::parser::AsyncMrmlParser;
+-use crate::prelude::parser::{Error, MrmlCursor, MrmlParser, ParseAttributes, WarningKind};
++use crate::prelude::parser::{
++    is_duplicate_attribute, Error, MrmlCursor, MrmlParser, ParseAttributes, WarningKind,
++};
+ 
+ #[inline]
+ fn parse_attributes(cursor: &mut MrmlCursor<'_>) -> Result<MjBreakpointAttributes, Error> {
+     let mut result = MjBreakpointAttributes::default();
++    let mut seen_width = false;
+     while let Some(attr) = cursor.next_attribute()? {
+         match (attr.local.as_str(), attr.value) {
+             ("width", Some(value)) => {
+-                result.width = value.to_string();
++                if !is_duplicate_attribute(cursor, &mut seen_width, attr.span) {
++                    result.width = value.to_string();
++                }
+             }
+             _ => {
+                 cursor.add_warning(WarningKind::UnexpectedAttribute, attr.span);
+diff --git a/packages/mrml-core/src/mj_font/parse.rs b/packages/mrml-core/src/mj_font/parse.rs
+index 0421692..39bb728 100644
+--- a/packages/mrml-core/src/mj_font/parse.rs
++++ b/packages/mrml-core/src/mj_font/parse.rs
+@@ -3,16 +3,27 @@ use htmlparser::StrSpan;
+ use super::MjFontAttributes;
+ #[cfg(feature = "async")]
+ use crate::prelude::parser::AsyncMrmlParser;
+-use crate::prelude::parser::{Error, MrmlCursor, MrmlParser, ParseAttributes, WarningKind};
++use crate::prelude::parser::{
++    is_duplicate_attribute, Error, MrmlCursor, MrmlParser, ParseAttributes, WarningKind,
++};
+ 
+ #[inline(always)]
+ fn parse_attributes(cursor: &mut MrmlCursor<'_>) -> Result<MjFontAttributes, Error> {
+     let mut result = MjFontAttributes::default();
++    let (mut seen_name, mut seen_href) = (false, false);
+ 
+     while let Some(attrs) = cursor.next_attribute()? {
+         match (attrs.local.as_str(), attrs.value) {
+-            ("name", Some(value)) => result.name = value.to_string(),
+-            ("href", Some(value)) => result.href = value.to_string(),
++            ("name", Some(value)) => {
++                if !is_duplicate_attribute(cursor, &mut seen_name, attrs.span) {
++                    result.name = value.to_string();
++                }
++            }
++            ("href", Some(value)) => {
++                if !is_duplicate_attribute(cursor, &mut seen_href, attrs.span) {
++                    result.href = value.to_string();
++                }
++            }
+             _ => cursor.add_warning(WarningKind::UnexpectedAttribute, attrs.span),
+         }
+     }
+diff --git a/packages/mrml-core/src/mj_include/body/parse.rs b/packages/mrml-core/src/mj_include/body/parse.rs
+index 54f6a91..ea40d61 100644
+--- a/packages/mrml-core/src/mj_include/body/parse.rs
++++ b/packages/mrml-core/src/mj_include/body/parse.rs
+@@ -19,12 +19,12 @@ use crate::mj_spacer::NAME as MJ_SPACER;
+ use crate::mj_table::NAME as MJ_TABLE;
+ use crate::mj_text::NAME as MJ_TEXT;
+ use crate::mj_wrapper::{MjWrapper, NAME as MJ_WRAPPER};
+-#[cfg(feature = "async")]
+-use crate::prelude::parser::{AsyncMrmlParser, AsyncParseChildren, AsyncParseElement};
+ use crate::prelude::parser::{
+-    Error, MrmlCursor, MrmlParser, MrmlToken, ParseAttributes, ParseChildren, ParseElement,
+-    WarningKind,
++    is_duplicate_attribute, Error, MrmlCursor, MrmlParser, MrmlToken, ParseAttributes,
++    ParseChildren, ParseElement, WarningKind,
+ };
++#[cfg(feature = "async")]
++use crate::prelude::parser::{AsyncMrmlParser, AsyncParseChildren, AsyncParseElement};
+ use crate::text::Text;
+ 
+ const FRAGMENT_OPEN: &str = "<mrml-fragment>";
+@@ -151,12 +151,18 @@ fn parse_attributes(
+ ) -> Result<MjIncludeBodyAttributes, Error> {
+     let mut path = None;
+     let mut kind: Option<MjIncludeBodyKind> = None;
++    let (mut seen_path, mut seen_type) = (false, false);
+     while let Some(attr) = cursor.next_attribute()? {
+         match (attr.local.as_str(), attr.value) {
+             ("path", Some(value)) => {
+-                path = Some(value.to_string());
++                if !is_duplicate_attribute(cursor, &mut seen_path, attr.span) {
++                    path = Some(value.to_string());
++                }
+             }
+             ("type", Some(value)) => {
++                if is_duplicate_attribute(cursor, &mut seen_type, attr.span) {
++                    continue;
++                }
+                 kind = Some(MjIncludeBodyKind::parse(cursor, value)?);
+             }
+             _ => {
+diff --git a/packages/mrml-core/src/mj_include/head/parse.rs b/packages/mrml-core/src/mj_include/head/parse.rs
+index 813dd14..dea3f48 100644
+--- a/packages/mrml-core/src/mj_include/head/parse.rs
++++ b/packages/mrml-core/src/mj_include/head/parse.rs
+@@ -9,12 +9,12 @@ use crate::mj_preview::NAME as MJ_PREVIEW;
+ use crate::mj_raw::NAME as MJ_RAW;
+ use crate::mj_style::NAME as MJ_STYLE;
+ use crate::mj_title::NAME as MJ_TITLE;
+-#[cfg(feature = "async")]
+-use crate::prelude::parser::{AsyncMrmlParser, AsyncParseChildren, AsyncParseElement};
+ use crate::prelude::parser::{
+-    Error, MrmlCursor, MrmlParser, MrmlToken, ParseAttributes, ParseChildren, ParseElement,
+-    WarningKind,
++    is_duplicate_attribute, Error, MrmlCursor, MrmlParser, MrmlToken, ParseAttributes,
++    ParseChildren, ParseElement, WarningKind,
+ };
++#[cfg(feature = "async")]
++use crate::prelude::parser::{AsyncMrmlParser, AsyncParseChildren, AsyncParseElement};
+ use crate::text::Text;
+ 
+ const FRAGMENT_OPEN: &str = "<mrml-fragment>";
+@@ -99,12 +99,18 @@ fn parse_attributes(
+ ) -> Result<MjIncludeHeadAttributes, Error> {
+     let mut path = None;
+     let mut kind = None;
++    let (mut seen_path, mut seen_type) = (false, false);
+     while let Some(attr) = cursor.next_attribute()? {
+         match (attr.local.as_str(), attr.value) {
+             ("path", Some(value)) => {
+-                path = Some(value.to_string());
++                if !is_duplicate_attribute(cursor, &mut seen_path, attr.span) {
++                    path = Some(value.to_string());
++                }
+             }
+             ("type", Some(value)) => {
++                if is_duplicate_attribute(cursor, &mut seen_type, attr.span) {
++                    continue;
++                }
+                 kind = Some(MjIncludeHeadKind::parse(cursor, value)?);
+             }
+             _ => {
+diff --git a/packages/mrml-core/src/mj_style/parse.rs b/packages/mrml-core/src/mj_style/parse.rs
+index 4d4e156..bdb385f 100644
+--- a/packages/mrml-core/src/mj_style/parse.rs
++++ b/packages/mrml-core/src/mj_style/parse.rs
+@@ -3,13 +3,19 @@ use htmlparser::StrSpan;
+ use super::MjStyleAttributes;
+ #[cfg(feature = "async")]
+ use crate::prelude::parser::AsyncMrmlParser;
+-use crate::prelude::parser::{Error, MrmlCursor, MrmlParser, ParseAttributes, WarningKind};
++use crate::prelude::parser::{
++    is_duplicate_attribute, Error, MrmlCursor, MrmlParser, ParseAttributes, WarningKind,
++};
+ 
+ #[inline(always)]
+ fn parse_attributes(cursor: &mut MrmlCursor<'_>) -> Result<MjStyleAttributes, Error> {
+     let mut result = MjStyleAttributes::default();
++    let mut seen_inline = false;
+     while let Some(attr) = cursor.next_attribute()? {
+         if attr.local.as_str() == "inline" {
++            if is_duplicate_attribute(cursor, &mut seen_inline, attr.span) {
++                continue;
++            }
+             result.inline = attr.value.map(|v| v.to_string());
+ 
+             #[cfg(not(feature = "css-inline"))]
+diff --git a/packages/mrml-core/src/mjml/parse.rs b/packages/mrml-core/src/mjml/parse.rs
+index 0f23c41..11ac3ef 100644
+--- a/packages/mrml-core/src/mjml/parse.rs
++++ b/packages/mrml-core/src/mjml/parse.rs
+@@ -4,12 +4,12 @@ use super::{Mjml, MjmlAttributes, MjmlChildren};
+ use crate::mj_body::{MjBodyChild, NAME as MJ_BODY};
+ use crate::mj_head::NAME as MJ_HEAD;
+ use crate::mj_include::NAME as MJ_INCLUDE;
+-#[cfg(feature = "async")]
+-use crate::prelude::parser::{AsyncMrmlParser, AsyncParseChildren, AsyncParseElement};
+ use crate::prelude::parser::{
+-    Error, MrmlCursor, MrmlParser, MrmlToken, ParseAttributes, ParseChildren, ParseElement,
+-    ParseOutput, ParserOptions, WarningKind,
++    is_duplicate_attribute, Error, MrmlCursor, MrmlParser, MrmlToken, ParseAttributes,
++    ParseChildren, ParseElement, ParseOutput, ParserOptions, WarningKind,
+ };
++#[cfg(feature = "async")]
++use crate::prelude::parser::{AsyncMrmlParser, AsyncParseChildren, AsyncParseElement};
+ 
+ const WRAPPER_OPEN: &str = "<mjml>";
+ const WRAPPER_CLOSE: &str = "</mjml>";
+@@ -17,12 +17,19 @@ const WRAPPER_CLOSE: &str = "</mjml>";
+ #[inline(always)]
+ fn parse_attributes(cursor: &mut MrmlCursor<'_>) -> Result<MjmlAttributes, Error> {
+     let mut attrs = MjmlAttributes::default();
++    let (mut seen_owa, mut seen_lang, mut seen_dir) = (false, false, false);
+     while let Some(token) = cursor.next_attribute()? {
+-        match token.local.as_str() {
+-            "owa" => attrs.owa = token.value.map(|v| v.to_string()),
+-            "lang" => attrs.lang = token.value.map(|v| v.to_string()),
+-            "dir" => attrs.dir = token.value.map(|v| v.to_string()),
+-            _ => cursor.add_warning(WarningKind::UnexpectedAttribute, token.span),
++        let (slot, seen) = match token.local.as_str() {
++            "owa" => (&mut attrs.owa, &mut seen_owa),
++            "lang" => (&mut attrs.lang, &mut seen_lang),
++            "dir" => (&mut attrs.dir, &mut seen_dir),
++            _ => {
++                cursor.add_warning(WarningKind::UnexpectedAttribute, token.span);
++                continue;
++            }
++        };
++        if !is_duplicate_attribute(cursor, seen, token.span) {
++            *slot = token.value.map(|v| v.to_string());
+         }
+     }
+     Ok(attrs)
+@@ -43,9 +50,14 @@ fn parse_include_path(
+     tag_span: &htmlparser::StrSpan<'_>,
+ ) -> Result<String, Error> {
+     let mut path = None;
++    let mut seen_path = false;
+     while let Some(attr) = cursor.next_attribute()? {
+         match attr.local.as_str() {
+-            "path" => path = attr.value.map(|v| v.to_string()),
++            "path" => {
++                if !is_duplicate_attribute(cursor, &mut seen_path, attr.span) {
++                    path = attr.value.map(|v| v.to_string());
++                }
++            }
+             _ => cursor.add_warning(WarningKind::UnexpectedAttribute, attr.span),
+         }
+     }
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index 53527f4..ad2804c 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -518,6 +518,22 @@ pub(crate) fn parse_attributes_map(
+     Ok(result)
+ }
+ 
++/// Marks a known attribute as seen. When it was already seen, adds a
++/// duplicate-attribute warning at `span` and returns true: the caller then
++/// ignores the attribute, so the first value wins (as in parse_attributes_map).
++pub(crate) fn is_duplicate_attribute<S: Into<Span>>(
++    cursor: &mut MrmlCursor<'_>,
++    seen: &mut bool,
++    span: S,
++) -> bool {
++    if *seen {
++        cursor.add_warning(WarningKind::DuplicateAttribute, span);
++        return true;
++    }
++    *seen = true;
++    false
++}
++
+ pub(crate) fn parse_attributes_empty(cursor: &mut MrmlCursor<'_>) -> Result<(), Error> {
+     while let Some(attr) = cursor.next_attribute()? {
+         cursor.add_warning(WarningKind::UnexpectedAttribute, attr.span);

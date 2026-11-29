@@ -1,0 +1,17 @@
+{
+  "description": "mj-font and option define the same name: mj-font wins",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "option",
+      "options": {
+        "fonts": {
+          "Brand": "https://option.example.com/brand.css"
+        }
+      }
+    }
+  ]
+}

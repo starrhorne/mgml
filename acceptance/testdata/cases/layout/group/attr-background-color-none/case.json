@@ -1,0 +1,3 @@
+{
+  "description": "background-color none is not emitted as bgcolor"
+}

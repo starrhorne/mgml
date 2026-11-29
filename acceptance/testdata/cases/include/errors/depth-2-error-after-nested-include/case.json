@@ -1,0 +1,22 @@
+{
+  "description": "an error in p1.mjml after a nested include loaded fine: the span is the offset in p1.mjml (B2)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "p1.mjml": "<mj-wrapper><mj-include path=\"p2.mjml\" /></mj-wrapper>\n<mj-title>x</mj-title>",
+      "p2.mjml": "<mj-section><mj-column><mj-text>ok</mj-text></mj-column></mj-section>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": true,
+      "path": "p1.mjml"
+    },
+    "span": [
+      56,
+      64
+    ]
+  }
+}

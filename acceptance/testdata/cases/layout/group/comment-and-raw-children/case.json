@@ -1,0 +1,15 @@
+{
+  "description": "comment and mj-raw in a group are not counted",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "description": "body include with a hero",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "hero.mjml": "<mj-hero background-color=\"#cccccc\"><mj-text>Hero</mj-text></mj-hero>"
+    }
+  }
+}

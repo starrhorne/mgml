@@ -1,0 +1,3 @@
+{
+  "description": "same class defined twice merges, later key wins"
+}

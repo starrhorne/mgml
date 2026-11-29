@@ -1,0 +1,21 @@
+{
+  "description": "raw HTML at the top level of an mjml-type body include is rejected",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "snippet.mjml": "<div>raw</div>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": true,
+      "path": "snippet.mjml"
+    },
+    "span": [
+      1,
+      4
+    ]
+  }
+}

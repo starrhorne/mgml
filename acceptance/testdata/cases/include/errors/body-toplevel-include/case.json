@@ -1,0 +1,22 @@
+{
+  "description": "mj-include at the top level of an mjml-type body include is rejected",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-include path=\"inner.mjml\" />",
+      "inner.mjml": "<mj-section><mj-column><mj-text>x</mj-text></mj-column></mj-section>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": true,
+      "path": "outer.mjml"
+    },
+    "span": [
+      1,
+      11
+    ]
+  }
+}

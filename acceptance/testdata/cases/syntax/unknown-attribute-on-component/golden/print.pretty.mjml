@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text data-foo="bar" bogus="1">
+          x
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

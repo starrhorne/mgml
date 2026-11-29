@@ -1,0 +1,15 @@
+{
+  "description": "elements with src are unaffected by the origin",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "origin",
+      "options": {
+        "social_icon_origin": "https://icons.example.com/"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-group>
+        <mj-column padding="10px">
+          <mj-text>
+            A
+          </mj-text>
+        </mj-column>
+        <mj-column padding="0 5px">
+          <mj-text>
+            A
+          </mj-text>
+        </mj-column>
+      </mj-group>
+    </mj-section>
+  </mj-body>
+</mjml>

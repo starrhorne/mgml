@@ -1,0 +1,9 @@
+{
+  "description": "include under <mjml> providing both head and body",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "<mj-head><mj-title>Whole page</mj-title></mj-head>\n<mj-body><mj-section><mj-column><mj-text>Whole body</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

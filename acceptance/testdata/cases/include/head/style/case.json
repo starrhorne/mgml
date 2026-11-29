@@ -1,0 +1,9 @@
+{
+  "description": "mj-style from a head include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-style>.included { color: red; }</mj-style>"
+    }
+  }
+}

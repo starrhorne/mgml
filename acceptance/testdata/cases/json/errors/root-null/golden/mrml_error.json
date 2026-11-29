@@ -1,0 +1,12 @@
+{
+  "variant": "serde_json",
+  "kind": "invalid-json",
+  "origin": null,
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "invalid type: null, expected struct Component at line 1 column 4",
+  "source": null
+}

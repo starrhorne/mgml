@@ -1,0 +1,1 @@
+{"description": "unknown type inside mj-attributes", "expect": "error", "error": {"kind": "invalid-json"}}

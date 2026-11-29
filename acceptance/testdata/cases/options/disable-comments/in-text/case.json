@@ -1,0 +1,15 @@
+{
+  "description": "comments inside mj-text and mj-button content",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

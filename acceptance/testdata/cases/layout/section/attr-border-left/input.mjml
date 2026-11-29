@@ -1,0 +1,12 @@
+<mjml>
+  <mj-body>
+    <mj-section border-left="10px dashed red">
+      <mj-column>
+        <mj-text>A</mj-text>
+      </mj-column>
+      <mj-column>
+        <mj-text>A</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

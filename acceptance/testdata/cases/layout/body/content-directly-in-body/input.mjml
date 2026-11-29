@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-text>Loose text</mj-text>
+    <mj-button href="https://example.com">Btn</mj-button>
+    <mj-divider></mj-divider>
+  </mj-body>
+</mjml>

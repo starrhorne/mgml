@@ -1,0 +1,15 @@
+{
+  "description": "conditional comments in mj-raw are kept when comments are disabled",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

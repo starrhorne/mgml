@@ -1,0 +1,9 @@
+{
+  "title": "Local page",
+  "preview": null,
+  "warnings": [],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

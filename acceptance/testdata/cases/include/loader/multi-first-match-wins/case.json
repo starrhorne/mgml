@@ -1,0 +1,26 @@
+{
+  "description": "multi: the first matching route wins",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "a/",
+        "loader": {
+          "type": "memory",
+          "files": {
+            "a/text.mjml": "<mj-text>First route</mj-text>"
+          }
+        }
+      },
+      {
+        "prefix": "",
+        "loader": {
+          "type": "memory",
+          "files": {
+            "a/text.mjml": "<mj-text>Catch-all (not used)</mj-text>"
+          }
+        }
+      }
+    ]
+  }
+}

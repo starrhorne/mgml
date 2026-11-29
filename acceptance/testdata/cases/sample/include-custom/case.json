@@ -1,0 +1,1 @@
+{"description": "suite-owned custom IncludeLoader", "loader": {"type": "custom", "files": {"custom/text.mjml": "<mj-text>From a custom loader</mj-text>"}}}

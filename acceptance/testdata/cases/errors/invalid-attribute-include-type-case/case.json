@@ -1,0 +1,1 @@
+{"description": "include type values are case sensitive", "expect": "error", "error": {"kind": "invalid-attribute", "origin": {"include": false}, "span": [55, 59]}}

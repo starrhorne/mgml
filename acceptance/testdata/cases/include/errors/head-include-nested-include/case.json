@@ -1,0 +1,22 @@
+{
+  "description": "a head include cannot contain an mj-include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-include path=\"more.mjml\" />",
+      "more.mjml": "<mj-title>t</mj-title>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": true,
+      "path": "head.mjml"
+    },
+    "span": [
+      1,
+      11
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "multi routing file:// to a local loader (like the mrml CLI)",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "file://",
+        "loader": {
+          "type": "local",
+          "root": "files"
+        }
+      },
+      {
+        "prefix": "",
+        "loader": {
+          "type": "noop"
+        }
+      }
+    ]
+  }
+}

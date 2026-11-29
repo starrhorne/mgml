@@ -1,0 +1,17 @@
+{
+  "description": "an include that includes itself hits the include depth limit",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "self.mjml": "<mj-wrapper><mj-include path=\"self.mjml\" /></mj-wrapper>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "depth-limit",
+    "origin": {
+      "include": true,
+      "path": "self.mjml"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+<mjml>
+  <mj-body>
+    <mj-wrapper>
+      <mj-section css-class="inner">
+        <mj-column>
+          <mj-text>
+            A
+          </mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

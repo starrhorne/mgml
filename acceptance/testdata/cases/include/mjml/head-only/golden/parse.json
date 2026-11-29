@@ -1,0 +1,9 @@
+{
+  "title": "Included title",
+  "preview": "Included preview",
+  "warnings": [],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "variant": "DepthLimitExceeded",
+  "kind": "depth-limit",
+  "origin": {
+    "include": true,
+    "path": "self.mjml"
+  },
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "parser recursion depth limit exceeded in template from \"self.mjml\"",
+  "source": null
+}

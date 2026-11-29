@@ -1,0 +1,15 @@
+{
+  "description": "comments in a section do not count as column siblings",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

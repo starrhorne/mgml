@@ -1,0 +1,1 @@
+{"description": "unescaped newline inside a string", "expect": "error", "error": {"kind": "invalid-json"}}
