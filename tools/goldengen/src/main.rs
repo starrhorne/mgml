@@ -84,7 +84,6 @@ struct ErrorSpec {
     kind: String,
     origin: Option<OriginOut>,
     span: Option<[usize; 2]>,
-    span_unchecked: Option<String>,
     attribute: Option<String>,
     include_type: Option<String>,
     path: Option<String>,
@@ -373,7 +372,6 @@ fn validate_error_spec(e: &ErrorSpec, json_input: bool, errs: &mut Vec<String>) 
         }
         if e.origin.is_some()
             || e.span.is_some()
-            || e.span_unchecked.is_some()
             || e.attribute.is_some()
             || e.include_type.is_some()
             || e.path.is_some()
@@ -403,23 +401,13 @@ fn validate_error_spec(e: &ErrorSpec, json_input: bool, errs: &mut Vec<String>) 
             }
         }
     }
-    if e.span.is_some() && e.span_unchecked.is_some() {
-        errs.push("error: give either span or span_unchecked, not both".into());
-    }
-    if let Some(r) = &e.span_unchecked {
-        if r.trim().is_empty() {
-            errs.push("error.span_unchecked: must be a non-empty reason".into());
-        }
-    }
     if let Some([a, b]) = e.span {
         if a > b {
             errs.push(format!("error.span: start {a} > end {b}"));
         }
     }
-    if KINDS_WITHOUT_SPAN.contains(&k) && (e.span.is_some() || e.span_unchecked.is_some()) {
-        errs.push(format!(
-            "error: kind {k:?} has no position; remove span/span_unchecked"
-        ));
+    if KINDS_WITHOUT_SPAN.contains(&k) && e.span.is_some() {
+        errs.push(format!("error: kind {k:?} has no position; remove span"));
     }
     let only = |name: &str, present: bool, want: &str, errs: &mut Vec<String>| {
         if present && k != want {
@@ -618,22 +606,20 @@ fn compare_error(spec: &ErrorSpec, got: &MrmlError) -> Vec<String> {
         ));
     }
     match got.span {
-        Some(s) => match (spec.span, &spec.span_unchecked) {
-            (Some(ms), _) if ms != s => d.push(format!(
+        Some(s) => match spec.span {
+            Some(ms) if ms != s => d.push(format!(
                 "span: manifest [{}, {}], mrml [{}, {}]",
                 ms[0], ms[1], s[0], s[1]
             )),
-            (None, None) => d.push(format!(
-                "span: mrml reports [{}, {}]; the manifest needs \"span\": [{}, {}] (or \"span_unchecked\": \"<reason>\")",
+            None => d.push(format!(
+                "span: mrml reports [{}, {}]; the manifest needs \"span\": [{}, {}]",
                 s[0], s[1], s[0], s[1]
             )),
             _ => {}
         },
         None => {
-            if spec.span.is_some() || spec.span_unchecked.is_some() {
-                d.push(
-                    "span: mrml reports no position; remove span/span_unchecked".to_string(),
-                );
+            if spec.span.is_some() {
+                d.push("span: mrml reports no position; remove span".to_string());
             }
         }
     }

@@ -1,5 +1,5 @@
 {
-  "description": "head parse error two levels deep under an mjml-level include (D15)",
+  "description": "head parse error two levels deep under an mjml-level include: the span is the offset in head.mjml (B2)",
   "loader": {
     "type": "memory",
     "files": {
@@ -15,8 +15,8 @@
       "path": "head.mjml"
     },
     "span": [
-      35,
-      43
+      41,
+      49
     ]
   }
 }

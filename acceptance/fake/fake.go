@@ -205,11 +205,9 @@ func (c *Compiler) register(key [32]byte, e *entry) error {
 
 // mergeErrSpec combines the expected errors of two cases with the same
 // input and loader. mrml is deterministic, so they must describe the same
-// error: kind, origin, attribute, include type, loader path and reason must
-// be equal, and spans must be equal where both cases give one. A span given
-// by only one case (the other omits it or uses span_unchecked) is kept, so
-// that the case checking it gets it. It returns a non-empty description of
-// the first disagreement instead.
+// error: kind, origin, span, attribute, include type, loader path and reason
+// must be equal. It returns a non-empty description of the first
+// disagreement instead.
 func mergeErrSpec(a, b *corpus.ErrorSpec) (*corpus.ErrorSpec, string) {
 	switch {
 	case a.Kind != b.Kind:
@@ -230,16 +228,18 @@ func mergeErrSpec(a, b *corpus.ErrorSpec) (*corpus.ErrorSpec, string) {
 	if !eqStrPtr(a.Path, b.Path) || !eqStrPtr(a.Reason, b.Reason) {
 		return nil, "loader path/reason"
 	}
-	m := *a
-	switch {
-	case a.Span != nil && b.Span != nil:
-		if *a.Span != *b.Span {
-			return nil, fmt.Sprintf("span %v vs %v", *a.Span, *b.Span)
-		}
-	case b.Span != nil:
-		m.Span, m.SpanUnchecked = b.Span, nil
+	if (a.Span == nil) != (b.Span == nil) || (a.Span != nil && *a.Span != *b.Span) {
+		return nil, fmt.Sprintf("span %s vs %s", fmtSpan(a.Span), fmtSpan(b.Span))
 	}
+	m := *a
 	return &m, ""
+}
+
+func fmtSpan(s *[2]int) string {
+	if s == nil {
+		return "none"
+	}
+	return fmt.Sprint(*s)
 }
 
 func eqStrPtr(a, b *string) bool {

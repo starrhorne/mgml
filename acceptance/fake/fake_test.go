@@ -49,12 +49,12 @@ func TestDuplicateInputDisagreeingErrors(t *testing.T) {
 	}
 }
 
-// A span given by only one of two duplicates (the other uses span_unchecked)
-// is compatible: the merged entry carries the span.
-func TestDuplicateInputCompatibleSpans(t *testing.T) {
+// Two duplicates with identical error manifests share one entry.
+func TestDuplicateInputAgreeingErrors(t *testing.T) {
 	root := t.TempDir()
-	writeCase(t, root, "a/one", dupInput, `{"expect":"error","error":{"kind":"missing-attribute","origin":{"include":false},"span_unchecked":"why","attribute":"path"}}`)
-	writeCase(t, root, "a/two", dupInput, `{"expect":"error","error":{"kind":"missing-attribute","origin":{"include":false},"span":[17,27],"attribute":"path"}}`)
+	manifest := `{"expect":"error","error":{"kind":"missing-attribute","origin":{"include":false},"span":[17,27],"attribute":"path"}}`
+	writeCase(t, root, "a/one", dupInput, manifest)
+	writeCase(t, root, "a/two", dupInput, manifest)
 	c, err := New(root)
 	if err != nil {
 		t.Fatal(err)
@@ -66,5 +66,19 @@ func TestDuplicateInputCompatibleSpans(t *testing.T) {
 	var pe *mgml.ParseError
 	if !errors.As(err, &pe) || pe.Span == nil || *pe.Span != (mgml.Span{Start: 17, End: 27}) {
 		t.Fatalf("Parse: got %v, want a ParseError with span [17,27]", err)
+	}
+}
+
+// A span given by only one of two duplicates is a disagreement.
+func TestDuplicateInputSpanOnlyInOne(t *testing.T) {
+	root := t.TempDir()
+	writeCase(t, root, "a/one", dupInput, `{"expect":"error","error":{"kind":"missing-attribute","origin":{"include":false},"attribute":"path"}}`)
+	writeCase(t, root, "a/two", dupInput, `{"expect":"error","error":{"kind":"missing-attribute","origin":{"include":false},"span":[17,27],"attribute":"path"}}`)
+	c, err := New(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.Skipped()) != 1 || !strings.Contains(c.Skipped()[0].Error(), "span") {
+		t.Fatalf("Skipped() = %v, want one span conflict", c.Skipped())
 	}
 }

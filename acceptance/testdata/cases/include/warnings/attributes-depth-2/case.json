@@ -1,0 +1,10 @@
+{
+  "description": "warning two include levels deep inside mj-attributes: the span is the offset in inner.mjml (B2)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-all font-size=\"14px\" />\n<mj-include path=\"inner.mjml\" />",
+      "inner.mjml": "<mj-all padding=\"4px\" />\n<mj-text color=\"red\" color=\"blue\" />"
+    }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "description": "warning two include levels deep: span shifted by the wrapper once more (D15)",
+  "description": "warning two include levels deep: the span is the offset in inner.mjml (B2)",
   "loader": {
     "type": "memory",
     "files": {

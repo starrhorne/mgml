@@ -1,5 +1,5 @@
 {
-  "description": "warning three include levels deep (D15, saturating)",
+  "description": "warning three include levels deep: the span is the offset in p3.mjml (B2)",
   "loader": {
     "type": "memory",
     "files": {

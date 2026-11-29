@@ -115,14 +115,13 @@ func (o RenderOpts) ToOptions() mgml.RenderOptions {
 
 // ErrorSpec is the hand-authored expected error of an error case.
 type ErrorSpec struct {
-	Kind          string      `json:"kind"`
-	Origin        *OriginSpec `json:"origin"`
-	Span          *[2]int     `json:"span"`
-	SpanUnchecked *string     `json:"span_unchecked"`
-	Attribute     *string     `json:"attribute"`
-	IncludeType   *string     `json:"include_type"`
-	Path          *string     `json:"path"`
-	Reason        *string     `json:"reason"`
+	Kind        string      `json:"kind"`
+	Origin      *OriginSpec `json:"origin"`
+	Span        *[2]int     `json:"span"`
+	Attribute   *string     `json:"attribute"`
+	IncludeType *string     `json:"include_type"`
+	Path        *string     `json:"path"`
+	Reason      *string     `json:"reason"`
 }
 
 // OriginSpec is the JSON form of mgml.Origin.
@@ -331,7 +330,7 @@ func validateErrorSpec(e *ErrorSpec, jsonInput bool, add func(string, ...any)) {
 		if e.Kind != KindInvalidJSON {
 			add("error.kind: %q; input.json error cases must use \"invalid-json\"", e.Kind)
 		}
-		if e.Origin != nil || e.Span != nil || e.SpanUnchecked != nil || e.Attribute != nil ||
+		if e.Origin != nil || e.Span != nil || e.Attribute != nil ||
 			e.IncludeType != nil || e.Path != nil || e.Reason != nil {
 			add("error: input.json error cases allow only {\"kind\":\"invalid-json\"}")
 		}
@@ -355,12 +354,6 @@ func validateErrorSpec(e *ErrorSpec, jsonInput bool, add func(string, ...any)) {
 			add("error.origin: no-root-element is always at the root")
 		}
 	}
-	if e.Span != nil && e.SpanUnchecked != nil {
-		add("error: give either span or span_unchecked, not both")
-	}
-	if e.SpanUnchecked != nil && strings.TrimSpace(*e.SpanUnchecked) == "" {
-		add("error.span_unchecked: must be a non-empty reason")
-	}
 	if e.Span != nil {
 		if e.Span[0] < 0 || e.Span[1] < 0 {
 			add("error.span: negative offset")
@@ -368,8 +361,8 @@ func validateErrorSpec(e *ErrorSpec, jsonInput bool, add func(string, ...any)) {
 			add("error.span: start %d > end %d", e.Span[0], e.Span[1])
 		}
 	}
-	if !KindHasSpan(k) && (e.Span != nil || e.SpanUnchecked != nil) {
-		add("error: kind %q has no position; remove span/span_unchecked", e.Kind)
+	if !KindHasSpan(k) && e.Span != nil {
+		add("error: kind %q has no position; remove span", e.Kind)
 	}
 	only := func(name string, present bool, want mgml.ErrorKind) {
 		if present && k != want {

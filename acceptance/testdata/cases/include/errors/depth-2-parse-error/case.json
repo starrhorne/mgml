@@ -1,5 +1,5 @@
 {
-  "description": "parse error two include levels deep (D15 span double adjustment)",
+  "description": "parse error two include levels deep: the span is the offset in inner.mjml (B2)",
   "loader": {
     "type": "memory",
     "files": {
@@ -15,8 +15,8 @@
       "path": "inner.mjml"
     },
     "span": [
-      32,
-      40
+      47,
+      55
     ]
   }
 }

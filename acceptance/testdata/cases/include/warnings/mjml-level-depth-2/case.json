@@ -1,5 +1,5 @@
 {
-  "description": "warning two mjml-level includes deep",
+  "description": "warning two mjml-level includes deep: the span is the offset in inner.mjml (B2)",
   "loader": {
     "type": "memory",
     "files": {
