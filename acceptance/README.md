@@ -376,8 +376,8 @@ to false; the flags in parentheses are the false ones. Their `fromjson` /
 `reparse.dense` ops are skipped. goldengen prints the list at the end of every
 run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly.
 
-- `content/fonts/quoted-double` (print_dense): the printer writes `"` in an attribute value as `&quot;` and the parser does not decode entities, so the reparsed value differs (B3).
 - `head/mj-font/unknown-attribute` (json): an mj-font with empty name/href serializes as `{"type":"mj-font"}`, which mrml cannot deserialize (B13).
+- `head/mj-font/href-with-double-quote` (print_dense): the printer writes the `"` in the href as `&quot;`, which the parser keeps; the `<link href>` renders the same, but the `@import url(...)` (not an attribute, written verbatim) then contains `&quot;`.
 - `include/body/open-close-space-no-load` (print_dense): the printer drops mj-include children; reparsing the print tries to load the file (B14).
 - `include/body/with-children-no-load` (print_dense): mj-include children dropped by the printer (B14).
 - `include/head/css-with-children` (print_dense): mj-include children dropped by the printer (B14).
@@ -400,10 +400,8 @@ run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly
 - `json/include/head-html` (print_dense): as above (B14).
 - `json/include/head-mjml` (print_dense): as above (B14).
 - `json/include/head-no-children` (print_dense): reparsing the printed `<mj-include>` without a loader fails.
-- `options/fonts/quoted-and-spaced-names` (print_dense): `"` printed as `&quot;`, not decoded on reparse (B3).
 - `print/mj-style-multiline` (print_dense): the dense mj-style text re-renders with different CSS text.
 - `print/mj-style-newline-joins-tokens` (print_dense): `.a\n.b` prints densely as `.a.b`, which changes the selector (B14).
-- `syntax/attribute-value-with-quotes` (print_dense): `"` printed as `&quot;`, not decoded on reparse (B3).
 - `syntax/depth-64` (json): serde_json's recursion limit (128) rejects the AST JSON of a 64-level document.
 - `upstream/compare/mj-style` (print_dense): multi-line mj-style content is trimmed and joined by the printer.
 - `upstream/template/air-astana` (print_dense): multi-line mj-style content is trimmed and joined by the printer.
