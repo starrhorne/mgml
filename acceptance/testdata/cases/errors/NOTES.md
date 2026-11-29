@@ -55,4 +55,4 @@ JSON errors belong to `include/` and `json/`.
 
 Unexpected-element and missing-attribute errors point at the tag name (`mj-text`,
 `mj-include`), unexpected-token errors at the offending token (text run, comment,
-attribute, `</b>`-style close or element start including `<`).
+attribute, or element start including `<`).

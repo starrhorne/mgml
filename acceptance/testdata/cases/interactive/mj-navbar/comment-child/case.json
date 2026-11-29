@@ -1,1 +1,1 @@
-{"description": "comment between links"}
+{"description": "comment between links, with and without disable_comments", "renders": [{"name": "default"}, {"name": "nocomments", "options": {"disable_comments": true}}]}
