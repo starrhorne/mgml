@@ -1,0 +1,34 @@
+{
+  "description": "fonts option: default map, empty map, replacement map, override of a default name",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "empty",
+      "options": {
+        "fonts": {}
+      }
+    },
+    {
+      "name": "replace",
+      "options": {
+        "fonts": {
+          "Brand": "https://fonts.example.com/brand.css"
+        }
+      }
+    },
+    {
+      "name": "override-lato",
+      "options": {
+        "fonts": {
+          "Lato": "https://fonts.example.com/lato.css",
+          "Ubuntu": "https://fonts.example.com/ubuntu.css",
+          "Roboto": "https://fonts.example.com/roboto.css",
+          "Brand": "https://fonts.example.com/brand.css"
+        }
+      }
+    }
+  ]
+}

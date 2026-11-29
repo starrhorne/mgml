@@ -1,0 +1,18 @@
+{
+  "description": "option fonts that are not used are not imported",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "extra",
+      "options": {
+        "fonts": {
+          "Unused": "https://fonts.example.com/unused.css",
+          "Ubuntu": "https://fonts.example.com/ubuntu.css"
+        }
+      }
+    }
+  ]
+}

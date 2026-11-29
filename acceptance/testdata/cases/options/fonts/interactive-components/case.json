@@ -1,0 +1,17 @@
+{
+  "description": "option font used through social, navbar and accordion",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "brand",
+      "options": {
+        "fonts": {
+          "Brand": "https://fonts.example.com/brand.css"
+        }
+      }
+    }
+  ]
+}

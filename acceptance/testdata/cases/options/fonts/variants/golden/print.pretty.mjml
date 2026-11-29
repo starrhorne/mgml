@@ -1,0 +1,20 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text font-family="Lato, Arial">
+          Lato
+        </mj-text>
+        <mj-text font-family="Brand, sans-serif">
+          Brand
+        </mj-text>
+        <mj-button font-family="Roboto" href="#">
+          Roboto
+        </mj-button>
+        <mj-text>
+          Default Ubuntu
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

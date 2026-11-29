@@ -1,0 +1,20 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-social font-family="Brand">
+          <mj-social-element name="github" href="#">G</mj-social-element>
+        </mj-social>
+        <mj-navbar>
+          <mj-navbar-link font-family="Brand" href="/a">A</mj-navbar-link>
+        </mj-navbar>
+        <mj-accordion font-family="Brand">
+          <mj-accordion-element>
+            <mj-accordion-title>T</mj-accordion-title>
+            <mj-accordion-text>X</mj-accordion-text>
+          </mj-accordion-element>
+        </mj-accordion>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

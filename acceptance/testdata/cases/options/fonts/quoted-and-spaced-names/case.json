@@ -1,0 +1,17 @@
+{
+  "description": "quoted family names matched against the font map",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "custom",
+      "options": {
+        "fonts": {
+          "My Font": "https://fonts.example.com/my.css"
+        }
+      }
+    }
+  ]
+}

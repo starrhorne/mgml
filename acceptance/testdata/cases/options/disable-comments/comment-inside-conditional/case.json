@@ -1,0 +1,15 @@
+{
+  "description": "plain comment nested in a conditional comment (port of conditional_comment test)",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}
