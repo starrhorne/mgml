@@ -12,7 +12,7 @@ imports).
   rendered HTML attribute is broken. Its `print.dense` round trip is also false:
   the printer writes `&quot;`, the parser keeps entities in attribute values as
   they are, so a reparse sees `&quot;Roboto&quot;`.
-- `mj-text/stray-br-close-error`, `mj-raw/stray-br-close-error`: a void end tag
+- `mj-text/stray-br-close`, `mj-raw/stray-br-close`: a void end tag
   such as `</br>` is accepted only right after its start tag (`<br></br>`, see
   `mj-text/void-end-tag-after-start` and upstream issue-697). After text or after
   another element (`a</br>b`, `<p></br>b</p>`, `<i></i></br>`) parsing fails with
@@ -21,7 +21,7 @@ imports).
 - `mj-image/attr-border-left`: `border-left` is not emitted as a style, but
   `get_border_left` still subtracts it from the box width (548 instead of 550).
   The img styles are read from attributes named `left`/`right`/`top`/`bottom`
-  (`mj-image/attr-border-sides-quirk`). As far as I remember, mjml's mj-image has
+  (`mj-image/attr-border-sides`). As far as I remember, mjml's mj-image has
   the same `getAttribute('left')` code, so the styling part may be inherited.
 - `mj-divider/mj-attributes-align`: the `<p>` margin and the outlook table `align`
   use `raw_attribute("align")`, so an align set through mj-attributes/mj-class
@@ -71,3 +71,23 @@ imports).
 - `mj-button/mj-text-child`: mj-button children are body children, so an mj-text
   is rendered as a component (a div inside the `<p>`). Inside mj-text, `<mj-divider>`
   is raw HTML (`mj-text/mj-divider-inside`).
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). The findings above describe stock mrml;
+in the patched reference:
+
+- `fonts/quoted-double`: the `"` is written as `&quot;` in the rendered `style`, and
+  the dense print round-trips (B3). New `fonts/quoted-entity`: a family written
+  with `&quot;` is matched like one written with `"`.
+- `mj-text/stray-br-close`, `mj-raw/stray-br-close` (renamed from `*-error`) are ok
+  cases: a stray `</br>` is read as `<br>` (B4).
+- mj-image renders `border-left`/`-right`/`-top`/`-bottom` and ignores `left` etc.
+  (B5): `mj-image/attr-border-left`, `mj-image/attr-border-sides` (renamed from
+  `-quirk`, now using the `border-*` attributes), `mj-image/attr-left-unknown-ignored`.
+  If MJML really has the same `getAttribute('left')` code, this is a fix beyond MJML.
+- mj-divider uses the resolved `align` everywhere (B6): `mj-divider/mj-attributes-align`,
+  `mj-divider/mj-class-align`.
+- `mj-button/attr-rel-without-href` is unchanged: MJML does the same, so it is
+  README deviation D25, not a bug.

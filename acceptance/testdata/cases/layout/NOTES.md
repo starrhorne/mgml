@@ -8,10 +8,9 @@ below are relative to `layout/`.
 - **mj-hero `mode="fluid-height"` is not recognised.** mrml switches to fluid
   mode only for `mode="fluid"` (`render_mode` checks `inner.eq("fluid")`). The
   documented MJML value `fluid-height` renders as fixed-height
-  (`hero/attr-mode-fluid-height`). Fluid output only appears with `mode="fluid"`
-  (`hero/attr-mode-fluid*`).
+  (`hero/attr-mode-fluid-height`). Fluid output only appears with `mode="fluid"`.
 - **mj-hero fluid `padding-bottom` has no unit.** The ratio is emitted as a bare
-  number, e.g. `padding-bottom:66.666664;` (`hero/attr-mode-fluid`). MJML emits
+  number, e.g. `padding-bottom:66.666664;`. MJML emits
   `66.66...%`. The ratio ignores units, so a percent background-height still gives
   a number (`hero/attr-mode-fluid-percent-height`: `8.333333`). The fluid spacer
   cells are written as self-closing `<td ... />`.
@@ -77,3 +76,25 @@ below are relative to `layout/`.
   with a unit) regardless of wrapper padding (`wrapper/attr-padding`).
 - Section `text-padding` has a default but is never rendered
   (`section/attr-text-padding`).
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). The hero and inner-border findings
+above describe stock mrml; in the patched reference (B8, B9):
+
+- `mode="fluid-height"` selects the fluid layout (`hero/attr-mode-fluid-height`);
+  `mode="fluid"` is not an MJML value and renders fixed, like any unknown mode
+  (`hero/attr-mode-fluid-unrecognised`, renamed from `hero/attr-mode-fluid`). The
+  other `hero/attr-mode-fluid-*` cases now use `fluid-height`.
+- The fluid `padding-bottom` is a whole percent, rounded as MJML does (`67%`,
+  `hero/attr-mode-fluid-height`; `8%` in `hero/attr-mode-fluid-percent-height`).
+- `div.mj-hero-content` gets `align`, no longer `width` (`hero/attr-align-*`).
+- Children get the hero width minus its horizontal padding: 450 in
+  `hero/image-child-with-padding` and `content/placement/hero-image-width`.
+- The default height stays `0px` (`hero/default`): MJML has the same default, README
+  deviation D26.
+- Column `inner-border` and `inner-border-left`/`-right` with a style reduce the
+  width by their border width (`column/attr-inner-border`: 522;
+  `column/attr-inner-border-left-styled-image`: 521). The `-left`/`-right` cases
+  without a width-sensitive child are unchanged.

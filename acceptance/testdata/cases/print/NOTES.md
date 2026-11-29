@@ -44,7 +44,16 @@
 
 ## print_dense round-trip false (MJML input)
 
-- `mj-style-multiline`: the dense form `.a {color: red;}` re-renders with
-  different CSS text.
-- `mj-style-newline-joins-tokens`: `.a\n.b {...}` prints densely as
-  `.a.b {...}`, which changes the selector's meaning.
+- `mj-style-multiline`: in stock mrml the dense form `.a {color: red;}` re-renders
+  with different CSS text.
+- `mj-style-newline-between-tokens` (formerly `mj-style-newline-joins-tokens`): in
+  stock mrml `.a\n.b {...}` prints densely as `.a.b {...}`, which changes the
+  selector's meaning.
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). In the patched reference the dense
+print writes mj-style content verbatim (B14), so `mj-style-multiline` and
+`mj-style-newline-between-tokens` round-trip; the pretty print still trims and
+re-indents each line. mj-include children are still not printed (README D14).

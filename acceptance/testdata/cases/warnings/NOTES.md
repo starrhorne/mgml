@@ -19,8 +19,8 @@
 
 ## Surprising mrml behaviour
 
-- `duplicate-attribute-mjml-no-warning`, `duplicate-attribute-mj-font-no-warning`:
-  mjml and mj-font have hand-written attribute parsers that overwrite. The LAST
+- Stock mrml (see the update below): mjml and mj-font have hand-written attribute
+  parsers that overwrite. The LAST
   value wins and there is no warning. This contradicts README D7 ("first wins, with
   a warning") for these two elements.
 - `duplicate-attribute-mj-class-name`: the first `name` is used; the duplicate is
@@ -28,8 +28,8 @@
 - `unexpected-attribute-mj-font-valueless-name`, `unexpected-attribute-mj-breakpoint-valueless-width`:
   a known attribute without a value is reported as unexpected.
 - `unexpected-attribute-mjml-several`: every unknown attribute on mjml is warned
-  about, but attribute-less elements only warn about the first one (a second one
-  is an error, see `errors/unexpected-token-second-attribute-on-mj-title`).
+  about, but attribute-less elements only warn about the first one (in stock
+  mrml a second one is an error; see the update below).
 - `warning-inside-ignored-element`: warnings inside an element that mjml then
   ignores (mj-section directly under mjml) are still reported, after the
   unexpected-element warning.
@@ -41,3 +41,19 @@
   `warnings/unexpected-attribute-mj-include-in-head-with-children`:
   `roundtrip.print_dense=false`. The printer drops the children of an mj-include
   (and the unknown attribute), so reparsing the print tries to load the file.
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). In the patched reference:
+
+- Duplicate attributes behave the same on every element: the first value wins and
+  each later one gets `duplicate-attribute` (B16). Cases `duplicate-attribute-mjml`
+  and `duplicate-attribute-mj-font` (renamed from `*-no-warning`), and new
+  `duplicate-attribute-mj-breakpoint`, `duplicate-attribute-mj-include-path`,
+  `duplicate-attribute-mj-include-type` (a duplicate `type` is not validated).
+- Attribute-less elements warn about every attribute (B12):
+  `unexpected-attribute-mj-title-several`, `unexpected-attribute-mj-head-several`
+  (moved from `errors/unexpected-token-second-attribute-on-*`).
+- Valueless known attributes still warn `unexpected-attribute`; that is README
+  deviation D27.

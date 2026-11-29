@@ -87,7 +87,21 @@ mj-accordion-title) are in `errors/` (WP6), so they are not repeated here.
 
 ## Update (verification)
 
-- The carousel-comment render failure is now pinned by `render-error` cases:
-  `interactive/mj-carousel/comment-render-error`,
-  `interactive/mj-carousel/comment-thumbnails-hidden-render-error`,
-  `json/body/carousel-comment-render-error` (README B1).
+- (Superseded by the update below: the carousel-comment render failure was briefly
+  pinned by `render-error` cases; the reference now fixes it.)
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). The two carousel findings above describe
+stock mrml; in the patched reference:
+
+- A comment in mj-carousel renders in place inside `div.mj-carousel-images` (dropped
+  with `disable_comments`) and is not counted as an image anywhere: radios,
+  thumbnails, controls, thumbnail width and generated CSS (B1). Cases:
+  `mj-carousel/comment-child`, `mj-carousel/comment-child-thumbnails-hidden`,
+  `mj-carousel/comment-only` (no image: no carousel CSS),
+  `mj-carousel/comment-first-three-images`, `json/body/carousel-comment`.
+- `mj-carousel-image/attr-tb-width`: one `width` in the thumbnail link style; the
+  image's own px `tb-width` sets its thumbnail width and the thumbnail img `width`
+  attribute (B10). A non-px `tb-width` on an image is ignored.

@@ -9,7 +9,7 @@ below names the case that shows it.
 |---|---|---|---|
 | directly under `<mjml>` | none: `type` gives an `unexpected-attribute` warning and the content is still parsed as mjml (`mjml/type-attribute-warns`) | yes, at the top level (`mjml/nested-include`, `nesting/depth-8-mjml-level`) | loads (`mjml/open-close-form-loads`) |
 | `mj-head` | `mjml`, `css`, `html` (`html` is an error once loaded) | no: `unexpected-element` (`errors/head-include-nested-include`) | loads (`head/open-close-empty-loads`) |
-| `mj-attributes` | none: `type` is an `unexpected-attribute` warning (`attributes/type-attribute-warns`) | yes (`attributes/nested-include`) | **does not load**, and the include is empty (`attributes/open-close-empty-no-load`) |
+| `mj-attributes` | none: `type` is an `unexpected-attribute` warning (`attributes/type-attribute-warns`) | yes (`attributes/nested-include`) | loads (`attributes/open-close-empty-loads`; stock mrml does not load it, B17) |
 | `mj-body` and every body container (section, column, wrapper, hero, group) | `mjml`, `html` | only nested inside an element, never at the top level of an mjml-type file (`errors/body-toplevel-include`) | loads (`body/open-close-empty-loads`) |
 
 - An include directly under `<mjml>` has no node of its own in the AST: its head and body are
@@ -64,7 +64,7 @@ loader fails. goldengen sets `roundtrip.print_dense=false` for these 5 cases, wh
 - include-load at the `<mjml>` level points at the element start including `<`, e.g.
   `[9, 20]` (`errors/no-loader-mjml-level`). Everywhere else it points at the tag name, e.g.
   `[24, 34]`. `missing-attribute` at the `<mjml>` level uses the tag name (`[10, 20]`).
-- D15 (double adjustment), measured:
+- Stock mrml shifted nested spans twice (fixed by B2, see the update below), measured:
   - fragment wrapper (15 bytes): a warning at depth 2 is shifted by -15, at depth 3 by -30
     (`warnings/body-depth-2`, `warnings/body-depth-3`). In general the shift is
     (depth-1) x wrapper.
@@ -103,3 +103,20 @@ loader fails. goldengen sets `roundtrip.print_dense=false` for these 5 cases, wh
 While authoring, `<mj-colum></mj-column>` (mismatched close-tag name) inside an mj-section was
 accepted without error. The unknown element became a raw node. Close-tag names do not seem to
 be checked against the open tag in raw nodes. It was not kept as an include case.
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). In the patched reference:
+
+- Spans are correct at every include depth (B2, README D15): `warnings/body-depth-2`
+  `[43, 55]`, `warnings/body-depth-3` `[77, 89]`, `warnings/mjml-level-depth-2`
+  `[54, 66]`, `errors/depth-2-head-parse-error` `[41, 49]`,
+  `errors/depth-2-parse-error` `[47, 55]`. New `errors/depth-3-body-parse-error`,
+  `errors/depth-2-error-after-nested-include` (an error in the including file after a
+  nested include is not shifted) and `warnings/attributes-depth-2`.
+- An open/close include with no content in mj-attributes loads (B17):
+  `attributes/open-close-empty-loads` (renamed from `open-close-empty-no-load`), and
+  a missing file is `include-load` (`errors/attributes-open-close-not-found`).
+- A stray `</br>` inside a partial is read as `<br>` (B4,
+  `body/stray-close-br-in-partial`).

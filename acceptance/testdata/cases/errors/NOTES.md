@@ -56,3 +56,15 @@ JSON errors belong to `include/` and `json/`.
 Unexpected-element and missing-attribute errors point at the tag name (`mj-text`,
 `mj-include`), unexpected-token errors at the offending token (text run, comment,
 attribute, or element start including `<`).
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). In the patched reference:
+
+- `unexpected-token-second-attribute-on-mj-title` / `-on-mj-head` are gone: every
+  attribute on an attribute-less element is a warning (B12). They are now
+  `warnings/unexpected-attribute-mj-title-several` and
+  `warnings/unexpected-attribute-mj-head-several`.
+- `syntax-stray-close-br` is gone: a stray `</br>` is read as `<br>` (B4). It is now
+  `syntax/stray-close-br`.

@@ -11,9 +11,9 @@ Parser edge cases that mrml accepts. Rejected inputs live in `errors/`.
   content (`namespaced-element-in-mj-raw`), nested nodes keep the qualified name
   `o:p`. Suspected mrml bug (body nodes use the local name, raw nodes the qualified name).
 - `void-close-br`, `void-open-close-br-in-body`: `</br>` becomes a second `<br>`, so
-  `<br></br>` yields two `br` nodes. A stray `</br>` with no `<br>` before it is a
-  tokenizer error (`errors/syntax-stray-close-br`), because htmlparser counts depth
-  and treats the document as closed early. `void-close-other-dropped`: `<img></img>`
+  `<br></br>` yields two `br` nodes. In stock mrml a stray `</br>` with no `<br>` before it is a
+  tokenizer error, because htmlparser counts depth and treats the document as closed
+  early (fixed by B4, see the update below). `void-close-other-dropped`: `<img></img>`
   is one img (the end tag is dropped).
 - `leading-spaces-before-root`, `bom-before-root`: leading spaces and a UTF-8 BOM
   before `<mjml>` are skipped by the tokenizer. Text before the root is a `syntax`
@@ -51,10 +51,25 @@ Parser edge cases that mrml accepts. Rejected inputs live in `errors/`.
 
 ## Update (verification)
 
-- The carousel-comment render failure is now pinned by `render-error` cases:
-  `interactive/mj-carousel/comment-render-error`,
-  `interactive/mj-carousel/comment-thumbnails-hidden-render-error`,
-  `json/body/carousel-comment-render-error` (README B1).
-- `syntax/attribute-value-with-quotes`: the printer does escape `"` as `&quot;`;
-  the round trip fails because the parser does not decode it (README B3).
+- (Superseded by the update below: the carousel-comment render failure and the
+  `attribute-value-with-quotes` round-trip exception are gone.)
 - README D16 is corrected: a second root is a `syntax` error.
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). In the patched reference:
+
+- `namespaced-element-in-body` keeps the prefix (`<o:p>`), and a prefixed `mj-*`
+  element in a column is a raw node, not the component
+  (`namespaced-mj-element-in-body`) (B11).
+- A void end tag with no open void element no longer ends the document: a stray
+  `</br>` is read as `<br>` (`stray-close-br`, renamed from
+  `errors/syntax-stray-close-br`; `stray-close-br-in-column`), any other is dropped
+  (`stray-close-img-dropped`) (B4). Text, a second root or a close tag after the
+  root are still `syntax` errors.
+- `attribute-value-with-quotes`: the rendered `style` writes `"` as `&quot;` and the
+  dense print round-trips (B3). New `css-class-with-double-quote` for `class`.
+- The mj-carousel comment case under "Not covered here" now renders (B1); see
+  `interactive/mj-carousel/comment-child`.
+- `mismatched-close-tag` is unchanged and is README deviation D28 (tokenizer design).

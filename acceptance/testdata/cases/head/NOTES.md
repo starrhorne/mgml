@@ -77,3 +77,17 @@ reference JS implementation (mjml 4.x) as documented / as we know it behaves.
 - `lang`, `dir`, `role` and `aria-label` on `mj-body` are accepted silently (no
   warning) and ignored; the content div always uses the `<mjml>` lang/dir, role
   `article` and the title as aria-label (`mj-body-attr/*`).
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). In the patched reference:
+
+- `mj-font/unknown-attribute` serializes as
+  `{"type":"mj-font","attributes":{"name":"","href":""}}` and round-trips (B13).
+- `mj-font/href-with-double-quote` (new): the `<link href>` writes `"` as `&quot;`
+  (B3); the `@import url(...)` is not an attribute and keeps it as written, so this
+  case does not round-trip through the dense print.
+- The dense print keeps mj-style content verbatim (B14, `mj-style/single`).
+- `mj-breakpoint`: a duplicate `width` keeps the first value, with a warning (B16,
+  `warnings/duplicate-attribute-mj-breakpoint`).

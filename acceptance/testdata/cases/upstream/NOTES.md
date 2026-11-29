@@ -20,3 +20,16 @@ Counts: compare 157, compare-error 1, template 3, cli 3, issues 38, unit 5 (207 
   A comment nested inside a conditional comment is kept by default and stripped from the
   conditional comment output with disable_comments (conditional-comment-inner-comment).
 - Local loader unit tests in prelude/parser/local_loader.rs use the repo layout, not ported.
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). Upstream tests that pin a stock bug no
+longer match the goldens:
+
+- `issues/501-open-close-include-empty-loads` (renamed from
+  `issues/501-open-close-include-does-not-load`): upstream `tests/issue-501.rs`
+  asserts that an empty open/close include in mj-attributes is not loaded; the
+  reference loads it, as in every other context (B17).
+- `compare/mj-style`, `template/air-astana`: the dense print keeps mj-style content
+  verbatim and now round-trips (B14).

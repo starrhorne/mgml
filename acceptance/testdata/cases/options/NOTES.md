@@ -34,3 +34,10 @@
   printer writes `"` as `&quot;` but the parser does not decode attribute values, so
   re-parsing the dense print yields different values: **`roundtrip.print_dense=false`**
   for `options/fonts/quoted-and-spaced-names`.
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). `fonts/quoted-and-spaced-names` now
+renders the `"` as `&quot;` in the `style` attribute and round-trips through the
+dense print (B3): the reparsed `&quot;` names match like `"` ones.

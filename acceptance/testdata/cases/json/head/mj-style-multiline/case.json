@@ -1,1 +1,1 @@
-{"description": "mj-style content with newlines and indentation (printer trims each line)"}
+{"description": "mj-style content with newlines and indentation (the pretty print trims and re-indents each line; the dense print keeps it verbatim)"}

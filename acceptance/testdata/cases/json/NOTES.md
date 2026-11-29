@@ -87,7 +87,17 @@ counterpart that differs only in the field under test (for example
 
 ## Update (verification)
 
-- The carousel-comment render failure is now pinned by `render-error` cases:
-  `interactive/mj-carousel/comment-render-error`,
-  `interactive/mj-carousel/comment-thumbnails-hidden-render-error`,
-  `json/body/carousel-comment-render-error` (README B1).
+- (Superseded by the update below.)
+
+## Update (reference patched)
+
+The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
+(README "mrml bugs fixed in the reference"). In the patched reference:
+
+- A comment child of mj-carousel renders (B1): `body/carousel-comment` (renamed from
+  `body/carousel-comment-render-error`) is an ok case.
+- An mj-font with empty name and href serializes as
+  `{"type":"mj-font","attributes":{"name":"","href":""}}` and round-trips (B13):
+  `head/mj-font-empty-fields`.
+- `head/mj-style-multiline` round-trips through the dense print: the dense print
+  keeps mj-style content verbatim (B14).
