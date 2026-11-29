@@ -100,6 +100,6 @@ loader fails. goldengen sets `roundtrip.print_dense=false` for these 5 cases, wh
 
 ## Unrelated finding (for the syntax area)
 
-While authoring, `<mj-colum></mj-column>` (mismatched close-tag name) inside an mj-column was
+While authoring, `<mj-colum></mj-column>` (mismatched close-tag name) inside an mj-section was
 accepted without error. The unknown element became a raw node. Close-tag names do not seem to
 be checked against the open tag in raw nodes. It was not kept as an include case.
