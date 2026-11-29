@@ -1,0 +1,1 @@
+{"description": "open/close include with empty body in mj-attributes loads the file (B17; upstream tests/issue-501.rs pins the stock behaviour, which does not load)", "loader": {"type": "memory", "files": {"test.mjml": "<mj-button background-color=\"red\" />"}}}

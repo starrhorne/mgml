@@ -1,0 +1,28 @@
+diff --git a/packages/mrml-core/src/mj_attributes/parse.rs b/packages/mrml-core/src/mj_attributes/parse.rs
+index db8aed6..68097b0 100644
+--- a/packages/mrml-core/src/mj_attributes/parse.rs
++++ b/packages/mrml-core/src/mj_attributes/parse.rs
+@@ -76,7 +76,10 @@ impl MrmlParser<'_> {
+         if !ending.empty {
+             let children: Vec<MjAttributesChild> = self.parse_children(cursor)?;
+             cursor.assert_element_close()?;
+-            return Ok(children);
++            // as in mj-head and mj-body, an include without content is loaded
++            if !children.is_empty() {
++                return Ok(children);
++            }
+         }
+ 
+         let content = self
+@@ -147,7 +150,10 @@ impl AsyncMrmlParser {
+         if !ending.empty {
+             let children: Vec<MjAttributesChild> = self.async_parse_children(cursor).await?;
+             cursor.assert_element_close()?;
+-            return Ok(children);
++            // as in mj-head and mj-body, an include without content is loaded
++            if !children.is_empty() {
++                return Ok(children);
++            }
+         }
+ 
+         let content = self
