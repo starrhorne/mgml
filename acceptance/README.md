@@ -387,7 +387,6 @@ run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly
 - `json/body/mj-text-markup-in-string` (print_dense): text is printed without escaping, so `<` in it is reparsed as markup.
 - `json/body/void-node-with-children` (print_dense): a void element with children cannot be reproduced by the parser.
 - `json/head/mj-element-no-name` (print_dense): an mj-attributes element without a name prints as `< color="red" />`.
-- `json/head/mj-style-multiline` (print_dense): the printer trims and joins mj-style lines, which changes the CSS text.
 - `json/include/body-css-type-becomes-node` (print_dense): decoded as a generic node; its print `<mj-include type="css">` in mj-body is an `invalid-attribute` error when reparsed.
 - `json/include/body-html` (print_dense): resolved include children are not printed; reparsing without a loader fails (B14).
 - `json/include/body-mjml` (print_dense): as above (B14).
@@ -398,11 +397,7 @@ run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly
 - `json/include/head-html` (print_dense): as above (B14).
 - `json/include/head-mjml` (print_dense): as above (B14).
 - `json/include/head-no-children` (print_dense): reparsing the printed `<mj-include>` without a loader fails.
-- `print/mj-style-multiline` (print_dense): the dense mj-style text re-renders with different CSS text.
-- `print/mj-style-newline-joins-tokens` (print_dense): `.a\n.b` prints densely as `.a.b`, which changes the selector (B14).
 - `syntax/depth-64` (json): serde_json's recursion limit (128) rejects the AST JSON of a 64-level document.
-- `upstream/compare/mj-style` (print_dense): multi-line mj-style content is trimmed and joined by the printer.
-- `upstream/template/air-astana` (print_dense): multi-line mj-style content is trimmed and joined by the printer.
 - `warnings/unexpected-attribute-mj-include-in-head-with-children` (print_dense): the printer drops the include's children (and the unknown attribute), so the reparse tries to load the file (B14).
 - `warnings/unexpected-attribute-mj-include-with-children` (print_dense): as above (B14).
 

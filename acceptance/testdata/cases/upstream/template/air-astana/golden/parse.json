@@ -4,6 +4,6 @@
   "warnings": [],
   "roundtrip": {
     "json": true,
-    "print_dense": false
+    "print_dense": true
   }
 }
