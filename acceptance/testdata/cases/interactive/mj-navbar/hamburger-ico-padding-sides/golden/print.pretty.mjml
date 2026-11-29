@@ -1,0 +1,16 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-navbar hamburger="hamburger" ico-padding-top="11px" ico-padding-right="12px" ico-padding-bottom="13px" ico-padding-left="14px">
+          <mj-navbar-link href="/home">
+            Home
+          </mj-navbar-link>
+          <mj-navbar-link href="/about">
+            About
+          </mj-navbar-link>
+        </mj-navbar>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
