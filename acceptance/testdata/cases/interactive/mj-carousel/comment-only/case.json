@@ -1,0 +1,7 @@
+{
+  "description": "a carousel whose only child is a comment renders without images, radios, controls or carousel CSS",
+  "renders": [
+    {"name": "default", "options": {}},
+    {"name": "nocomments", "options": {"disable_comments": true}}
+  ]
+}

@@ -19,9 +19,6 @@ func TestManifestValidation(t *testing.T) {
 		{`{"expect":"error","error":{"kind":"depth-limit","origin":{"include":false}}}`, false},
 		{`{"expect":"error","error":{"kind":"invalid-json"}}`, true},
 		{`{"compare":{"mode":"structural","reason":"why"}}`, false},
-		{`{"expect":"render-error"}`, false},
-		{`{"expect":"render-error","renders":[{"name":"default"},{"name":"nocomments","options":{"disable_comments":true}}]}`, false},
-		{`{"expect":"render-error"}`, true},
 	}
 	for _, v := range valid {
 		m, err := DecodeManifest([]byte(v.json))
@@ -45,8 +42,7 @@ func TestManifestValidation(t *testing.T) {
 		{`null`, false, "JSON object"},
 		{`{"expect":"maybe"}`, false, "expect"},
 		{`{"expect":"error"}`, false, "error: required"},
-		{`{"expect":"render-error","error":{"kind":"syntax","origin":{"include":false}}}`, false, "only allowed when expect"},
-		{`{"expect":"render-error","compare":{"mode":"exact"}}`, false, "compare: not allowed"},
+		{`{"expect":"render-error"}`, false, "expect"},
 		{`{"error":{"kind":"syntax","origin":{"include":false}}}`, false, "only allowed when expect"},
 		{`{"renders":[]}`, false, "must not be empty"},
 		{`{"renders":[{"name":"A"}]}`, false, "must match"},

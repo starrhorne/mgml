@@ -1,0 +1,7 @@
+{
+  "description": "a comment child with thumbnails hidden: no radio or control for it; rendered in place unless disable_comments",
+  "renders": [
+    {"name": "default", "options": {}},
+    {"name": "nocomments", "options": {"disable_comments": true}}
+  ]
+}

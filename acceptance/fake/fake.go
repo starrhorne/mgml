@@ -43,12 +43,8 @@ type entry struct {
 	title, preview *string
 	ast            []byte
 	dense, pretty  []byte
-	renders        map[string]string // canonical options -> golden html path, or renderFails
+	renders        map[string]string // canonical options -> golden html path
 }
-
-// renderFails marks a render variant that mrml fails to render
-// (expect "render-error"); Render returns an error for it.
-const renderFails = ""
 
 // New loads every case under casesDir and indexes its goldens. Cases that
 // cannot be loaded or indexed (bad manifest, missing goldens, conflicting
@@ -123,10 +119,6 @@ func (c *Compiler) addCase(cs *corpus.Case) error {
 		return err
 	}
 	for _, rv := range cs.Renders() {
-		if cs.ExpectRenderError() {
-			e.renders[canonicalOptions(rv.Options.ToOptions())] = renderFails
-			continue
-		}
 		p := filepath.Join(cs.Dir, corpus.GoldenDir, corpus.GoldenRender(rv.Name))
 		if _, err := os.Stat(p); err != nil {
 			return err
@@ -199,12 +191,6 @@ func (c *Compiler) register(key [32]byte, e *entry) error {
 	}
 	for opts, p := range e.renders {
 		if prev, ok := old.renders[opts]; ok {
-			if (prev == renderFails) != (p == renderFails) {
-				return conflict("render outcome (render-error vs ok) for the same options")
-			}
-			if p == renderFails {
-				continue
-			}
 			a, err1 := os.ReadFile(prev)
 			b, err2 := os.ReadFile(p)
 			if err1 != nil || err2 != nil || !bytes.Equal(a, b) {
@@ -343,9 +329,6 @@ func (d *Document) Render(opts mgml.RenderOptions) (string, error) {
 	p, ok := d.e.renders[key]
 	if !ok {
 		return "", fmt.Errorf("fake: no golden render for options %s", key)
-	}
-	if p == renderFails {
-		return "", fmt.Errorf("fake: golden says rendering fails for options %s", key)
 	}
 	b, err := os.ReadFile(p)
 	return string(b), err

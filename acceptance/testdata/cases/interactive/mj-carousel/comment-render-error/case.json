@@ -1,8 +1,0 @@
-{
-  "description": "mrml bug: a comment child of mj-carousel parses but rendering fails (UnknownFragment(\"radio\")), even with disable_comments",
-  "expect": "render-error",
-  "renders": [
-    {"name": "default", "options": {}},
-    {"name": "nocomments", "options": {"disable_comments": true}}
-  ]
-}

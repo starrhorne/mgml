@@ -149,18 +149,6 @@ struct Roundtrip {
     print_dense: bool,
 }
 
-/// golden/render_error.json of a render-error case (informational).
-#[derive(Serialize)]
-struct RenderErrorGolden {
-    renders: Vec<RenderErrorOut>,
-}
-
-#[derive(Serialize)]
-struct RenderErrorOut {
-    name: String,
-    message: String,
-}
-
 #[derive(Serialize, Clone)]
 struct MrmlError {
     variant: &'static str,
@@ -301,10 +289,8 @@ fn validate_loader(spec: &LoaderSpec, at: &str, errs: &mut Vec<String>) {
 fn validate_manifest(m: &Manifest, json_input: bool) -> Vec<String> {
     let mut errs = Vec::new();
     let expect = m.expect.as_deref().unwrap_or("ok");
-    if expect != "ok" && expect != "error" && expect != "render-error" {
-        errs.push(format!(
-            "expect: {expect:?} (want \"ok\", \"error\" or \"render-error\")"
-        ));
+    if expect != "ok" && expect != "error" {
+        errs.push(format!("expect: {expect:?} (want \"ok\" or \"error\")"));
     }
     if let Some(l) = &m.loader {
         if json_input {
@@ -330,9 +316,6 @@ fn validate_manifest(m: &Manifest, json_input: bool) -> Vec<String> {
         }
     } else if m.error.is_some() {
         errs.push("error: only allowed when expect is \"error\"".into());
-    }
-    if expect == "render-error" && m.compare.is_some() {
-        errs.push("compare: not allowed when expect is \"render-error\"".into());
     }
     if let Some(rs) = &m.renders {
         if rs.is_empty() {
@@ -803,7 +786,6 @@ struct Case {
 struct Outcome {
     files: BTreeMap<String, Vec<u8>>,
     is_error: bool,
-    is_render_error: bool,
     rt_json: bool,
     rt_dense: bool,
     error_report: Option<String>,
@@ -866,7 +848,6 @@ fn process_case(case: &Case) -> Result<Outcome, String> {
         ));
     }
     let expect_error = manifest.expect.as_deref() == Some("error");
-    let expect_render_error = manifest.expect.as_deref() == Some("render-error");
     let renders = manifest.renders.unwrap_or_else(default_renders);
 
     // Parse.
@@ -924,19 +905,11 @@ fn process_case(case: &Case) -> Result<Outcome, String> {
         }
         (Ok(mjml), false) => {
             let htmls = render_all(&mjml, &renders);
+            // A render failure is always a bug (in mrml or in a patch): the
+            // contract has no render errors.
             for (name, res) in &htmls {
-                match (res, expect_render_error) {
-                    (Err(e), false) => {
-                        return Err(format!(
-                            "mrml fails to render variant {name:?} ({e}) but the case expects ok; use \"expect\": \"render-error\" if that is the behaviour under test"
-                        ))
-                    }
-                    (Ok(_), true) => {
-                        return Err(format!(
-                            "mrml renders variant {name:?} but the case expects render-error"
-                        ))
-                    }
-                    _ => {}
+                if let Err(e) = res {
+                    return Err(format!("mrml fails to render variant {name:?}: {e}"));
                 }
             }
             let ast = serde_json::to_string(&mjml).map_err(|e| format!("to JSON: {e}"))?;
@@ -992,26 +965,11 @@ fn process_case(case: &Case) -> Result<Outcome, String> {
                 .insert("print.dense.mjml".into(), dense.into_bytes());
             out.files
                 .insert("print.pretty.mjml".into(), pretty_print.into_bytes());
-            out.is_render_error = expect_render_error;
-            if expect_render_error {
-                let golden = RenderErrorGolden {
-                    renders: htmls
-                        .into_iter()
-                        .map(|(name, res)| RenderErrorOut {
-                            name,
-                            message: res.err().unwrap_or_default(),
-                        })
-                        .collect(),
-                };
-                out.files
-                    .insert("render_error.json".into(), pretty(&golden).into_bytes());
-            } else {
-                for (name, res) in htmls {
-                    out.files.insert(
-                        format!("render.{name}.html"),
-                        res.unwrap_or_default().into_bytes(),
-                    );
-                }
+            for (name, res) in htmls {
+                out.files.insert(
+                    format!("render.{name}.html"),
+                    res.unwrap_or_default().into_bytes(),
+                );
             }
             Ok(out)
         }
@@ -1173,7 +1131,6 @@ fn main() -> ExitCode {
     }
 
     let (mut n_ok, mut n_err, mut n_drift) = (0usize, 0usize, 0usize);
-    let mut n_render_err = 0usize;
     let mut rt_json_false = Vec::new();
     let mut rt_dense_false = Vec::new();
 
@@ -1204,11 +1161,7 @@ fn main() -> ExitCode {
                 );
             }
         } else {
-            if outcome.is_render_error {
-                n_render_err += 1;
-            } else {
-                n_ok += 1;
-            }
+            n_ok += 1;
             if !outcome.rt_json {
                 rt_json_false.push(case.id.clone());
             }
@@ -1226,11 +1179,10 @@ fn main() -> ExitCode {
     }
 
     println!(
-        "goldengen: {} cases ({} ok, {} error, {} render-error), {} failures, {} golden files {}",
+        "goldengen: {} cases ({} ok, {} error), {} failures, {} golden files {}",
         cases.len(),
         n_ok,
         n_err,
-        n_render_err,
         failures.len(),
         n_drift,
         if args.check { "out of date" } else { "updated" }
