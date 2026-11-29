@@ -1,0 +1,1 @@
+{"description": "unknown element in mj-head inside an included file", "loader": {"type": "memory", "files": {"head.mjml": "<mj-title>t</mj-title><mj-bogus />"}}, "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": true, "path": "head.mjml"}, "span": [23, 31]}}

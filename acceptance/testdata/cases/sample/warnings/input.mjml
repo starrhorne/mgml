@@ -1,0 +1,10 @@
+<mjml foo="bar">
+  <mj-style>.x { color: red; }</mj-style>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text align="left" align="right">Duplicate attribute</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

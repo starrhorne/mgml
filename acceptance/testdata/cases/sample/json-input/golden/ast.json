@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-head","children":[{"type":"mj-title","children":"JSON title"}]},{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-text","attributes":{"color":"#ff0000"},"children":["Hello from JSON"]}]}]}]}]}

@@ -1,0 +1,8 @@
+{
+  "description": "memory loader with inline files and files_from",
+  "loader": {
+    "type": "memory",
+    "files": {"partial.mjml": "<mj-text>Inline partial</mj-text>"},
+    "files_from": {"header.mjml": "files/header.mjml"}
+  }
+}

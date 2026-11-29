@@ -1,0 +1,11 @@
+{
+  "description": "multi loader: file:// to local, mem: to memory, catch-all noop",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {"prefix": "file://", "loader": {"type": "local", "root": "files"}},
+      {"prefix": "mem:", "loader": {"type": "memory", "files": {"mem:head.mjml": "<mj-title>Title from memory</mj-title>"}}},
+      {"prefix": "", "loader": {"type": "noop"}}
+    ]
+  }
+}
