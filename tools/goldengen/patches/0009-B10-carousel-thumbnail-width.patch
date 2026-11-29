@@ -1,0 +1,42 @@
+diff --git a/packages/mrml-core/src/mj_carousel_image/render.rs b/packages/mrml-core/src/mj_carousel_image/render.rs
+index fedbcb0..158bac3 100644
+--- a/packages/mrml-core/src/mj_carousel_image/render.rs
++++ b/packages/mrml-core/src/mj_carousel_image/render.rs
+@@ -37,7 +37,13 @@ impl<'root> Renderer<'root, MjCarouselImage, MjCarouselImageExtra<'root>> {
+             .maybe_add_style("border-radius", self.attribute("tb-border-radius"))
+             .add_style("display", "inline-block")
+             .add_style("overflow", "hidden")
+-            .maybe_add_style("width", self.attribute("tb-width"))
++    }
++
++    /// The thumbnail width: the image's own `tb-width`, else the width given
++    /// by the carousel.
++    fn thumbnail_width(&self) -> Option<Pixel> {
++        self.attribute_as_pixel("tb-width")
++            .or_else(|| self.container_width.as_ref().copied())
+     }
+ 
+     fn set_style_thumbnails_img<'t>(&self, tag: Tag<'t>) -> Tag<'t> {
+@@ -99,9 +105,7 @@ impl<'root> Renderer<'root, MjCarouselImage, MjCarouselImageExtra<'root>> {
+             .maybe_add_attribute("alt", self.attribute("alt"))
+             .maybe_add_attribute(
+                 "width",
+-                self.container_width
+-                    .as_ref()
+-                    .map(|item| item.value().to_string()),
++                self.thumbnail_width().map(|item| item.value().to_string()),
+             );
+         let label = Tag::new("label").maybe_add_attribute(
+             "for",
+@@ -128,10 +132,7 @@ impl<'root> Renderer<'root, MjCarouselImage, MjCarouselImageExtra<'root>> {
+                     .map(|id| format!("mj-carousel-{}-thumbnail-{}", id, self.index + 1)),
+             )
+             .maybe_add_suffixed_class(self.attribute("css-class"), "thumbnail")
+-            .maybe_add_style(
+-                "width",
+-                self.container_width.as_ref().map(|item| item.to_string()),
+-            );
++            .maybe_add_style("width", self.thumbnail_width().map(|item| item.to_string()));
+ 
+         link.render_open(buf)?;
+         label.render_open(buf)?;

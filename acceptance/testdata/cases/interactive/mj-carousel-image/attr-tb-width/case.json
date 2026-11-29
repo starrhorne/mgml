@@ -1,1 +1,1 @@
-{"description": "mj-carousel-image tb-width on the first of two images"}
+{"description": "an image tb-width sets its own thumbnail width (one width declaration and the img width attribute); other thumbnails keep the computed width (B10)"}
