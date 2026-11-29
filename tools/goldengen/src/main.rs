@@ -1,5 +1,7 @@
 //! goldengen: generates and checks the golden files of the mgml acceptance
-//! corpus by running the real mrml (pinned in Cargo.toml) on every case.
+//! corpus by running the real mrml on every case: mrml at the revision pinned
+//! in fetch-mrml.sh plus the bug-fix patch series in patches/, fetched into
+//! vendor/mrml by `make mrml-src` (Cargo.toml points there).
 //!
 //! Usage: goldengen [--root <cases dir>] [--only <case-id prefix>]... [--check] [--print-error]
 //!

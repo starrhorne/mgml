@@ -92,7 +92,6 @@ checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 [[package]]
 name = "mrml"
 version = "7.0.0"
-source = "git+https://github.com/jdrouet/mrml.git?rev=22a0237ea3ecf21959d465a522bf0973c4f4bb2f#22a0237ea3ecf21959d465a522bf0973c4f4bb2f"
 dependencies = [
  "enum-as-inner",
  "enum_dispatch",

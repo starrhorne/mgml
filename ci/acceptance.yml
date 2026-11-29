@@ -28,6 +28,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             tools/goldengen/target
-          key: goldengen-${{ runner.os }}-${{ hashFiles('tools/goldengen/Cargo.lock') }}
+            tools/goldengen/vendor
+          key: goldengen-${{ runner.os }}-${{ hashFiles('tools/goldengen/Cargo.lock', 'tools/goldengen/fetch-mrml.sh', 'tools/goldengen/patches/*.patch') }}
+      - name: fetch and patch mrml
+        run: make mrml-src
       - name: goldens are up to date
         run: make golden-check
