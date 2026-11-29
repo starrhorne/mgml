@@ -1,0 +1,1 @@
+{"description":"CLI multi routing: file:// to local loader on partials, everything else noop","loader":{"type":"multi","routes":[{"prefix":"file://","loader":{"type":"local","root":"files"}},{"prefix":"","loader":{"type":"noop"}}]}}

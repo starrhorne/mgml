@@ -1,0 +1,10 @@
+<mjml>
+    <mj-head>
+        <mj-font href="https://fonts.googleapis.com/css?family=Inter:normal&display=swap" name="Inter" />
+        <mj-font href="https://fonts.googleapis.com/css?family=Inter:bold&display=swap" name="InterBold">
+        </mj-font>
+    </mj-head>
+    <mj-body>
+        <div>Hello World</div>
+    </mj-body>
+</mjml>

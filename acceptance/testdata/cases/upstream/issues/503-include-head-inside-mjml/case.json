@@ -1,0 +1,1 @@
+{"description": "head provided by include directly inside mjml", "loader": {"type": "memory", "files": {"head.mjml": "<mj-head><mj-preview>Hello</mj-preview></mj-head>"}}}

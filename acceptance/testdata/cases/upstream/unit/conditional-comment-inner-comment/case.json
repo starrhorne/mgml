@@ -1,0 +1,1 @@
+{"description": "comment nested in a conditional comment, with and without comments", "renders": [{"name": "default", "options": {}}, {"name": "nocomments", "options": {"disable_comments": true}}]}

@@ -1,0 +1,10 @@
+<mjml>
+  <mj-body>
+    <div>
+      Hello World
+    </div>
+    <mj-image src="/other.png" />
+    <mj-image src="/wherever.png" />
+    <mj-image src="/wherever.png" />
+  </mj-body>
+</mjml>

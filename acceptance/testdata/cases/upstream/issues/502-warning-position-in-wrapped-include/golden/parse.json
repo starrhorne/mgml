@@ -1,0 +1,21 @@
+{
+  "title": null,
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "unexpected-attribute",
+      "origin": {
+        "include": true,
+        "path": "warn.html"
+      },
+      "span": [
+        8,
+        17
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

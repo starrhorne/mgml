@@ -1,0 +1,1 @@
+{"description": "open/close include with empty body does not load the file", "loader": {"type": "memory", "files": {"test.mjml": "<mj-button background-color=\"red\" />"}}}

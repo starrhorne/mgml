@@ -1,0 +1,15 @@
+<mjml>
+  <mj-body>
+    <mj-raw>
+      <address>
+        <strong>
+          Foo
+        </strong>
+        <br />
+        bar
+        <br />
+        baz
+      </address>
+    </mj-raw>
+  </mj-body>
+</mjml>

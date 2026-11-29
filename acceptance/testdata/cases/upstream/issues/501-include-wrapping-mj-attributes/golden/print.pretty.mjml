@@ -1,0 +1,14 @@
+<mjml>
+  <mj-head>
+    <mj-include path="test.mjml" />
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-button>
+          Click
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

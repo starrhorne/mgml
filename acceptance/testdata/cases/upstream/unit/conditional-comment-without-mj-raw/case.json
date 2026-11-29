@@ -1,0 +1,1 @@
+{"description": "conditional comment directly in mj-body is rejected", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [15, 28]}}

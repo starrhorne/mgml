@@ -1,0 +1,14 @@
+{
+  "variant": "DepthLimitExceeded",
+  "kind": "depth-limit",
+  "origin": {
+    "include": false
+  },
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "parser recursion depth limit exceeded in root template",
+  "source": null
+}

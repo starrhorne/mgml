@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":[{"type":"div","attributes":{"id":"whatever"},"children":[{"type":"span","children":["Hello"]}]},"\n      Something\n      ",{"type":"canvas"},{"type":"comment","children":" some comment "},{"type":"img","attributes":{"src":"some_url"}}]}]}]}

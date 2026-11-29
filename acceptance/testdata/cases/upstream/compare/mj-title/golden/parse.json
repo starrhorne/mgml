@@ -1,0 +1,9 @@
+{
+  "title": "Hello MJML",
+  "preview": null,
+  "warnings": [],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

@@ -1,0 +1,1 @@
+{"description": "include at head level wrapping mj-attributes", "loader": {"type": "memory", "files": {"test.mjml": "<mj-attributes><mj-button background-color=\"red\" /></mj-attributes>"}}}
