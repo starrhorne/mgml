@@ -1,0 +1,9 @@
+{
+  "description": "an included head replaces the whole existing head (no merge)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-head><mj-title>Included title</mj-title></mj-head>"
+    }
+  }
+}

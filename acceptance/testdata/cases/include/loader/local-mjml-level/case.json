@@ -1,0 +1,7 @@
+{
+  "description": "local loader serving an mjml-level include",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  }
+}

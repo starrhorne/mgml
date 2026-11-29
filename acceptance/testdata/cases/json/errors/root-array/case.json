@@ -1,0 +1,1 @@
+{"description": "root is an array", "expect": "error", "error": {"kind": "invalid-json"}}

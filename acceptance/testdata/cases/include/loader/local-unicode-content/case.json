@@ -1,0 +1,7 @@
+{
+  "description": "local file with non-ASCII content",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  }
+}

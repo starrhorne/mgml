@@ -1,0 +1,9 @@
+{
+  "description": "include inside mj-hero",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "text.mjml": "<mj-text>Text in hero</mj-text>"
+    }
+  }
+}

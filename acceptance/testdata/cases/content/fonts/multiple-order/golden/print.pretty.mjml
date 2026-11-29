@@ -1,0 +1,24 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text font-family="Roboto">
+          a
+        </mj-text>
+        <mj-button font-family="Lato">
+          b
+        </mj-button>
+        <mj-table font-family="Open Sans, Roboto">
+          <tr>
+            <td>
+              c
+            </td>
+          </tr>
+        </mj-table>
+        <mj-text font-family="Droid Sans, Lato">
+          d
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

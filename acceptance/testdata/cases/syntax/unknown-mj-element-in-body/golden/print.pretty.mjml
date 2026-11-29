@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-bogus foo="bar">
+      x
+    </mj-bogus>
+  </mj-body>
+</mjml>

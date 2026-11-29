@@ -1,0 +1,1 @@
+{"description": "mj-body as root without mjml", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [0, 8]}}

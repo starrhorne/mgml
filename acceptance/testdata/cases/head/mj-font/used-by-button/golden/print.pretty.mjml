@@ -1,0 +1,14 @@
+<mjml>
+  <mj-head>
+    <mj-font name="Raleway" href="https://fonts.googleapis.com/css?family=Raleway" />
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-button font-family="Raleway" href="#">
+          Go
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -1,0 +1,10 @@
+{
+  "description": "mjml-level include whose head includes a head partial; title and preview from depth 2",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "<mj-head><mj-include path=\"head.mjml\" /></mj-head><mj-body></mj-body>",
+      "head.mjml": "<mj-title>Nested head title</mj-title><mj-preview>Nested preview</mj-preview>"
+    }
+  }
+}

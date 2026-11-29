@@ -1,0 +1,21 @@
+{
+  "title": "T",
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "unexpected-attribute",
+      "origin": {
+        "include": true,
+        "path": "head.mjml"
+      },
+      "span": [
+        52,
+        61
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

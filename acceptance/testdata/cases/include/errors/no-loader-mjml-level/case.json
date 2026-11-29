@@ -1,0 +1,16 @@
+{
+  "description": "no loader: mjml-level include (span covers the element start)",
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "page.mjml",
+    "reason": "not-found",
+    "span": [
+      9,
+      20
+    ]
+  }
+}

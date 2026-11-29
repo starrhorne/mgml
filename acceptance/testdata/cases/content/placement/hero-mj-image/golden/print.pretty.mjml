@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-hero>
+      <mj-image src="https://example.com/img.png" />
+    </mj-hero>
+  </mj-body>
+</mjml>

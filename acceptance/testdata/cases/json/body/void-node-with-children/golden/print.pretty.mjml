@@ -1,0 +1,12 @@
+<mjml>
+  <mj-body>
+    <mj-raw>
+      <br>
+        x
+      </br>
+      <img src="i.png" />
+      <span>
+      </span>
+    </mj-raw>
+  </mj-body>
+</mjml>

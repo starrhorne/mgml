@@ -1,0 +1,9 @@
+{
+  "description": "raw HTML nested inside an element of an include file is accepted",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "section.mjml": "<mj-section><mj-column><div class=\"x\"><span>raw html</span></div></mj-column></mj-section>"
+    }
+  }
+}

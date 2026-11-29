@@ -1,0 +1,14 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-text color="#ff0000" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-include path="text.mjml" />
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

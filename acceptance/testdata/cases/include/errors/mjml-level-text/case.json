@@ -1,0 +1,21 @@
+{
+  "description": "non-whitespace text inside an mjml-level include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "stray text\n<mj-body><mj-section><mj-column><mj-text>x</mj-text></mj-column></mj-section></mj-body>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-token",
+    "origin": {
+      "include": true,
+      "path": "page.mjml"
+    },
+    "span": [
+      0,
+      11
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "the last mj-title wins: local after include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-title>Included</mj-title>"
+    }
+  }
+}

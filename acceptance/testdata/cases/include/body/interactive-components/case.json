@@ -1,0 +1,9 @@
+{
+  "description": "a body include with social, navbar, accordion and carousel",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "interactive.mjml": "<mj-social><mj-social-element name=\"facebook\" href=\"https://f\">F</mj-social-element></mj-social>\n<mj-navbar><mj-navbar-link href=\"/a\">A</mj-navbar-link></mj-navbar>\n<mj-accordion><mj-accordion-element><mj-accordion-title>Q</mj-accordion-title><mj-accordion-text>A</mj-accordion-text></mj-accordion-element></mj-accordion>\n<mj-carousel><mj-carousel-image src=\"https://example.com/1.png\" /></mj-carousel>"
+    }
+  }
+}

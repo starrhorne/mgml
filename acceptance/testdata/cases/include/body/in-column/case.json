@@ -1,0 +1,9 @@
+{
+  "description": "include inside mj-column",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "text.mjml": "<mj-text>Text from include</mj-text>"
+    }
+  }
+}

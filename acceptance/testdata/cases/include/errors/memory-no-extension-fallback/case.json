@@ -1,0 +1,22 @@
+{
+  "description": "no automatic .mjml extension",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "text.mjml": "<mj-text>x</mj-text>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "text",
+    "reason": "not-found",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

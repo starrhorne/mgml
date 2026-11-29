@@ -1,0 +1,1 @@
+{"description": "number as a body child", "expect": "error", "error": {"kind": "invalid-json"}}

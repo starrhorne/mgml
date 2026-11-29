@@ -1,0 +1,12 @@
+<mjml>
+  <mj-head>
+    <mj-preview>Hello <!-- c --> world</mj-preview>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>x</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

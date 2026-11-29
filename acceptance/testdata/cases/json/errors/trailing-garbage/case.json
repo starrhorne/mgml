@@ -1,0 +1,1 @@
+{"description": "garbage after the document", "expect": "error", "error": {"kind": "invalid-json"}}

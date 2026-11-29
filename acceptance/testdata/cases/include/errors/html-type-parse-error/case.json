@@ -1,0 +1,17 @@
+{
+  "description": "malformed content inside a type=html include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "snippet.html": "<p>unclosed"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-eof",
+    "origin": {
+      "include": true,
+      "path": "snippet.html"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "an empty mjml-level include changes nothing",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "empty.mjml": ""
+    }
+  }
+}

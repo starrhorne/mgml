@@ -1,0 +1,9 @@
+{
+  "description": "unknown child of the wrapper inside an mjml-level include: warning with include origin",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "<mj-raw><p>stray</p></mj-raw>\n<mj-body><mj-section><mj-column><mj-text>Body</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"description": "whitespace only", "expect": "error", "error": {"kind": "invalid-json"}}

@@ -1,0 +1,1 @@
+{"description": "input ends right after <mjml>", "expect": "error", "error": {"kind": "unexpected-eof", "origin": {"include": false}}}

@@ -1,0 +1,9 @@
+{
+  "description": "mj-class defined in a head include is usable in the body",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-attributes><mj-class name=\"hot\" color=\"#ff0000\" font-size=\"20px\" /></mj-attributes>"
+    }
+  }
+}

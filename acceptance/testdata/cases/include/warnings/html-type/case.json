@@ -1,0 +1,9 @@
+{
+  "description": "warning inside a type=html include (port of warnings_from_include_child)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "snippet.html": "<mj-raw foo=\"bar\"><h1>Hello World!</h1></mj-raw>"
+    }
+  }
+}

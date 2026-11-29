@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-image alt="Café ☕" src="https://example.com/caf%C3%A9.png" />
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

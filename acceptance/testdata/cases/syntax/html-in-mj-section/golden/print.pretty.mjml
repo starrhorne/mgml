@@ -1,0 +1,14 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <div>
+        raw
+      </div>
+      <mj-column>
+        <mj-text>
+          x
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -1,0 +1,14 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-group>
+        <mj-column>
+          <mj-button href="https://example.com">Click</mj-button>
+        </mj-column>
+        <mj-column>
+          <mj-text>other</mj-text>
+        </mj-column>
+      </mj-group>
+    </mj-section>
+  </mj-body>
+</mjml>

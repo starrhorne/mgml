@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-button border="2px solid #000000">
+          Click
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

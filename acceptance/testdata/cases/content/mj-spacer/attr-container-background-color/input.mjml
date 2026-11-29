@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-spacer container-background-color="#eeeeee" />
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

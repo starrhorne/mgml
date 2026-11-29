@@ -1,0 +1,18 @@
+{
+  "variant": "UnexpectedToken",
+  "kind": "unexpected-token",
+  "origin": {
+    "include": true,
+    "path": "attrs.mjml"
+  },
+  "span": [
+    22,
+    27
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unexpected token in template from \"attrs.mjml\" at position 22:27",
+  "source": null
+}

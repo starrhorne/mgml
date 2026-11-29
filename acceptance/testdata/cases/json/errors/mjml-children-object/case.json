@@ -1,0 +1,1 @@
+{"description": "children is an object", "expect": "error", "error": {"kind": "invalid-json"}}

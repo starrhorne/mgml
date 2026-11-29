@@ -1,0 +1,9 @@
+{
+  "description": "mj-raw from a head include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-raw><meta name=\"x-included\" content=\"yes\" /></mj-raw>"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+<mjml>
+  <mj-head>
+    <mj-title>Héllo wörld — 日本語 🎉</mj-title>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>Hello</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -1,0 +1,25 @@
+{
+  "description": "a multi loader nested as a route of another",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "a:",
+        "loader": {
+          "type": "multi",
+          "routes": [
+            {
+              "prefix": "a:b:",
+              "loader": {
+                "type": "memory",
+                "files": {
+                  "a:b:text.mjml": "<mj-text>Multi in multi</mj-text>"
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

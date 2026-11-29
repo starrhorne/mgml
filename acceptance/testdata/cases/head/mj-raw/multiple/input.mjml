@@ -1,0 +1,13 @@
+<mjml>
+  <mj-head>
+    <mj-raw><meta name="a" content="1" /></mj-raw>
+    <mj-raw><meta name="b" content="2" /></mj-raw>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>Hello</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

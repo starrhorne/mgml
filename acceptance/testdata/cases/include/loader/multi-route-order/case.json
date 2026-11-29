@@ -1,0 +1,26 @@
+{
+  "description": "multi: an earlier catch-all shadows a later specific route",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "",
+        "loader": {
+          "type": "memory",
+          "files": {
+            "a/text.mjml": "<mj-text>Catch-all first</mj-text>"
+          }
+        }
+      },
+      {
+        "prefix": "a/",
+        "loader": {
+          "type": "memory",
+          "files": {
+            "a/text.mjml": "<mj-text>Specific (not used)</mj-text>"
+          }
+        }
+      }
+    ]
+  }
+}

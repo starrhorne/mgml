@@ -1,0 +1,22 @@
+{
+  "description": "head parse error two levels deep under an mjml-level include (D15)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "<mj-head><mj-include path=\"head.mjml\" /></mj-head>",
+      "head.mjml": "<mj-title>a long enough title</mj-title><mj-bogus />"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": true,
+      "path": "head.mjml"
+    },
+    "span": [
+      35,
+      43
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "description": "a .. that stays inside the root is resolved",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  }
+}

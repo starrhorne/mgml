@@ -1,0 +1,31 @@
+{
+  "title": null,
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "duplicate-attribute",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        84,
+        97
+      ]
+    },
+    {
+      "kind": "duplicate-attribute",
+      "origin": {
+        "include": true,
+        "path": "text.mjml"
+      },
+      "span": [
+        21,
+        33
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

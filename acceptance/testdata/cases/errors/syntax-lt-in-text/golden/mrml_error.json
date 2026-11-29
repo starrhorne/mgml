@@ -1,0 +1,14 @@
+{
+  "variant": "ParserError",
+  "kind": "syntax",
+  "origin": {
+    "include": false
+  },
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unable to parse next template in root template",
+  "source": "invalid element at 5:20 cause invalid name token"
+}

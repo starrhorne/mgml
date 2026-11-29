@@ -1,0 +1,9 @@
+{
+  "description": "a partial that wraps itself in <mjml> under <mjml>: the inner mjml is an unexpected element",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "<mjml><mj-body><mj-section><mj-column><mj-text>Inside nested mjml</mj-text></mj-column></mj-section></mj-body></mjml>"
+    }
+  }
+}

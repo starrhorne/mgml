@@ -1,0 +1,4 @@
+<mjml>
+  <mj-include path="a.mjml" />
+  <mj-include path="b.mjml" />
+</mjml>

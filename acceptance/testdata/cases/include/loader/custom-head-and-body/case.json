@@ -1,0 +1,10 @@
+{
+  "description": "custom loader serving head and body includes",
+  "loader": {
+    "type": "custom",
+    "files": {
+      "head.mjml": "<mj-title>Custom</mj-title>",
+      "section.mjml": "<mj-section><mj-column><mj-text>Custom body</mj-text></mj-column></mj-section>"
+    }
+  }
+}

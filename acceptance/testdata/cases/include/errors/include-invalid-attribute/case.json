@@ -1,0 +1,21 @@
+{
+  "description": "invalid type on an include inside an include file",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "button.mjml": "<mj-column><mj-include path=\"x\" type=\"bad\" /></mj-column>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "invalid-attribute",
+    "origin": {
+      "include": true,
+      "path": "button.mjml"
+    },
+    "span": [
+      38,
+      41
+    ]
+  }
+}

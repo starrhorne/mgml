@@ -1,0 +1,10 @@
+{
+  "description": "unexpected attribute on an mj-include inside an include file (depth 1 origin)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-section><mj-column><mj-include path=\"inner.mjml\" bogus=\"1\" /></mj-column></mj-section>",
+      "inner.mjml": "<mj-text>x</mj-text>"
+    }
+  }
+}

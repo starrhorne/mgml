@@ -1,0 +1,15 @@
+{
+  "description": "a valueless path attribute counts as missing",
+  "expect": "error",
+  "error": {
+    "attribute": "path",
+    "kind": "missing-attribute",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      24,
+      34
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "warning two include levels deep: span shifted by the wrapper once more (D15)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-section><mj-column><mj-include path=\"inner.mjml\" /></mj-column></mj-section>",
+      "inner.mjml": "<mj-text>ok</mj-text>\n<mj-text color=\"red\" color=\"blue\">dup</mj-text>"
+    }
+  }
+}

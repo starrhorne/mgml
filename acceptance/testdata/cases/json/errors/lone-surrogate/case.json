@@ -1,0 +1,1 @@
+{"description": "lone UTF-16 surrogate escape", "expect": "error", "error": {"kind": "invalid-json"}}

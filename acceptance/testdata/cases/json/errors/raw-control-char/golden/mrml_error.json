@@ -1,0 +1,12 @@
+{
+  "variant": "serde_json",
+  "kind": "invalid-json",
+  "origin": null,
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "control character (\\u0000-\\u001F) found while parsing a string at line 2 column 0",
+  "source": null
+}

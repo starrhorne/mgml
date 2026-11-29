@@ -1,0 +1,6 @@
+<mjml>
+  <mj-head>
+    <mj-title>Root title</mj-title>
+  </mj-head>
+  <mj-include path="body.mjml" />
+</mjml>

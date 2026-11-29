@@ -1,0 +1,26 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-accordion border="1px solid #333" />
+      <mj-accordion-element background-color="#fafafa" />
+      <mj-accordion-title color="#111" />
+      <mj-accordion-text color="#222" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-accordion>
+          <mj-accordion-element>
+            <mj-accordion-title>
+              Title
+            </mj-accordion-title>
+            <mj-accordion-text>
+              Text
+            </mj-accordion-text>
+          </mj-accordion-element>
+        </mj-accordion>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

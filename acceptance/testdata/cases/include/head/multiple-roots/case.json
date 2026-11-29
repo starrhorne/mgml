@@ -1,0 +1,9 @@
+{
+  "description": "head include with several root elements",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-title>T</mj-title>\n<mj-preview>P</mj-preview>\n<mj-style>.a { color: blue; }</mj-style>\n<mj-breakpoint width=\"400px\" />"
+    }
+  }
+}

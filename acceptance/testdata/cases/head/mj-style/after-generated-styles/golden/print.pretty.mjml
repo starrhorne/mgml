@@ -1,0 +1,14 @@
+<mjml>
+  <mj-head>
+    <mj-style>
+      .mine { color: red; }
+    </mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-image src="https://example.com/a.png" fluid-on-mobile="true" />
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

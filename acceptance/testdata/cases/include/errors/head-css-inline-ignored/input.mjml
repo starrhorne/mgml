@@ -1,0 +1,13 @@
+<mjml>
+  <mj-head>
+    <mj-include path="style.css" type="css" css-inline="inline" />
+    <mj-bogus />
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>Body</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

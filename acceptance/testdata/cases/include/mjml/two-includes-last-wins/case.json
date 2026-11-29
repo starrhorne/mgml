@@ -1,0 +1,10 @@
+{
+  "description": "two includes under <mjml>: B replaces A's body, A's head is kept",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "a.mjml": "<mj-head><mj-title>A</mj-title></mj-head><mj-body><mj-section><mj-column><mj-text>A body</mj-text></mj-column></mj-section></mj-body>",
+      "b.mjml": "<mj-body><mj-section><mj-column><mj-text>B body</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

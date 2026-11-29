@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-include path="x.mjml" foo="bar">
+      <mj-section><mj-column><mj-text>inline</mj-text></mj-column></mj-section>
+    </mj-include>
+  </mj-body>
+</mjml>

@@ -1,0 +1,14 @@
+{
+  "variant": "ParserError",
+  "kind": "syntax",
+  "origin": {
+    "include": false
+  },
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unable to parse next template in root template",
+  "source": "invalid comment at 3:5 cause expected '-->' at 6:1"
+}

@@ -1,0 +1,1 @@
+{"description": "extra close tag after the root", "expect": "error", "error": {"kind": "syntax", "origin": {"include": false}}}

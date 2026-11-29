@@ -1,0 +1,9 @@
+{
+  "description": "mj-raw from a body include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "raw.mjml": "<mj-raw><p>raw from include</p></mj-raw>"
+    }
+  }
+}

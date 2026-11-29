@@ -1,0 +1,14 @@
+<mjml>
+  <mj-head>
+    <mj-font name="Source Sans 3" href="https://example.com/ss3.css" />
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text font-family="'Source Sans 3', Helvetica">
+          Hello
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

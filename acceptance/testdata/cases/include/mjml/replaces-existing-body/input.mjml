@@ -1,0 +1,10 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>Root body (replaced)</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+  <mj-include path="body.mjml" />
+</mjml>

@@ -1,0 +1,27 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-button href="#">
+          Btn
+        </mj-button>
+        <mj-divider border-color="#f00" />
+        <mj-image src="https://e.x/a.png" alt="a" />
+        <mj-spacer height="10px" />
+        <mj-table>
+          <tr>
+            <td>
+              cell
+            </td>
+          </tr>
+        </mj-table>
+        <mj-raw>
+          <p>raw</p>
+        </mj-raw>
+        <mj-text>
+          text
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

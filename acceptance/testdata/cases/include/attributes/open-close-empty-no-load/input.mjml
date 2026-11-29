@@ -1,0 +1,15 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-include path="missing.mjml"></mj-include>
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text mj-class="big">Body</mj-text>
+        <mj-button>Button</mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

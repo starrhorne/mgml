@@ -1,0 +1,17 @@
+{
+  "description": "mj-attributes include cycle",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "self.mjml": "<mj-include path=\"self.mjml\" />"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "depth-limit",
+    "origin": {
+      "include": true,
+      "path": "self.mjml"
+    }
+  }
+}

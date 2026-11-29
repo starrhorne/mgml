@@ -1,0 +1,16 @@
+{
+  "description": "no loader configured: head include",
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "head.mjml",
+    "reason": "not-found",
+    "span": [
+      24,
+      34
+    ]
+  }
+}

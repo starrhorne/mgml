@@ -1,0 +1,18 @@
+{
+  "description": "two includes including each other",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "a.mjml": "<mj-wrapper><mj-include path=\"b.mjml\" /></mj-wrapper>",
+      "b.mjml": "<mj-wrapper><mj-include path=\"a.mjml\" /></mj-wrapper>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "depth-limit",
+    "origin": {
+      "include": true,
+      "path": "a.mjml"
+    }
+  }
+}

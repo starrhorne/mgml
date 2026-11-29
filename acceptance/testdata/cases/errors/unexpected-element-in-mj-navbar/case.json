@@ -1,0 +1,1 @@
+{"description": "non mj-navbar-link child of mj-navbar", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": false}, "span": [84, 86]}}

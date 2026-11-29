@@ -1,0 +1,9 @@
+{
+  "description": "the same body partial included twice",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "section.mjml": "<mj-section><mj-column><mj-text>Twice</mj-text></mj-column></mj-section>"
+    }
+  }
+}

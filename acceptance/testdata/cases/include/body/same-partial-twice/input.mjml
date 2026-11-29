@@ -1,0 +1,6 @@
+<mjml>
+  <mj-body>
+    <mj-include path="section.mjml" />
+    <mj-include path="section.mjml" />
+  </mj-body>
+</mjml>

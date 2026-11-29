@@ -1,0 +1,1 @@
+{"description": "text child directly in mjml", "expect": "error", "error": {"kind": "invalid-json"}}

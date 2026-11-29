@@ -1,0 +1,20 @@
+{
+  "description": "local path that is a directory is unreadable",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "dir",
+    "reason": "unreadable",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

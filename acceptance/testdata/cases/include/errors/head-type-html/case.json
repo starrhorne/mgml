@@ -1,0 +1,21 @@
+{
+  "description": "type=html in mj-head is unsupported",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.html": "<mj-title>t</mj-title>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "include_type": "html",
+    "kind": "unsupported-include",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      24,
+      34
+    ]
+  }
+}

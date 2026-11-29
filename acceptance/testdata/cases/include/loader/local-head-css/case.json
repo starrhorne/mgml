@@ -1,0 +1,7 @@
+{
+  "description": "local loader serving a css head include",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  }
+}

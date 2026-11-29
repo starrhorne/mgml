@@ -1,0 +1,1 @@
+{"description": "render option fonts map replaces the defaults", "renders": [{"name": "default", "options": {}}, {"name": "custom", "options": {"fonts": {"Custom": "https://example.com/c.css"}}}, {"name": "nofonts", "options": {"fonts": {}}}]}

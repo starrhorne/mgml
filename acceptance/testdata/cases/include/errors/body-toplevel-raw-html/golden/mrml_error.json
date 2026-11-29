@@ -1,0 +1,18 @@
+{
+  "variant": "UnexpectedElement",
+  "kind": "unexpected-element",
+  "origin": {
+    "include": true,
+    "path": "snippet.mjml"
+  },
+  "span": [
+    1,
+    4
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unexpected element in template from \"snippet.mjml\" at position 1:4",
+  "source": null
+}

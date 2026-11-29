@@ -1,0 +1,9 @@
+{
+  "description": "include inside mj-attributes: all, class and element",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "attrs.mjml": "<mj-all font-family=\"Arial\" />\n<mj-class name=\"big\" font-size=\"30px\" />\n<mj-button background-color=\"#ff0000\" />"
+    }
+  }
+}

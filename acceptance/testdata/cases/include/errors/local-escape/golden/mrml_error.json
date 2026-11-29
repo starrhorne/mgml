@@ -1,0 +1,17 @@
+{
+  "variant": "IncludeLoaderError",
+  "kind": "include-load",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    63,
+    73
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": "../outside.mjml",
+  "reason": "not-found",
+  "message": "unable to load included template in root template at position 63:73",
+  "source": "../outside.mjml entity not found (the path should stay in the context of the loader)"
+}

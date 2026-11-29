@@ -1,0 +1,1 @@
+{"description": "attribute value is a boolean", "expect": "error", "error": {"kind": "invalid-json"}}

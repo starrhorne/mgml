@@ -1,0 +1,9 @@
+{
+  "description": "duplicate-attribute warning inside an mj-attributes include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "attrs.mjml": "<mj-class name=\"big\" font-size=\"30px\" font-size=\"10px\" />"
+    }
+  }
+}

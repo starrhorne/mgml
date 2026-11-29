@@ -1,0 +1,9 @@
+{
+  "description": "a root body after the include replaces the included one",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "body.mjml": "<mj-body><mj-section><mj-column><mj-text>Included body (replaced)</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

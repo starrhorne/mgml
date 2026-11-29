@@ -1,0 +1,17 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-text color="#0000ff" />
+      <mj-include path="attrs.mjml" />
+      <mj-button background-color="#00ff00" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text mj-class="big">Body</mj-text>
+        <mj-button>Button</mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

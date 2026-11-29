@@ -1,0 +1,10 @@
+{
+  "description": "an mjml-level include file may itself contain an mjml-level mj-include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-head><mj-title>Outer</mj-title></mj-head>\n<mj-include path=\"inner.mjml\" />",
+      "inner.mjml": "<mj-body><mj-section><mj-column><mj-text>Inner body</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

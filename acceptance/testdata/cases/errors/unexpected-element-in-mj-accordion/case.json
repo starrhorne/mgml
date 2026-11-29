@@ -1,0 +1,1 @@
+{"description": "non mj-accordion-element child of mj-accordion", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": false}, "span": [87, 95]}}

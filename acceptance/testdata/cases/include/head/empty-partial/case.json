@@ -1,0 +1,9 @@
+{
+  "description": "an empty head partial",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "empty.mjml": ""
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "description": "duplicate-attribute warning inside a body include (depth 1)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "text.mjml": "<mj-text>ok</mj-text>\n<mj-text color=\"red\" color=\"blue\">dup</mj-text>"
+    }
+  }
+}

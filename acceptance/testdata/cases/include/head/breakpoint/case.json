@@ -1,0 +1,9 @@
+{
+  "description": "mj-breakpoint from a head include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-breakpoint width=\"320px\" />"
+    }
+  }
+}

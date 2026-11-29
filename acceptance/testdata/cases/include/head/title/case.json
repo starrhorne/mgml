@@ -1,0 +1,9 @@
+{
+  "description": "mj-title from a head include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-title>Included title</mj-title>"
+    }
+  }
+}

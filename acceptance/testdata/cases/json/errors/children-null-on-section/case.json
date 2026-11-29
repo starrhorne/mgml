@@ -1,0 +1,1 @@
+{"description": "children: null on a container (Vec) is rejected, unlike children: null on a leaf", "expect": "error", "error": {"kind": "invalid-json"}}

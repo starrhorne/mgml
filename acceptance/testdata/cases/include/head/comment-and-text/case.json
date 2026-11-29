@@ -1,0 +1,9 @@
+{
+  "description": "comments and text in a head include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<!-- included comment -->\n<mj-title>T</mj-title> trailing text"
+    }
+  }
+}

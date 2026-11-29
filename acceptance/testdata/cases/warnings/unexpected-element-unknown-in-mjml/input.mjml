@@ -1,0 +1,4 @@
+<mjml>
+  <foo bar="baz"><span>x</span></foo>
+  <mj-body></mj-body>
+</mjml>

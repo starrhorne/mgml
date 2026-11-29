@@ -1,0 +1,1 @@
+{"description": "nesting deeper than serde_json's recursion limit", "expect": "error", "error": {"kind": "invalid-json"}}

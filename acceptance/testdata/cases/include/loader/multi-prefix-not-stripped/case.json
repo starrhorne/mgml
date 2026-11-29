@@ -1,0 +1,17 @@
+{
+  "description": "multi does not strip the prefix: the memory key includes it",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "mem:",
+        "loader": {
+          "type": "memory",
+          "files": {
+            "mem:text.mjml": "<mj-text>Full key</mj-text>"
+          }
+        }
+      }
+    ]
+  }
+}

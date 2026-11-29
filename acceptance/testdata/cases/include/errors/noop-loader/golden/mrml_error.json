@@ -1,0 +1,17 @@
+{
+  "variant": "IncludeLoaderError",
+  "kind": "include-load",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    24,
+    34
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": "section.mjml",
+  "reason": "not-found",
+  "message": "unable to load included template in root template at position 24:34",
+  "source": "section.mjml entity not found"
+}

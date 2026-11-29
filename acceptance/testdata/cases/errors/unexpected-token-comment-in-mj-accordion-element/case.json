@@ -1,0 +1,1 @@
+{"description": "comment in mj-accordion-element", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [109, 119]}}

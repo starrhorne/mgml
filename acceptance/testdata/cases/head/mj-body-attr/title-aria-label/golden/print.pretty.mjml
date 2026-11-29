@@ -1,0 +1,14 @@
+<mjml lang="fr">
+  <mj-head>
+    <mj-title>Titled</mj-title>
+  </mj-head>
+  <mj-body lang="de" aria-label="x">
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          Hello
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

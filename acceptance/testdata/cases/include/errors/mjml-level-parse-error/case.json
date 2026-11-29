@@ -1,0 +1,21 @@
+{
+  "description": "unknown head element inside an mjml-level include (span shifted by the <mjml> wrapper)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "page.mjml": "<mj-head>\n  <mj-bogus />\n</mj-head>\n<mj-body></mj-body>"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "unexpected-element",
+    "origin": {
+      "include": true,
+      "path": "page.mjml"
+    },
+    "span": [
+      13,
+      21
+    ]
+  }
+}

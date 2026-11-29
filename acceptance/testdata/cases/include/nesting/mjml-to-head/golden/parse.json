@@ -1,0 +1,9 @@
+{
+  "title": "Nested head title",
+  "preview": "Nested preview",
+  "warnings": [],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

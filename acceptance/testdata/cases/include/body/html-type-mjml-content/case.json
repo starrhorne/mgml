@@ -1,0 +1,9 @@
+{
+  "description": "type=html content is still parsed as MJML body children",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "snippet.html": "<mj-section><mj-column><mj-text>Section from html include</mj-text></mj-column></mj-section>"
+    }
+  }
+}

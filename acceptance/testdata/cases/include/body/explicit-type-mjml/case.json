@@ -1,0 +1,9 @@
+{
+  "description": "explicit type=mjml in mj-body",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "section.mjml": "<mj-section><mj-column><mj-text>Typed</mj-text></mj-column></mj-section>"
+    }
+  }
+}

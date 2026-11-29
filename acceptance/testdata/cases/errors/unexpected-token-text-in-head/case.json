@@ -1,0 +1,1 @@
+{"description": "text directly in mj-head", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [18, 36]}}

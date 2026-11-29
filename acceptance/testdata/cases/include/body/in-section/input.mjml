@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-include path="column.mjml" />
+    </mj-section>
+  </mj-body>
+</mjml>

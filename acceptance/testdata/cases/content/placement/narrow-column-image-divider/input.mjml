@@ -1,0 +1,13 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column width="25%">
+        <mj-image src="https://example.com/img.png" />
+        <mj-divider width="50%" />
+      </mj-column>
+      <mj-column width="75%">
+        <mj-text>x</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

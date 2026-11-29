@@ -1,0 +1,21 @@
+<mjml>
+  <mj-head>
+    <mj-style>
+      .local1 { color: red; }
+    </mj-style>
+    <mj-include path="style.css" type="css" />
+    <mj-include path="head.mjml" />
+    <mj-style>
+      .local2 { color: blue; }
+    </mj-style>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          Body
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

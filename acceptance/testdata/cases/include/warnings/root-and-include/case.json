@@ -1,0 +1,9 @@
+{
+  "description": "warnings from the root and an include keep document order",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "text.mjml": "<mj-text color=\"red\" color=\"blue\">dup</mj-text>"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "description": "local loader strips a repeated file:/// prefix",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  }
+}

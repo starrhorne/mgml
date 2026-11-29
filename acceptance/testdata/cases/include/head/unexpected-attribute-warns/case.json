@@ -1,0 +1,9 @@
+{
+  "description": "unknown attribute on a head include: warning at the root",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-title>T</mj-title>"
+    }
+  }
+}

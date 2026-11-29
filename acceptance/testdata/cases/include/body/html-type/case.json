@@ -1,0 +1,9 @@
+{
+  "description": "type=html content is wrapped in a default mj-wrapper",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "snippet.html": "<h1>Hello World!</h1>"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"description": "element inside mj-preview", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [37, 39]}}

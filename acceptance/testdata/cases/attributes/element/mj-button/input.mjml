@@ -1,0 +1,14 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-button background-color="#00aa00" color="#000000" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-button href="#">Go</mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

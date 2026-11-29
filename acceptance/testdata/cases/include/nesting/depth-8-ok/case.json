@@ -1,0 +1,16 @@
+{
+  "description": "a chain of exactly 8 includes is accepted",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "p1.mjml": "<mj-section><mj-column><mj-text>level 1</mj-text></mj-column></mj-section><mj-wrapper><mj-include path=\"p2.mjml\" /></mj-wrapper>",
+      "p2.mjml": "<mj-section><mj-column><mj-text>level 2</mj-text></mj-column></mj-section><mj-wrapper><mj-include path=\"p3.mjml\" /></mj-wrapper>",
+      "p3.mjml": "<mj-section><mj-column><mj-text>level 3</mj-text></mj-column></mj-section><mj-wrapper><mj-include path=\"p4.mjml\" /></mj-wrapper>",
+      "p4.mjml": "<mj-section><mj-column><mj-text>level 4</mj-text></mj-column></mj-section><mj-wrapper><mj-include path=\"p5.mjml\" /></mj-wrapper>",
+      "p5.mjml": "<mj-section><mj-column><mj-text>level 5</mj-text></mj-column></mj-section><mj-wrapper><mj-include path=\"p6.mjml\" /></mj-wrapper>",
+      "p6.mjml": "<mj-section><mj-column><mj-text>level 6</mj-text></mj-column></mj-section><mj-wrapper><mj-include path=\"p7.mjml\" /></mj-wrapper>",
+      "p7.mjml": "<mj-section><mj-column><mj-text>level 7</mj-text></mj-column></mj-section><mj-wrapper><mj-include path=\"p8.mjml\" /></mj-wrapper>",
+      "p8.mjml": "<mj-section><mj-column><mj-text>level 8</mj-text></mj-column></mj-section>"
+    }
+  }
+}

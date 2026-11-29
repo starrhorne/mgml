@@ -1,0 +1,17 @@
+{
+  "variant": "IncludeLoaderError",
+  "kind": "include-load",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    46,
+    56
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": "attrs.mjml",
+  "reason": "not-found",
+  "message": "unable to load included template in root template at position 46:56",
+  "source": "attrs.mjml entity not found"
+}

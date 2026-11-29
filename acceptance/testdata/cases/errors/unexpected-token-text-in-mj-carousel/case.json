@@ -1,0 +1,1 @@
+{"description": "text in mj-carousel", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [75, 79]}}

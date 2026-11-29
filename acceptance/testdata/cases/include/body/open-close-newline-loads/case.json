@@ -1,0 +1,9 @@
+{
+  "description": "whitespace content starting with a newline is skipped, so the include loads",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "section.mjml": "<mj-section><mj-column><mj-text>Loaded</mj-text></mj-column></mj-section>"
+    }
+  }
+}

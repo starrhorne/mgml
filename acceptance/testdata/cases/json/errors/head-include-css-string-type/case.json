@@ -1,0 +1,1 @@
+{"description": "head mj-include with type \"css\" as a plain string (needs {\"css\":{\"inline\":bool}})", "expect": "error", "error": {"kind": "invalid-json"}}

@@ -1,0 +1,1 @@
+{"description": "duplicate children key", "expect": "error", "error": {"kind": "invalid-json"}}

@@ -1,0 +1,1 @@
+{"description": "root without type", "expect": "error", "error": {"kind": "invalid-json"}}

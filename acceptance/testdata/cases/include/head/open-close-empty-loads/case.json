@@ -1,0 +1,9 @@
+{
+  "description": "open/close head include with no content loads",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-title>Loaded</mj-title>"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-include","attributes":{"path":"mem:outer.mjml"},"children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-include","attributes":{"path":"file:///inner.mjml"},"children":[{"type":"mj-text","children":["Inner from disk"]}]}]}]}]}]}]}

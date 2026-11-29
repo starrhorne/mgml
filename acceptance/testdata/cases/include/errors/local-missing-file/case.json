@@ -1,0 +1,20 @@
+{
+  "description": "local loader: missing file",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "missing.mjml",
+    "reason": "not-found",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

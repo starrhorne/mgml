@@ -1,0 +1,1 @@
+{"description": "mj-image with a children array is not an MjImage (children must be absent/null); it falls back to a node"}

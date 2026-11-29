@@ -1,0 +1,39 @@
+{
+  "description": "multi: a matching route that fails does not fall through to later routes",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "mem:",
+        "loader": {
+          "type": "memory",
+          "files": {
+            "mem:other.mjml": "x"
+          }
+        }
+      },
+      {
+        "prefix": "",
+        "loader": {
+          "type": "memory",
+          "files": {
+            "mem:text.mjml": "<mj-text>never reached</mj-text>"
+          }
+        }
+      }
+    ]
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "mem:text.mjml",
+    "reason": "not-found",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

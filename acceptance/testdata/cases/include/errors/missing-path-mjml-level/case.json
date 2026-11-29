@@ -1,0 +1,15 @@
+{
+  "description": "mjml-level include without path",
+  "expect": "error",
+  "error": {
+    "attribute": "path",
+    "kind": "missing-attribute",
+    "origin": {
+      "include": false
+    },
+    "span": [
+      10,
+      20
+    ]
+  }
+}

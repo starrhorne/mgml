@@ -1,0 +1,22 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          a
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-raw>
+      <!-- divider -->
+      <hr />
+    </mj-raw>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          b
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

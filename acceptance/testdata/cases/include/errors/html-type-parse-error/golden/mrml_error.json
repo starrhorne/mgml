@@ -1,0 +1,15 @@
+{
+  "variant": "EndOfStream",
+  "kind": "unexpected-eof",
+  "origin": {
+    "include": true,
+    "path": "snippet.html"
+  },
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unexpected end of stream in template from \"snippet.html\"",
+  "source": null
+}

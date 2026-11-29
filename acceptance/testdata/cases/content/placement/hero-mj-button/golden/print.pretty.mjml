@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-hero>
+      <mj-button href="https://example.com">
+        Click
+      </mj-button>
+    </mj-hero>
+  </mj-body>
+</mjml>

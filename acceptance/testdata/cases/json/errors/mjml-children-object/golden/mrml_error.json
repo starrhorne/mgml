@@ -1,0 +1,12 @@
+{
+  "variant": "serde_json",
+  "kind": "invalid-json",
+  "origin": null,
+  "span": null,
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "invalid type: map, expected a sequence with title and text elements at line 1 column 26",
+  "source": null
+}

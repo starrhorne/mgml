@@ -1,0 +1,10 @@
+{
+  "description": "a type=html include may contain a top-level mj-include (mjml-type ones may not)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "snippet.html": "<mj-include path=\"section.mjml\" />",
+      "section.mjml": "<mj-section><mj-column><mj-text>Nested in html</mj-text></mj-column></mj-section>"
+    }
+  }
+}

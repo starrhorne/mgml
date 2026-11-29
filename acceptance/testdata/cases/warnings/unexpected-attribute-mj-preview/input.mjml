@@ -1,0 +1,6 @@
+<mjml>
+  <mj-head>
+    <mj-preview foo="bar">p</mj-preview>
+  </mj-head>
+  <mj-body></mj-body>
+</mjml>

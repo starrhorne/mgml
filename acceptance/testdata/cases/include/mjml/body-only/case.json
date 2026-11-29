@@ -1,0 +1,9 @@
+{
+  "description": "include under <mjml> providing only mj-body; the root head is kept",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "body.mjml": "<mj-body><mj-section><mj-column><mj-text>Included body</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

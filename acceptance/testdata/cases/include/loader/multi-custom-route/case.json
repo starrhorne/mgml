@@ -1,0 +1,17 @@
+{
+  "description": "a custom loader as a multi route",
+  "loader": {
+    "type": "multi",
+    "routes": [
+      {
+        "prefix": "x:",
+        "loader": {
+          "type": "custom",
+          "files": {
+            "x:text.mjml": "<mj-text>Custom in multi</mj-text>"
+          }
+        }
+      }
+    ]
+  }
+}

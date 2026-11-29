@@ -1,0 +1,9 @@
+{
+  "description": "body include with one section",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "section.mjml": "<mj-section><mj-column><mj-text>Included section</mj-text></mj-column></mj-section>"
+    }
+  }
+}

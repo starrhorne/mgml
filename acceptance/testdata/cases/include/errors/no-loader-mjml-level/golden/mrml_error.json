@@ -1,0 +1,17 @@
+{
+  "variant": "IncludeLoaderError",
+  "kind": "include-load",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    9,
+    20
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": "page.mjml",
+  "reason": "not-found",
+  "message": "unable to load included template in root template at position 9:20",
+  "source": "page.mjml entity not found"
+}

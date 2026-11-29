@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-button inner-padding="1px 2px 3px 4px">Click</mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

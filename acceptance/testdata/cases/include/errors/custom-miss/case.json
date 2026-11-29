@@ -1,0 +1,22 @@
+{
+  "description": "custom loader miss",
+  "loader": {
+    "type": "custom",
+    "files": {
+      "other.mjml": "x"
+    }
+  },
+  "expect": "error",
+  "error": {
+    "kind": "include-load",
+    "origin": {
+      "include": false
+    },
+    "path": "missing.mjml",
+    "reason": "not-found",
+    "span": [
+      63,
+      73
+    ]
+  }
+}

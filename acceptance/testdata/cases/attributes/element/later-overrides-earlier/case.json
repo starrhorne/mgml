@@ -1,0 +1,3 @@
+{
+  "description": "same tag twice in one block: later key wins, others merge"
+}

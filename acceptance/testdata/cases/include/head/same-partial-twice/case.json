@@ -1,0 +1,9 @@
+{
+  "description": "the same head partial included twice",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-style>.twice { color: red; }</mj-style>"
+    }
+  }
+}

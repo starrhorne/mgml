@@ -1,0 +1,9 @@
+{
+  "description": "include under <mjml> providing only mj-head",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-head><mj-title>Included title</mj-title><mj-preview>Included preview</mj-preview></mj-head>"
+    }
+  }
+}

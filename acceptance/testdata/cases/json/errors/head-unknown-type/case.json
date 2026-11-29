@@ -1,0 +1,1 @@
+{"description": "body element in mj-head (no generic-node fallback in head)", "expect": "error", "error": {"kind": "invalid-json"}}

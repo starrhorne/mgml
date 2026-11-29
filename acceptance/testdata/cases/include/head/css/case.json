@@ -1,0 +1,9 @@
+{
+  "description": "type=css include becomes a style block",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "style.css": ".from-css { color: green; }\n"
+    }
+  }
+}

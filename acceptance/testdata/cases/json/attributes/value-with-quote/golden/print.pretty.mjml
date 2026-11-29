@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text title="say &quot;hi&quot; & 'bye'">
+          q
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

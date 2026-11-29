@@ -1,0 +1,9 @@
+{
+  "description": "mj-preview from a head include",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "head.mjml": "<mj-preview>Included preview</mj-preview>"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "description": "warning two mjml-level includes deep",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-include path=\"inner.mjml\" />",
+      "inner.mjml": "<mj-body>\n<mj-section><mj-column><mj-text color=\"red\" color=\"blue\">dup</mj-text></mj-column></mj-section></mj-body>"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"description": "element nesting one past the depth limit", "expect": "error", "error": {"kind": "depth-limit", "origin": {"include": false}}}

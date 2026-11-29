@@ -1,0 +1,7 @@
+{
+  "description": "local loader with a nested subdirectory",
+  "loader": {
+    "type": "local",
+    "root": "files"
+  }
+}

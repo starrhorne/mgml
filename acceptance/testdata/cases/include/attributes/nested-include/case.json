@@ -1,0 +1,10 @@
+{
+  "description": "nested includes inside mj-attributes",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "outer.mjml": "<mj-all color=\"#333333\" />\n<mj-include path=\"inner.mjml\" />",
+      "inner.mjml": "<mj-class name=\"big\" font-size=\"30px\" />"
+    }
+  }
+}

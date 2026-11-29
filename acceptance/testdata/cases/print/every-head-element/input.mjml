@@ -1,0 +1,22 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-all font-family="Arial" />
+      <mj-class name="red" color="red" />
+      <mj-text padding="2px" />
+    </mj-attributes>
+    <mj-breakpoint width="320px" />
+    <mj-font name="Lato" href="https://fonts.example/lato.css" />
+    <mj-preview>Preview</mj-preview>
+    <mj-raw><meta name="x" content="y" /></mj-raw>
+    <mj-style>.a { color: blue; }</mj-style>
+    <mj-title>Title</mj-title>
+  </mj-head>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text mj-class="red">x</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

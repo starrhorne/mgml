@@ -1,0 +1,1 @@
+{"description": "HTML element in mj-head", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": false}, "span": [24, 28]}}
