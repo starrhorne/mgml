@@ -1,0 +1,23 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          A
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-hero>
+      <mj-text>
+        A
+      </mj-text>
+    </mj-hero>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          A
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

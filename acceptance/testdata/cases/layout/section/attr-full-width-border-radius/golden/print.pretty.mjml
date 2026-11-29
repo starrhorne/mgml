@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section full-width="full-width" border-radius="6px">
+      <mj-column>
+        <mj-text>
+          A
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

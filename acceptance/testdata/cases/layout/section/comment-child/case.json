@@ -1,0 +1,15 @@
+{
+  "description": "comment inside a section (mrml issue 370)",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

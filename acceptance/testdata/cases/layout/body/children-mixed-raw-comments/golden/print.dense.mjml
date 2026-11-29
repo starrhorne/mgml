@@ -1,0 +1,1 @@
+<mjml><mj-body><!-- first comment --><mj-section><mj-column><mj-text>A</mj-text></mj-column></mj-section><mj-raw><p>raw paragraph</p></mj-raw><div>html node</div><!-- second comment --><mj-section background-color="#eeeeee"><mj-column><mj-text>A</mj-text></mj-column></mj-section></mj-body></mjml>

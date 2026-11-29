@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-hero background-url="https://example.com/bg.jpg" background-height="300px">
+      <mj-text>
+        A
+      </mj-text>
+    </mj-hero>
+  </mj-body>
+</mjml>

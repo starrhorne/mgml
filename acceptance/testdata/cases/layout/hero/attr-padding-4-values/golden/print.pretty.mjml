@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-hero padding="10px 20px 30px 40px" height="200px">
+      <mj-text>
+        A
+      </mj-text>
+    </mj-hero>
+  </mj-body>
+</mjml>

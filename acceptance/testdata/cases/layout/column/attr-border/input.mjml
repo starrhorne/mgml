@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column border="3px solid #000">
+        <mj-image src="https://example.com/i.png"></mj-image>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

@@ -1,0 +1,15 @@
+{
+  "description": "sections in body mixed with mj-raw, raw html and comments",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column padding="10px" inner-border-radius="8px" inner-background-color="#fafafa">
+        <mj-text>A</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

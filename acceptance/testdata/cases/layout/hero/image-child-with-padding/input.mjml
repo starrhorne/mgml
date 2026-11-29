@@ -1,0 +1,7 @@
+<mjml>
+  <mj-body>
+    <mj-hero padding="10px 50px">
+      <mj-image src="https://example.com/i.png"></mj-image>
+    </mj-hero>
+  </mj-body>
+</mjml>
