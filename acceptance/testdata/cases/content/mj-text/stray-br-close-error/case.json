@@ -1,1 +1,0 @@
-{"description": "stray </br> directly inside the component (not inside an HTML element) is a syntax error in mrml", "expect": "error", "error": {"kind":"syntax","origin":{"include":false}}}

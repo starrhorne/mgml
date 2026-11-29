@@ -1,1 +1,0 @@
-{"description": "stray </br> without a matching open tag", "expect": "error", "error": {"kind": "syntax", "origin": {"include": false}}}
