@@ -18,16 +18,16 @@ type Span struct{ Start, End int }
 type Kind uint8
 
 const (
-	ElementStart          Kind = iota // Span "<name" incl. "<" and prefix; Prefix, Local set
-	Attribute                         // Span name..closing quote (name only if valueless); Prefix, Local, Value, HasValue
-	ElementEndOpen                    // ">"
-	ElementEndEmpty                   // "/>"
-	ElementClose                      // "</name   >"; Prefix, Local set
-	Text                              // Span = the text run up to the next "<"
-	Comment                           // Span whole comment; Text = between "<!--" and "-->"
-	CondCommentStart                  // Span = the opening marker only
-	CondCommentEnd                    // Span = the closing marker only
-	Declaration                       // the kinds below are valid tokens that mrml rejects (unexpected-token)
+	ElementStart     Kind = iota // Span "<name" incl. "<" and prefix; Prefix, Local set
+	Attribute                    // Span name..closing quote (name only if valueless); Prefix, Local, Value, HasValue
+	ElementEndOpen               // ">"
+	ElementEndEmpty              // "/>"
+	ElementClose                 // "</name   >"; Prefix, Local set
+	Text                         // Span = the text run up to the next "<"
+	Comment                      // Span whole comment; Text = between "<!--" and "-->"
+	CondCommentStart             // Span = the opening marker only
+	CondCommentEnd               // Span = the closing marker only
+	Declaration                  // the kinds below are valid tokens that mrml rejects (unexpected-token)
 	ProcessingInstruction
 	Doctype // EmptyDtd or DtdStart
 	DtdEnd
