@@ -27,4 +27,3 @@ func decodeMjSocialElement(v jsonx.Value) (*MjSocialElement, error) {
 }
 
 func (e *MjSocialElement) isRaw() bool { return false }
-
