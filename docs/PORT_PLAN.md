@@ -1,5 +1,12 @@
 # mgml port plan
 
+> **Historical.** This is the plan the port was built from. The port is
+> complete; see `docs/port/STATUS.md` for the final state. Sections 2-6 still
+> describe the design. Sections 7 and 8 (work packages, file ownership, stubs,
+> foundation exit criteria) describe the parallel build process and are out of
+> date: there are no stubs left, `column_like.go` and `social_network.go` hold
+> the shared code, and `docs/port/FOUNDATION.md` was replaced by `STATUS.md`.
+
 Plan for porting mrml (patched, commit `22a0237`) to Go in this repository
 (`github.com/starrhorne/mgml`, Go 1.24, standard library only).
 
