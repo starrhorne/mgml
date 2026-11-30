@@ -127,6 +127,9 @@ Other case shapes:
 - For `include-load`, `errors.As(err, &le)` with `le *mgml.LoaderError` must
   succeed, and `le.Path` and `le.Reason` are compared.
 - Error message wording is never compared.
+- `pe.Expected` and `pe.Found` (the element names of an `unexpected-token` at a
+  close tag that does not close the innermost open element) are mgml
+  additions with no mrml counterpart; they are not compared (see `span_test.go`).
 
 Positions:
 - `Span` holds half-open **byte offsets** into the source text of `Origin`: the

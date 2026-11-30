@@ -49,7 +49,11 @@ type Error struct {
 	Attribute   string
 	IncludeType string
 	IncludePath string // include-load: the path passed to the loader
-	Err         error  // include-load: the loader's error, untouched; syntax: the tokenizer error
+	// Expected and Found are set for unexpected-token at a close tag that
+	// does not close the innermost open element: the open element's name
+	// and the close tag's name, as written (prefix included).
+	Expected, Found string
+	Err             error // include-load: the loader's error, untouched; syntax: the tokenizer error
 }
 
 func (e *Error) Error() string {
@@ -65,6 +69,9 @@ func (e *Error) Error() string {
 	}
 	if e.Span != nil {
 		msg += fmt.Sprintf(" at %d:%d", e.Span.Start, e.Span.End)
+	}
+	if e.Found != "" {
+		msg += fmt.Sprintf(": </%s> does not close <%s>", e.Found, e.Expected)
 	}
 	if e.Err != nil {
 		msg += ": " + e.Err.Error()

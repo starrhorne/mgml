@@ -192,15 +192,21 @@ const (
 )
 
 // ParseError is the error returned by parsing. Its message wording is not
-// part of the contract; Kind, Origin, Span, Attribute, IncludeType and (for
-// ErrIncludeLoad) the wrapped *LoaderError are.
+// part of the contract; Kind, Origin, Span, Attribute, IncludeType,
+// Expected, Found and (for ErrIncludeLoad) the wrapped *LoaderError are.
 type ParseError struct {
 	Kind        ErrorKind
 	Origin      Origin
 	Span        *Span  // set for every kind except ErrInternal; see LineCol
 	Attribute   string // ErrMissingAttribute: the missing attribute name
 	IncludeType string // ErrUnsupportedInclude: "html" or "css-inline"
-	Err         error  // underlying cause, if any
+	// Expected and Found are set for an ErrUnexpectedToken at a close tag
+	// that does not close the innermost open element (Span is the close
+	// tag): Expected is the name of that open element and Found the name
+	// in the close tag, each as written, prefix included ("o:p"). Both are
+	// empty for every other error.
+	Expected, Found string
+	Err             error // underlying cause, if any
 }
 
 func (e *ParseError) Error() string {
@@ -218,6 +224,9 @@ func (e *ParseError) Error() string {
 	if e.Span != nil {
 		b.WriteString(" at ")
 		b.WriteString(e.Span.String())
+	}
+	if e.Found != "" {
+		fmt.Fprintf(&b, ": </%s> does not close <%s>", e.Found, e.Expected)
 	}
 	if e.Err != nil {
 		b.WriteString(": ")

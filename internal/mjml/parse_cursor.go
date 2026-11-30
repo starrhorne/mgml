@@ -225,13 +225,16 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 			// ASCII case as HTML does. Void close tags keep the B4 rule and
 			// are not checked.
 			if n := len(st.open); n > 0 {
-				if !equalFoldASCII(c.rawQualifiedName(t), st.open[n-1].name) {
+				name := c.rawQualifiedName(t)
+				if !equalFoldASCII(name, st.open[n-1].name) {
 					if c.offset > 0 && t.Span.End == len(c.src) {
 						// The close tag of the include wrapper: the
 						// included file ends with an element open.
 						return false, c.eof()
 					}
-					return false, c.errAt(ErrUnexpectedToken, Span{t.Span.Start, t.Span.End})
+					e := c.errAt(ErrUnexpectedToken, Span{t.Span.Start, t.Span.End})
+					e.Expected, e.Found = st.open[n-1].name, name
+					return false, e
 				}
 				st.open = st.open[:n-1]
 			}

@@ -136,6 +136,8 @@ func convertError(err error) error {
 		Origin:      Origin(e.Origin),
 		Attribute:   e.Attribute,
 		IncludeType: e.IncludeType,
+		Expected:    e.Expected,
+		Found:       e.Found,
 		Err:         e.Err,
 	}
 	if e.Span != nil {

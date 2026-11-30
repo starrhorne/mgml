@@ -82,7 +82,11 @@ A `Document` also has `Title`, `Preview`, `JSON`, `PrintDense` and
   read it as a start tag: write `<div></div>`. Self-closing MJML components
   (`<mj-image ... />`, `<mj-spacer />`) are not affected.
 - HTML in `mj-text`, `mj-button` and the other ending tags is parsed: it
-  must be balanced, and each close tag must name its element exactly.
+  must be balanced, and each close tag must name its element (ASCII case
+  is ignored: `</P>` closes `<p>`). A close tag that does not gives an
+  `unexpected-token` error at the close tag, with `ParseError.Expected`
+  (the open element) and `ParseError.Found` (the close tag's name) set:
+  `</b> does not close <i>`.
 - Limits, with the default when the option is zero:
   `ParseOptions.MaxElementDepth` (64), `MaxIncludeDepth` (8),
   `MaxIncludeBytes` (8 MiB, each include load counted) and
