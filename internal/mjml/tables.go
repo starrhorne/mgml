@@ -8,6 +8,8 @@ type parseFn func(c *cursor, tag token) (Child, error)
 // decodeFn decodes one JSON child.
 type decodeFn func(v jsonx.Value) (Child, error)
 
+// pf adapts a typed element parser to a parseFn. Returning nil explicitly on
+// error keeps a typed nil pointer out of the Child interface.
 func pf[T Child](f func(*cursor, token) (T, error)) parseFn {
 	return func(c *cursor, tag token) (Child, error) {
 		v, err := f(c, tag)
@@ -18,6 +20,7 @@ func pf[T Child](f func(*cursor, token) (T, error)) parseFn {
 	}
 }
 
+// df adapts a typed element decoder to a decodeFn (see pf).
 func df[T Child](f func(jsonx.Value) (T, error)) decodeFn {
 	return func(v jsonx.Value) (Child, error) {
 		r, err := f(v)
