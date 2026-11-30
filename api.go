@@ -154,6 +154,9 @@ const (
 	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
 	ErrUnsupportedInclude ErrorKind = "unsupported-include" // IncludeType is "html" or "css-inline"
 	ErrDepthLimit         ErrorKind = "depth-limit"         // no span
+	// ErrInternal: a bug in mgml made the parser panic. Err wraps
+	// ErrPanic and holds the panic value. Not produced by mrml.
+	ErrInternal ErrorKind = "internal"
 )
 
 // ParseError is the error returned by parsing. Its message wording is not
@@ -197,6 +200,11 @@ func (e *ParseError) Unwrap() error { return e.Err }
 // CSS of an inline mj-style could not be applied to the rendered HTML (for
 // example, the HTML is over the inliner's 16 MiB input limit).
 var ErrInlineCSS = errors.New("mgml: CSS inlining failed")
+
+// ErrPanic is wrapped by the error that Parse, FromJSON or Document.Render
+// returns when a bug in mgml makes it panic. The message holds the panic
+// value. Parse returns it in a *ParseError of kind ErrInternal.
+var ErrPanic = errors.New("mgml: internal error")
 
 // ErrInvalidJSON is wrapped by every error returned when building a document
 // from its JSON form fails.

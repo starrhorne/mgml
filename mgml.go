@@ -11,7 +11,15 @@ import (
 type Document struct{ root *mjml.Mjml }
 
 // Parse parses an MJML template. The error, if any, is a *ParseError.
-func Parse(src string, opts ParseOptions) (*Document, []Warning, error) {
+// Parse never panics: a panic (a bug in mgml, or in the include loader)
+// becomes a ParseError of kind ErrInternal that wraps ErrPanic.
+func Parse(src string, opts ParseOptions) (doc *Document, warnings []Warning, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			doc, warnings = nil, nil
+			err = &ParseError{Kind: ErrInternal, Err: panicError(r)}
+		}
+	}()
 	var loader mjml.Loader = noopLoader{}
 	if opts.IncludeLoader != nil {
 		loader = opts.IncludeLoader
@@ -20,7 +28,6 @@ func Parse(src string, opts ParseOptions) (*Document, []Warning, error) {
 	if err != nil {
 		return nil, nil, convertError(err)
 	}
-	var warnings []Warning
 	for _, w := range ws {
 		warnings = append(warnings, Warning{
 			Kind:   WarningKind(w.Kind),
@@ -32,8 +39,13 @@ func Parse(src string, opts ParseOptions) (*Document, []Warning, error) {
 }
 
 // FromJSON builds a document from the mrml JSON AST. Errors wrap
-// ErrInvalidJSON.
-func FromJSON(data []byte) (*Document, error) {
+// ErrInvalidJSON, or ErrPanic after a panic (a bug in mgml).
+func FromJSON(data []byte) (doc *Document, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			doc, err = nil, panicError(r)
+		}
+	}()
 	root, err := mjml.DecodeJSON(data)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrInvalidJSON, err)
@@ -43,9 +55,14 @@ func FromJSON(data []byte) (*Document, error) {
 
 // Render renders the document to HTML. The error is not nil only when the
 // document has inline mj-style CSS (mj-style inline="inline") and applying
-// it to the HTML fails; such an error wraps ErrInlineCSS. Render never
-// panics.
-func (d *Document) Render(opts RenderOptions) (string, error) {
+// it to the HTML fails (the error wraps ErrInlineCSS), or after a panic, a
+// bug in mgml (the error wraps ErrPanic). Render never panics.
+func (d *Document) Render(opts RenderOptions) (html string, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			html, err = "", panicError(r)
+		}
+	}()
 	ro := mjml.RenderOptions{
 		DisableComments:  opts.DisableComments,
 		SocialIconOrigin: opts.SocialIconOrigin,
@@ -57,7 +74,7 @@ func (d *Document) Render(opts RenderOptions) (string, error) {
 	if ro.SocialIconOrigin == "" {
 		ro.SocialIconOrigin = DefaultSocialIconOrigin
 	}
-	html, err := d.root.Render(ro)
+	html, err = d.root.Render(ro)
 	if err != nil {
 		return "", fmt.Errorf("%w: %w", ErrInlineCSS, err)
 	}
@@ -78,6 +95,11 @@ func (d *Document) PrintDense() string { return d.root.PrintDense() }
 
 // PrintPretty prints the document as indented MJML.
 func (d *Document) PrintPretty() string { return d.root.PrintPretty() }
+
+// panicError is the error for a recovered panic value r.
+func panicError(r any) error {
+	return fmt.Errorf("%w: panic: %v", ErrPanic, r)
+}
 
 // noopLoader is used when ParseOptions.IncludeLoader is nil.
 type noopLoader struct{}
