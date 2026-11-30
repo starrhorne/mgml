@@ -7,9 +7,9 @@ historical.
 
 ## Result
 
-- `go test . -run TestAcceptance` passes all 1,683 corpus cases, every op,
-  byte for byte. `tools/acc.sh "" -q` prints `1683/1683`. The reference has
-  patches B18 to B26 for the fixes from the mgml spike
+- `go test . -run TestAcceptance` passes all 1,712 corpus cases, every op,
+  byte for byte. `tools/acc.sh "" -q` prints `1712/1712`. The reference has
+  patches B18 to B27 for the fixes from the mgml spike
   (`acceptance/README.md`, "mrml bugs fixed in the reference").
 - `go vet ./...` and `gofmt -l .` are clean. One dependency:
   `github.com/customerio/go-juicer` (CSS inlining, see below), which brings
@@ -156,8 +156,9 @@ The effects, each checked:
   in each ending tag is in the "does not count" list, and nesting through
   an accordion or navbar is no longer possible.
 - **Unknown mj-\* warning (S5/B22).** An `mj-*` tag inside is text: no
-  component, no warning, and an mj-include there is not loaded (as in
-  mjml). `content/mj-button/mj-text-child` now writes a literal
+  component, no `unexpected-element` warning, and an mj-include there is not
+  loaded (as in mjml). B27 reports it as `uncompiled-element` (see "Checks on
+  opaque content" below). `content/mj-button/mj-text-child` now writes a literal
   `<mj-text>` in the button, as node does.
 - **mj-attributes and mj-class** apply to the element's own attributes,
   which are parsed before the content as before (`content/mj-text/mj-class-applies`,
@@ -167,7 +168,8 @@ The effects, each checked:
   written as they are (a browser reads `</br>` as `<br>` and ignores
   `</img>`). They still apply to HTML elsewhere (`syntax/stray-close-br-in-column`,
   `syntax/uppercase-void-in-column`).
-- **Warnings on HTML inside.** None: no duplicate-attribute warning
+- **Warnings on HTML inside.** None from the HTML parser (B27 adds the
+  author checks below): no duplicate-attribute warning
   (`warnings/duplicate-attribute-html-in-mj-text` now has none;
   `warnings/duplicate-attribute-valueless` moved its `<input>` to the
   column).
@@ -203,12 +205,58 @@ close-tag case, single-quoted and duplicate attributes; comments kept with
 DisableComments; `mj-*` inside written as text; blank mj-text empty), and
 23 cases were added. The full list is entry B26 in `acceptance/README.md`.
 
+## Checks on opaque content (B27)
+
+The opaque content of mj-raw and the other ending tags is copied as
+written, so an author error in it used to reach the email with no error.
+`readOpaque` now runs `cursor.checkOpaque` on the text it returns
+(`internal/mjml/opaque_check.go`; reference patch
+`tools/goldengen/patches/0025-B27-opaque-content-checks.patch`, Rust port in
+`prelude/parser/opaque_check.rs`). The text and the HTML output do not change:
+the checks only add warnings, or errors with `ParseOptions.Strict`. Each
+finding has an origin and a span that starts at `<`, so `LineCol` works in the
+root and in includes, and a `Message` that tells the author what to do.
+
+- **`uncompiled-element`** (`WarnUncompiledElement`, `ErrUncompiledElement`):
+  a start or self-closing tag whose name starts with `mj-`, any case. Silent
+  in a plain comment, an attribute value, escaped text, and script, style,
+  textarea (raw text). Reported inside an Outlook conditional comment, whose
+  markup is real HTML for Outlook. An `mj-include` says it is not loaded.
+- **`broken-html`** (`WarnBrokenHTML`, `ErrBrokenHTML`; the reason is in the
+  message): unclosed `<!--`; a conditional comment without its end or the
+  reverse; a ghost table opened or closed inside a hidden conditional comment
+  and not matched in the same element; a `<` before a letter, `/` or `!` that
+  does not start a complete tag, end tag, comment or doctype; a self-closing
+  non-void element (`<span/>`); `<![CDATA[`.
+- **Not reported:** unclosed or misnested formatting tags (`<b>`, `<i>`,
+  `<a>`, `<p>`, `<li>`, `<td>`), uppercase tags, unquoted or duplicate
+  attributes, `a < b`, `<3`, `1<2`, `&lt;b`, void elements in any case,
+  prefixed names (`<o:p/>`, `<v:fill/>`) and svg or math content.
+- **mj-raw** is not checked for the balance of conditional comments or for a
+  half ghost table: the ghost table split over two mj-raw is supported (B19).
+  An unclosed `<!--` is still reported there. In mj-text and the other ending
+  tags the same split is reported, because there it is almost always an
+  error.
+- **Strict** (`ParseOptions.Strict`, `mgml render --strict`, `mgml validate
+  --strict`): the first finding, in template order, is a `ParseError`; an
+  unknown `mj-*` element in a container (B22) is an `unexpected-element`
+  error. The reference has no Strict option, so Strict is tested by Go tests
+  and `FuzzParse` only.
+- **Cost.** `BenchmarkParse` (the 14 KB amario template): about +6% against
+  3a7c0381 (151.6 us to 161.7 us, median of 12 runs, interleaved);
+  `BenchmarkParseOpaqueHeavy` (60 blocks of HTML in mj-text, the worst
+  case): about +67%. No allocation is added for a template with no finding.
+- **Limits of the scan.** It reads the text like an HTML5 browser, but is
+  not a full parser: only `table` counts for the ghost table, and a
+  `<!--[if ...]>` with no `-->` at all is reported as an unclosed comment,
+  not as an unbalanced conditional comment.
+
 ## Known gaps (no corpus case)
 
 - HTML in mj-raw and the other ending tags is copied as it is (B19, B26,
   as in mjml). A self-closing non-void tag there (`<div />`) is not
   expanded to `<div></div>`, so an HTML5 browser reads it as a start tag.
-  The README says so.
+  The README says so, and B27 gives a `broken-html` warning for it.
 - The content of an ending tag ends at the first `</mj-text` (B19, B26).
   mjml-parser-xml counts nested ending tags, so as far as the port knows
   (not checked against node) mjml ends

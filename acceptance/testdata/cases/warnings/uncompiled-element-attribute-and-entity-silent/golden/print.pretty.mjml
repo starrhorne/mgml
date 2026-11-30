@@ -1,0 +1,11 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          <a title="<mj-x>" href='<mj-y/>'>&lt;mj-text&gt; &lt;mj-button</a> 1 < mj-z
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

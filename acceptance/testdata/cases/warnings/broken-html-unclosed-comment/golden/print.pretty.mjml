@@ -1,0 +1,14 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          Hi <!-- todo
+        </mj-text>
+        <mj-button href="#">
+          Buy
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

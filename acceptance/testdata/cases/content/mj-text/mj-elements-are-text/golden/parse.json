@@ -1,7 +1,38 @@
 {
   "title": null,
   "preview": null,
-  "warnings": [],
+  "warnings": [
+    {
+      "kind": "uncompiled-element",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        71,
+        80
+      ]
+    },
+    {
+      "kind": "uncompiled-element",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        95,
+        106
+      ]
+    },
+    {
+      "kind": "uncompiled-element",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        123,
+        132
+      ]
+    }
+  ],
   "roundtrip": {
     "json": true,
     "print_dense": true

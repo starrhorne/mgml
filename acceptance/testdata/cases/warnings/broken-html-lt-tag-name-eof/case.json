@@ -1,0 +1,1 @@
+{"description": "a < and a tag name with no > before the end of the content: the browser drops the rest (B27)"}

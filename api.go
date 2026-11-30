@@ -84,6 +84,19 @@ type ParseOptions struct {
 	// tag, in the file that holds it. Zero (or less) means
 	// DefaultMaxIncludeBytes (8 MiB).
 	MaxIncludeBytes int
+	// Strict makes Parse return the first finding of the author checks as
+	// a *ParseError, not as a warning. The checks are:
+	//   - an mj-* tag in the content of mj-raw, mj-text and the other ending
+	//     tags (ErrUncompiledElement; see WarnUncompiledElement);
+	//   - broken HTML in that content (ErrBrokenHTML; see WarnBrokenHTML);
+	//   - an unknown mj-* element in a container, for example the typing
+	//     error <mj-buton> (ErrUnexpectedElement, with a Message; it is a
+	//     WarnUnexpectedElement warning when Strict is false).
+	// "First" is the first in the order of the template (include content
+	// counts where the mj-include is). ParseError.Message says what to do.
+	// The default, false, only reports warnings; with no finding, Strict
+	// changes nothing.
+	Strict bool
 }
 
 // Default limits of ParseOptions.
@@ -182,6 +195,34 @@ const (
 	// constant is kept for compatibility.
 	WarnInlineStyleUnsupported WarningKind = "inline-style-unsupported"
 	WarnUnexpectedElement      WarningKind = "unexpected-element"
+	// WarnUncompiledElement: a tag whose name starts with "mj-" (any case)
+	// in the opaque content of mj-raw, mj-text, mj-button, mj-table,
+	// mj-navbar-link, mj-social-element or mj-accordion-text. The content is
+	// copied to the email as written, so the tag is not compiled (an
+	// mj-include is not loaded). Span = "<name" of the tag. Text in an
+	// HTML comment is not checked, except in an Outlook conditional comment
+	// (<!--[if mso]> ... <![endif]-->), whose content is markup for Outlook.
+	WarnUncompiledElement WarningKind = "uncompiled-element"
+	// WarnBrokenHTML: HTML in the opaque content of mj-raw, mj-text,
+	// mj-button, mj-table, mj-navbar-link, mj-social-element or
+	// mj-accordion-text that a browser or an email client reads in a way the
+	// author does not mean (Message names the reason). Span = the "<" and
+	// the start of the markup. The checks find:
+	//   - a comment "<!--" that is not closed (it hides the rest of the
+	//     email);
+	//   - an Outlook conditional comment "<!--[if ...]>" with no
+	//     "<![endif]-->" in the same element, or the reverse (not checked in
+	//     mj-raw, where a ghost table is split over several elements);
+	//   - a "<" followed by a letter, "/" or "!" that does not start a
+	//     complete tag, comment or doctype ("a < b", "<3" and "1<2" are
+	//     text);
+	//   - a self-closing tag for an HTML element that is not void
+	//     ("<span/>", "<div/>"): browsers ignore the slash. Void elements,
+	//     names with a prefix ("<o:p/>") and elements in svg and math are
+	//     not reported;
+	//   - "<![CDATA[", which browsers read as a comment.
+	// Unclosed or misnested formatting tags are not reported.
+	WarnBrokenHTML WarningKind = "broken-html"
 )
 
 // Warning is a non-fatal parse diagnostic.
@@ -189,6 +230,11 @@ type Warning struct {
 	Kind   WarningKind
 	Origin Origin
 	Span   Span
+	// Message tells the author what is wrong and what to do. It is set for
+	// WarnUncompiledElement and the other warnings of the opaque-content
+	// checks, and empty for the older kinds. The wording is not part of the
+	// contract.
+	Message string
 }
 
 // ErrorKind classifies parse errors.
@@ -206,6 +252,8 @@ const (
 	ErrNoRootElement      ErrorKind = "no-root-element"     // root origin; span = end of the input
 	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
 	ErrUnsupportedInclude ErrorKind = "unsupported-include" // IncludeType is "html" or "css-inline"
+	ErrUncompiledElement  ErrorKind = "uncompiled-element"  // Strict only; span = "<name" of the mj-* tag in opaque content; see WarnUncompiledElement
+	ErrBrokenHTML         ErrorKind = "broken-html"         // Strict only; see WarnBrokenHTML
 	ErrDepthLimit         ErrorKind = "depth-limit"         // span = start tag of the element, or the mj-include tag that goes too deep (origin = the including file)
 	// ErrInternal: a bug in mgml made the parser panic. Err wraps
 	// ErrPanic and holds the panic value. Not produced by mrml.
@@ -227,7 +275,11 @@ type ParseError struct {
 	// in the close tag, each as written, prefix included ("o:p"). Both are
 	// empty for every other error.
 	Expected, Found string
-	Err             error // underlying cause, if any
+	// Message tells the author what is wrong and what to do. Set for the
+	// errors of Strict mode; empty for the others. The wording is not part
+	// of the contract.
+	Message string
+	Err     error // underlying cause, if any
 }
 
 func (e *ParseError) Error() string {
@@ -248,6 +300,10 @@ func (e *ParseError) Error() string {
 	}
 	if e.Found != "" {
 		fmt.Fprintf(&b, ": </%s> does not close <%s>", e.Found, e.Expected)
+	}
+	if e.Message != "" {
+		b.WriteString(": ")
+		b.WriteString(e.Message)
 	}
 	if e.Err != nil {
 		b.WriteString(": ")

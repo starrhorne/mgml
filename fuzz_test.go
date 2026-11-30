@@ -2,6 +2,7 @@ package mgml_test
 
 import (
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -91,9 +92,42 @@ func FuzzParse(f *testing.F) {
 		f.Add(s[0], s[1])
 	}
 	f.Fuzz(func(t *testing.T, src, inc string) {
-		d, _, err := mgml.Parse(src, mgml.ParseOptions{IncludeLoader: anyLoader{inc}})
+		d, ws, err := mgml.Parse(src, mgml.ParseOptions{IncludeLoader: anyLoader{inc}})
+		// Strict mode never panics, and when it fails where the normal parse
+		// succeeds, the error is the first finding of a check, which the
+		// normal parse reports as a warning of the same span.
+		_, _, serr := mgml.Parse(src, mgml.ParseOptions{IncludeLoader: anyLoader{inc}, Strict: true})
+		if serr != nil && err == nil {
+			var pe *mgml.ParseError
+			if !errors.As(serr, &pe) || pe.Span == nil {
+				t.Fatalf("strict: got %v, want a ParseError with a span", serr)
+			}
+			want := map[mgml.ErrorKind]mgml.WarningKind{
+				mgml.ErrUncompiledElement: mgml.WarnUncompiledElement,
+				mgml.ErrBrokenHTML:        mgml.WarnBrokenHTML,
+				mgml.ErrUnexpectedElement: mgml.WarnUnexpectedElement,
+			}[pe.Kind]
+			found := false
+			for _, w := range ws {
+				found = found || w.Kind == want && w.Origin == pe.Origin && w.Span == *pe.Span
+			}
+			if !found {
+				t.Fatalf("strict error %v has no matching warning in %v", pe, ws)
+			}
+			if pe.Kind != mgml.ErrUnexpectedElement && pe.Message == "" {
+				t.Fatalf("strict error %v has no message", pe)
+			}
+		}
+		if serr == nil && err != nil {
+			t.Fatalf("strict parse succeeds where the normal parse fails: %v", err)
+		}
 		if err != nil {
 			return
+		}
+		for _, w := range ws {
+			if (w.Kind == mgml.WarnUncompiledElement || w.Kind == mgml.WarnBrokenHTML) && w.Message == "" {
+				t.Fatalf("warning %v has no message", w)
+			}
 		}
 		exercise(t, d)
 	})

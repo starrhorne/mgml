@@ -91,7 +91,32 @@ A `Document` also has `Title`, `Preview`, `JSON`, `PrintDense` and
   `<div />` or `<span />` also stays as written, and HTML5 browsers read it
   as a start tag: write `<div></div>`. `mj-*` tags inside are text too
   (`<mj-include>` there is not loaded). Self-closing MJML components
-  (`<mj-image ... />`, `<mj-spacer />`) are not affected.
+  (`<mj-image ... />`, `<mj-spacer />`) are not affected. The text is not
+  changed, but `Parse` checks it and warns about author errors (next
+  point).
+- **Author checks on that content.** `Parse` returns these warnings
+  (`Warning.Message` says what is wrong and what to do; the span starts at
+  the `<`):
+  - `uncompiled-element`: a tag whose name starts with `mj-` (any case),
+    such as `<mj-buton>` or an `<mj-include>` (not loaded there). Text in a
+    plain comment, in an attribute value or in `<style>` and `<script>` is
+    not checked; the markup in an Outlook conditional comment
+    (`<!--[if mso]>…<![endif]-->`) is.
+  - `broken-html`, with the reason in the message: a `<!--` that is not
+    closed (it hides the rest of the email); an Outlook conditional comment
+    without its end, or an end without its start, in the same element; a
+    ghost table opened or closed in a conditional comment and not matched in
+    the same element; a `<` before a letter, `/` or `!` that does not start
+    a complete tag (`a < b`, `<3` and `&lt;b` are fine); a self-closing tag
+    for a non-void element (`<span/>`, `<div/>`: browsers ignore the
+    slash); and `<![CDATA[`. `mj-raw` is not checked for conditional
+    comments, as a ghost table may be split over two `mj-raw`. Unclosed or
+    misnested formatting tags (`<b>`, `<a>`, `<td>`) are not reported.
+  - `ParseOptions.Strict` returns the first of these findings as a
+    `*ParseError` (`ErrUncompiledElement` or `ErrBrokenHTML`, with `Message`)
+    instead, and an unknown `mj-*` element in a container (for example
+    `<mj-buton>` in a column) as an `ErrUnexpectedElement` error instead of
+    a warning. The output of a template with no finding is the same.
 - `RenderOptions.DisableComments` does not remove the comments inside
   these ending tags: they are part of the content, which is copied as it
   is. (In a document built by `FromJSON`, a `comment` child is still
@@ -132,6 +157,8 @@ commands:
 ```
 
 With no file (or `-`), mgml reads standard input. Run `mgml <command> -h` for
-the flags of a command. Errors and warnings go to standard error, with the
+the flags of a command. `render` and `validate` take `--strict`: the author
+checks above, and an unknown `mj-*` element, are then errors (exit status 1)
+and not warnings. Errors and warnings go to standard error, with the
 position as line:column in the root template or in the include named:
 `mgml: unexpected-token in include "part.mjml" at 3:18: </i> does not close <b>`.

@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>a < b, <3, 1<2, 5 <= 6, &lt;b, <% x %>, a<</mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

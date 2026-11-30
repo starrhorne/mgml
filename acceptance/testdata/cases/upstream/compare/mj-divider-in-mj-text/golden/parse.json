@@ -1,7 +1,18 @@
 {
   "title": null,
   "preview": null,
-  "warnings": [],
+  "warnings": [
+    {
+      "kind": "uncompiled-element",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        112,
+        123
+      ]
+    }
+  ],
   "roundtrip": {
     "json": true,
     "print_dense": true

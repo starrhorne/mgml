@@ -1,0 +1,9 @@
+{
+  "description": "broken-html in an included file: origin and span are those of the file (B27)",
+  "loader": {
+    "type": "memory",
+    "files": {
+      "part.mjml": "<mj-section><mj-column>\n<mj-text>x\n b <span/></mj-text></mj-column></mj-section>"
+    }
+  }
+}
