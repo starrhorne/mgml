@@ -1,1 +1,1 @@
-{"description": "mj-* elements in mj-text are text: no component, no include load, no warning"}
+{"description": "mj-* elements in mj-text are text: no component, no include load (an uncompiled-element warning, B27)"}

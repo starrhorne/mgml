@@ -166,7 +166,8 @@ func (cr *caseRun) checkWarnings(r reporter) {
 		return
 	}
 	for i := range want {
-		if got[i] != want[i] {
+		// Message is the author-facing text of mgml; the goldens have none.
+		if got[i].Kind != want[i].Kind || got[i].Origin != want[i].Origin || got[i].Span != want[i].Span {
 			r.Errorf("warning %d: got %s, want %s\n  got:  %s\n  want: %s", i, fmtWarning(got[i]), fmtWarning(want[i]), fmtWarnings(got), fmtWarnings(want))
 			return
 		}

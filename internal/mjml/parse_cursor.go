@@ -54,6 +54,7 @@ type parseState struct {
 	maxIncludeDepth int
 	maxIncludeBytes int
 	includeBytes    int // bytes returned by the loader so far
+	strict          bool
 }
 
 // voidTracker is the B4 VoidCloseTracker.
@@ -112,6 +113,11 @@ func (c *cursor) shift(s Span) Span {
 
 func (c *cursor) warn(kind string, span Span) {
 	c.st.warnings = append(c.st.warnings, Warning{Kind: kind, Origin: c.origin, Span: c.shift(span)})
+}
+
+// warnMsg is warn with an author-facing message.
+func (c *cursor) warnMsg(kind string, span Span, msg string) {
+	c.st.warnings = append(c.st.warnings, Warning{Kind: kind, Origin: c.origin, Span: c.shift(span), Message: msg})
 }
 
 func (c *cursor) errAt(kind string, span Span) *Error {
@@ -434,7 +440,8 @@ func (c *cursor) assertElementClose() error {
 // for its ending tags: everything up to the literal "</name" that is not
 // followed by a name character. The tokenizer continues at that close tag.
 // Call it right after the ">" of the start tag. No close tag is
-// unexpected-eof.
+// unexpected-eof. The text is not changed, but checkOpaque reports the author
+// errors in it (warnings, or an error in Strict mode).
 func (c *cursor) readOpaque(name string) (string, error) {
 	start := c.pos
 	close := "</" + name
@@ -451,7 +458,11 @@ func (c *cursor) readOpaque(name string) (string, error) {
 		c.tz = htmltok.NewFragment(c.src, at)
 		c.tracker.fragment = true
 		c.pos = at
-		return c.src[start:at], nil
+		text := c.src[start:at]
+		if err := c.checkOpaque(name, text, start); err != nil {
+			return "", err
+		}
+		return text, nil
 	}
 }
 

@@ -16,6 +16,9 @@ type ParseOptions struct {
 	MaxElementDepth int    // <= 0: DefaultMaxElementDepth; at most MaxElementDepthCap
 	MaxIncludeDepth int    // <= 0: DefaultMaxIncludeDepth; at most MaxIncludeDepthCap
 	MaxIncludeBytes int    // <= 0: DefaultMaxIncludeBytes
+	// Strict turns the findings of the opaque-content checks, and the
+	// unexpected-element warning of an unknown mj-* element, into errors.
+	Strict bool
 }
 
 // Parse parses an MJML document (mrml::parse_with_options).
@@ -28,6 +31,7 @@ func Parse(src string, opts ParseOptions) (*Mjml, []Warning, error) {
 		maxElementDepth: min(orDefault(opts.MaxElementDepth, DefaultMaxElementDepth), MaxElementDepthCap),
 		maxIncludeDepth: min(orDefault(opts.MaxIncludeDepth, DefaultMaxIncludeDepth), MaxIncludeDepthCap),
 		maxIncludeBytes: orDefault(opts.MaxIncludeBytes, DefaultMaxIncludeBytes),
+		strict:          opts.Strict,
 	}
 	c := newCursor(src, st)
 	var root *Mjml

@@ -179,8 +179,13 @@ func TestOpaqueEndingTags(t *testing.T) {
 				t.Errorf("%s %s: %v", tag, c.name, err)
 				continue
 			}
-			if len(warns) != 0 {
-				t.Errorf("%s %s: warnings %v", tag, c.name, warns)
+			// The only warnings are the uncompiled-element ones (B27).
+			wantWarns := 0
+			if c.name == "mj elements" {
+				wantWarns = 2
+			}
+			if len(warns) != wantWarns {
+				t.Errorf("%s %s: got %d warnings, want %d: %v", tag, c.name, len(warns), wantWarns, warns)
 			}
 			got := children(m)
 			switch {

@@ -16,6 +16,7 @@ const (
 	WarnUnexpectedAttribute = "unexpected-attribute"
 	WarnDuplicateAttribute  = "duplicate-attribute"
 	WarnUnexpectedElement   = "unexpected-element"
+	WarnUncompiledElement   = "uncompiled-element"
 )
 
 // Error kinds (same strings as mgml.ErrorKind).
@@ -32,6 +33,7 @@ const (
 	ErrIncludeLoad        = "include-load"
 	ErrUnsupportedInclude = "unsupported-include"
 	ErrDepthLimit         = "depth-limit"
+	ErrUncompiledElement  = "uncompiled-element"
 )
 
 // Warning is a non-fatal parse diagnostic.
@@ -39,6 +41,9 @@ type Warning struct {
 	Kind   string
 	Origin Origin
 	Span   Span
+	// Message tells the author what is wrong and what to do. Set for the
+	// warnings of the opaque-content checks; empty for the others.
+	Message string
 }
 
 // Error is a parse error.
@@ -53,7 +58,9 @@ type Error struct {
 	// does not close the innermost open element: the open element's name
 	// and the close tag's name, as written (prefix included).
 	Expected, Found string
-	Err             error // include-load: the loader's error, untouched; syntax: the tokenizer error
+	// Message is set for the errors of Strict mode.
+	Message string
+	Err     error // include-load: the loader's error, untouched; syntax: the tokenizer error
 }
 
 func (e *Error) Error() string {
@@ -72,6 +79,9 @@ func (e *Error) Error() string {
 	}
 	if e.Found != "" {
 		msg += fmt.Sprintf(": </%s> does not close <%s>", e.Found, e.Expected)
+	}
+	if e.Message != "" {
+		msg += ": " + e.Message
 	}
 	if e.Err != nil {
 		msg += ": " + e.Err.Error()

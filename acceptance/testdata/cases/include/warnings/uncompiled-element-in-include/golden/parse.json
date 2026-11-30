@@ -1,0 +1,21 @@
+{
+  "title": null,
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "uncompiled-element",
+      "origin": {
+        "include": true,
+        "path": "part.mjml"
+      },
+      "span": [
+        36,
+        44
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}

@@ -32,15 +32,17 @@ func Parse(src string, opts ParseOptions) (doc *Document, warnings []Warning, er
 		MaxElementDepth: opts.MaxElementDepth,
 		MaxIncludeDepth: opts.MaxIncludeDepth,
 		MaxIncludeBytes: opts.MaxIncludeBytes,
+		Strict:          opts.Strict,
 	})
 	if err != nil {
 		return nil, nil, convertError(err)
 	}
 	for _, w := range ws {
 		warnings = append(warnings, Warning{
-			Kind:   WarningKind(w.Kind),
-			Origin: Origin(w.Origin),
-			Span:   Span(w.Span),
+			Kind:    WarningKind(w.Kind),
+			Origin:  Origin(w.Origin),
+			Span:    Span(w.Span),
+			Message: w.Message,
 		})
 	}
 	return &Document{root: root, size: len(src)}, warnings, nil
@@ -144,6 +146,7 @@ func convertError(err error) error {
 		IncludeType: e.IncludeType,
 		Expected:    e.Expected,
 		Found:       e.Found,
+		Message:     e.Message,
 		Err:         e.Err,
 	}
 	if e.Span != nil {

@@ -1,0 +1,264 @@
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index 0b47967..0587286 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -15,6 +15,7 @@ pub mod memory_loader;
+ pub mod multi_loader;
+ pub mod noop_loader;
+ 
++mod opaque_check;
+ mod output;
+ mod token;
+ 
+diff --git a/packages/mrml-core/src/prelude/parser/opaque_check.rs b/packages/mrml-core/src/prelude/parser/opaque_check.rs
+new file mode 100644
+index 0000000..5433669
+--- /dev/null
++++ b/packages/mrml-core/src/prelude/parser/opaque_check.rs
+@@ -0,0 +1,195 @@
++//! Checks of the opaque content of `mj-raw` and the other ending tags
++//! (`mj-text`, `mj-button`, ...). The content is copied to the output as
++//! written, so an author error in it reaches the email without an error. The
++//! scanner reads the text like a browser reads HTML and reports what is
++//! certain to be an error. It never changes the text.
++
++use super::WarningKind;
++
++pub(crate) struct Finding {
++    pub kind: WarningKind,
++    /// Offsets into the scanned text; the span starts at `<`.
++    pub start: usize,
++    pub end: usize,
++}
++
++fn fold_prefix(s: &[u8], prefix: &str) -> bool {
++    s.len() >= prefix.len() && s[..prefix.len()].eq_ignore_ascii_case(prefix.as_bytes())
++}
++
++fn find(s: &[u8], pat: &str) -> Option<usize> {
++    let pat = pat.as_bytes();
++    s.windows(pat.len()).position(|w| w == pat)
++}
++
++fn is_space(b: u8) -> bool {
++    matches!(b, b' ' | b'\t' | b'\n' | 0x0c | b'\r')
++}
++
++/// Scans the content of an ending tag.
++pub(crate) fn scan_opaque(text: &str) -> Vec<Finding> {
++    let b = text.as_bytes();
++    let n = b.len();
++    let mut out = Vec::new();
++    let mut i = 0;
++    while i < n {
++        let Some(j) = b[i..].iter().position(|&c| c == b'<') else {
++            break;
++        };
++        i += j;
++        if fold_prefix(&b[i..], "<!--") {
++            match skip_comment(b, i) {
++                Some(end) => i = end,
++                None => break,
++            }
++        } else if i + 1 < n && b[i + 1] == b'/' {
++            // An end tag, or "</" that is not one.
++            if i + 2 < n && b[i + 2].is_ascii_alphabetic() {
++                match scan_tag(b, i + 2) {
++                    Some((end, _)) => i = end,
++                    None => break,
++                }
++            } else {
++                i += 2;
++            }
++        } else if i + 1 < n && b[i + 1].is_ascii_alphabetic() {
++            let Some((end, name_end)) = scan_tag(b, i + 1) else {
++                break;
++            };
++            let name = &b[i + 1..name_end];
++            if fold_prefix(name, "mj-") {
++                out.push(Finding {
++                    kind: WarningKind::UncompiledElement,
++                    start: i,
++                    end: name_end,
++                });
++            }
++            i = end;
++            if raw_text_element(name) {
++                match index_close_fold(&b[i..], name) {
++                    Some(at) => i += at,
++                    None => break,
++                }
++            }
++        } else {
++            i += 1;
++        }
++    }
++    out.sort_by_key(|f| f.start);
++    out
++}
++
++/// Returns the offset after the comment that starts at `i`. Text in a comment
++/// is not scanned, except Outlook conditional comments: their content is
++/// markup for Outlook, so it is scanned as markup.
++fn skip_comment(s: &[u8], i: usize) -> Option<usize> {
++    let body = i + 4;
++    let rest = &s[body..];
++    if fold_prefix(rest, "[if") && find(rest, "]>").is_some() {
++        // <!--[if mso]> ... <![endif]-->: the browser sees a comment, Outlook
++        // sees the markup.
++        find(rest, "-->")?;
++        let mut end = body + find(rest, "]>")? + 2;
++        if s[end..].starts_with(b"<!-->") {
++            end += 5; // downlevel-revealed: <!--[if !mso]><!-->
++        }
++        return Some(end);
++    }
++    if rest.starts_with(b">") {
++        return Some(body + 1);
++    }
++    if rest.starts_with(b"->") {
++        return Some(body + 2);
++    }
++    if fold_prefix(rest, "<![endif]-->") {
++        return Some(body + "<![endif]-->".len());
++    }
++    match (find(rest, "-->"), find(rest, "--!>")) {
++        (None, None) => None,
++        (a, Some(b)) if a.is_none_or(|a| b < a) => Some(body + b + 4),
++        (Some(a), _) => Some(body + a + 3),
++        (None, Some(b)) => Some(body + b + 4),
++    }
++}
++
++/// Scans the tag whose name starts at `name_start`. Returns the offset after
++/// `>` and the end of the name, or `None` when the text ends inside the tag.
++fn scan_tag(s: &[u8], name_start: usize) -> Option<(usize, usize)> {
++    let n = s.len();
++    let mut p = name_start;
++    while p < n && !is_space(s[p]) && s[p] != b'/' && s[p] != b'>' {
++        p += 1;
++    }
++    let name_end = p;
++    loop {
++        while p < n && is_space(s[p]) {
++            p += 1;
++        }
++        if p >= n {
++            return None;
++        }
++        match s[p] {
++            b'>' => return Some((p + 1, name_end)),
++            b'/' => {
++                if p + 1 < n && s[p + 1] == b'>' {
++                    return Some((p + 2, name_end));
++                }
++                p += 1;
++                continue;
++            }
++            _ => {}
++        }
++        // Attribute name (a first "=" is part of the name).
++        p += 1;
++        while p < n && !is_space(s[p]) && !matches!(s[p], b'/' | b'>' | b'=') {
++            p += 1;
++        }
++        while p < n && is_space(s[p]) {
++            p += 1;
++        }
++        if p < n && s[p] == b'=' {
++            p += 1;
++            while p < n && is_space(s[p]) {
++                p += 1;
++            }
++            if p >= n {
++                return None;
++            }
++            let q = s[p];
++            if q == b'"' || q == b'\'' {
++                let k = s[p + 1..].iter().position(|&c| c == q)?;
++                p += k + 2;
++            } else {
++                while p < n && !is_space(s[p]) && s[p] != b'>' {
++                    p += 1;
++                }
++            }
++        }
++    }
++}
++
++/// An element whose content a browser reads as text, not as markup.
++fn raw_text_element(name: &[u8]) -> bool {
++    [
++        "script", "style", "textarea", "title", "xmp", "iframe", "noembed", "noframes",
++    ]
++    .iter()
++    .any(|t| name.eq_ignore_ascii_case(t.as_bytes()))
++}
++
++/// The offset of the end tag `</name` (ASCII case folded, followed by a
++/// space, `/` or `>`), or `None`.
++fn index_close_fold(s: &[u8], name: &[u8]) -> Option<usize> {
++    let mut from = 0;
++    loop {
++        let at = from + s[from..].windows(2).position(|w| w == b"</")?;
++        let rest = &s[at + 2..];
++        if rest.len() >= name.len() && rest[..name.len()].eq_ignore_ascii_case(name) {
++            let e = name.len();
++            if e >= rest.len() || is_space(rest[e]) || rest[e] == b'/' || rest[e] == b'>' {
++                return Some(at);
++            }
++        }
++        from = at + 2;
++    }
++}
+diff --git a/packages/mrml-core/src/prelude/parser/output.rs b/packages/mrml-core/src/prelude/parser/output.rs
+index 45407b6..3725c8d 100644
+--- a/packages/mrml-core/src/prelude/parser/output.rs
++++ b/packages/mrml-core/src/prelude/parser/output.rs
+@@ -9,6 +9,7 @@ pub enum WarningKind {
+     DuplicateAttribute,
+     InlineStyleUnsupported,
+     UnexpectedElement,
++    UncompiledElement,
+ }
+ 
+ impl WarningKind {
+@@ -18,6 +19,7 @@ impl WarningKind {
+             Self::DuplicateAttribute => "duplicate-attribute",
+             Self::InlineStyleUnsupported => "inline-style-unsupported",
+             Self::UnexpectedElement => "unexpected-element",
++            Self::UncompiledElement => "uncompiled-element",
+         }
+     }
+ }
+@@ -31,6 +33,7 @@ impl std::fmt::Display for WarningKind {
+                 f.write_str("inlining styles is not supported in this build")
+             }
+             Self::UnexpectedElement => f.write_str("unexpected element, ignored"),
++            Self::UncompiledElement => f.write_str("mj-* tag in opaque content, not compiled"),
+         }
+     }
+ }
+diff --git a/packages/mrml-core/src/prelude/parser/token.rs b/packages/mrml-core/src/prelude/parser/token.rs
+index b2dfbd4..1b606c3 100644
+--- a/packages/mrml-core/src/prelude/parser/token.rs
++++ b/packages/mrml-core/src/prelude/parser/token.rs
+@@ -513,7 +513,17 @@ impl<'a> super::MrmlCursor<'a> {
+             self.tokenizer = Tokenizer::from_fragment(source, at..source.len());
+             self.void_close.fragment = true;
+             self.pos = at;
+-            return Ok(&source[start..at]);
++            let text = &source[start..at];
++            for f in super::opaque_check::scan_opaque(text) {
++                self.add_warning(
++                    f.kind,
++                    Span {
++                        start: start + f.start,
++                        end: start + f.end,
++                    },
++                );
++            }
++            return Ok(text);
+         }
+     }
+ 
