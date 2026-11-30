@@ -1,0 +1,16 @@
+diff --git a/packages/mrml-core/src/mj_wrapper/render.rs b/packages/mrml-core/src/mj_wrapper/render.rs
+index 76b9dff..89a8ba0 100644
+--- a/packages/mrml-core/src/mj_wrapper/render.rs
++++ b/packages/mrml-core/src/mj_wrapper/render.rs
+@@ -36,7 +36,11 @@ impl<'root> SectionLikeRender<'root> for Renderer<'root, MjWrapper, ()> {
+             renderer.set_raw_siblings(raw_siblings);
+             renderer.set_container_width(current_width);
+             if child.is_raw() {
++                // Close the Outlook-only comment, so that every client shows
++                // the raw child.
++                cursor.buffer.end_conditional_tag();
+                 renderer.render(cursor)?;
++                cursor.buffer.start_conditional_tag();
+             } else {
+                 let td = renderer
+                     .set_style("td-outlook", Tag::td())

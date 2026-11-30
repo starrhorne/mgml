@@ -1,0 +1,1 @@
+{"description": "spike repro M2: a type=html include of bare text is wrapped in an mj-wrapper; the text is written outside the Outlook-only conditional comment", "loader": {"type": "memory", "files": {"foot": "Bare footer text"}}}

@@ -406,7 +406,7 @@ run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly
 |---|---|---|---|
 | `sample` | foundation | 17 | 9 |
 | `upstream` | WP1 | 207 | 6 |
-| `layout` | WP2 | 246 | 0 |
+| `layout` | WP2 | 248 | 0 |
 | `content` | WP3 | 242 | 0 |
 | `interactive` | WP4 | 245 | 0 |
 | `head` | WP5 | 81 | 1 |
@@ -415,10 +415,10 @@ run, and `TestCorpusIntegrity` checks that this list matches the goldens exactly
 | `syntax` | WP6 | 87 | 0 |
 | `errors` | WP6 | 72 | 72 |
 | `warnings` | WP6 | 44 | 0 |
-| `include` | WP7 | 166 | 53 |
+| `include` | WP7 | 167 | 53 |
 | `json` | WP8 | 112 | 43 |
 | `print` | WP8 | 42 | 0 |
-| total | | 1638 | 185 |
+| total | | 1641 | 185 |
 
 `sample/` is the foundation's seed area. Some of its cases duplicate later ones
 (same input and loader); that is allowed, as long as their expectations agree
@@ -488,6 +488,7 @@ match it. B numbers are stable. Not fixed, and moved to the deviation table: B7
 - **B17** (`0015-B17-attributes-include-open-close.patch`) Stock: an open/close `mj-include` with no content inside mj-attributes is not loaded (and is empty), while in mj-head, mj-body and under `<mjml>` it loads. Upstream `tests/issue-501.rs` pins the stock behaviour. Required: it loads, as in the other contexts (D9). Cases: `include/attributes/open-close-empty-loads`, `include/errors/attributes-open-close-not-found`, `upstream/issues/501-open-close-include-empty-loads`.
 - **B18** (`0016-B18-close-tag-names.patch`) Stock: a close tag closes the current element whatever its name (htmlparser counts depth, not names), so `<td>` opened in one mj-raw accepts `</mj-raw>` as its close tag and the elements that follow become its children; the output contains literal `<mj-text>` and `<mj-raw>` tags with no error. Required: a close tag must name the innermost open element, prefix included; otherwise it is `unexpected-token` at the close tag. Void close tags keep the B4 rule. In an included file, an element still open at the end of the file gives `unexpected-eof`, not an error at the synthetic wrapper's close tag. Cases: `errors/unexpected-token-mismatched-close-tag`, `errors/unexpected-token-close-tag-prefix`, `errors/unexpected-token-unclosed-html-in-mj-text`, `include/errors/html-type-parse-error`.
 - **B19** (`0017-B19-opaque-mj-raw.patch`) Stock: the content of `mj-raw` is parsed as HTML elements, so the usual Outlook ghost table (`<table><tr><td>` opened in a conditional comment in one mj-raw and closed in a later one) fails (B18) or nests the following elements; mjml treats it as opaque. Required: in mj-body and mj-head, everything after the mj-raw start tag up to the literal `</mj-raw` (not followed by a name character) is one text child, written as it is; an empty mj-raw has no child; no such close tag is `unexpected-eof`. Effects: whitespace in mj-raw stays; `disable_comments` does not remove comments in mj-raw; HTML in mj-raw does not count toward the element depth limit and gives no warnings; the JSON form of a parsed mj-raw has one string child. JSON input may still give mj-raw element children. mj-text, mj-button and the other ending tags are unchanged. The B4 and B11 mj-raw cases (`content/mj-raw/stray-br-close`, `syntax/namespaced-element-in-mj-raw`) now show the text as written. Cases: `content/mj-raw/split-conditional-ghost-table`, `content/mj-raw/conditional-comment`, `content/mj-raw/unbalanced-html-opaque`, `content/mj-raw/opaque-lt-in-text`, `content/mj-raw/close-name-prefix-match`, `content/mj-raw/deep-html-not-counted`, `head/mj-raw/opaque-unbalanced`, `print/conditional-comments`, `options/disable-comments/mj-raw-comment`, `warnings/duplicate-attribute-html-in-mj-raw`, `errors/unexpected-eof-in-mj-raw`.
+- **B20** (`0018-B20-wrapper-raw-children.patch`) Stock: mj-wrapper renders a raw child (mj-raw, text, comment) while its Outlook-only conditional comment (`<!--[if mso | IE]><table>`) is open, so only Outlook shows it. This also hits a `type="html"` include of bare text, which is wrapped in an mj-wrapper (D10). Required: the conditional comment is closed before a raw child and opened again after it. With `disable_comments` a comment child leaves an empty `<![endif]--><!--[if mso | IE]>` pair. Cases: `layout/wrapper/raw-child-visible`, `layout/wrapper/comment-child-visible`, `layout/wrapper/raw-and-comment-children`, `content/mj-raw/in-wrapper`, `include/body/html-type-bare-text-in-column`, `include/body/html-type-text`, `syntax/comment-in-mj-wrapper`, `upstream/issues/402-br-in-mj-wrapper`.
 
 ## Duplicate inputs
 

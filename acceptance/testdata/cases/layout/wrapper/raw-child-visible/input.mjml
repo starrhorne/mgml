@@ -1,0 +1,8 @@
+<mjml>
+  <mj-body>
+    <mj-wrapper>
+      <mj-raw><div style="font-size:16px">x</div></mj-raw>
+      <mj-section><mj-column><mj-text>y</mj-text></mj-column></mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>
