@@ -2,7 +2,7 @@
   <mj-body>
     <mj-section>
       <mj-column>
-        <mj-text><input disabled disabled /></mj-text>
+        <input disabled disabled />
       </mj-column>
     </mj-section>
   </mj-body>

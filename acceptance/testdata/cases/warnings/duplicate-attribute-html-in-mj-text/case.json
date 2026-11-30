@@ -1,1 +1,1 @@
-{"description": "duplicate attribute on an HTML node in mj-text"}
+{"description": "a duplicate attribute on HTML in mj-text gives no warning: the content is opaque text (B26)"}

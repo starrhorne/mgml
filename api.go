@@ -19,10 +19,12 @@ const DefaultSocialIconOrigin = "https://www.mailjet.com/images/theme/v1/icons/i
 // RenderOptions controls HTML rendering.
 type RenderOptions struct {
 	// DisableComments drops comments from the rendered output, except the
-	// comments inside an mj-raw of a parsed template: Parse keeps the
-	// content of mj-raw as one text, which Render copies to the output as
+	// comments inside mj-raw and the other ending tags (mj-text,
+	// mj-button, mj-table, mj-navbar-link, mj-social-element,
+	// mj-accordion-text) of a parsed template: Parse keeps the content of
+	// these elements as one text, which Render copies to the output as
 	// written (whitespace kept, self-closing slashes kept or absent as in
-	// the source), comments included. A comment child of mj-raw in a
+	// the source), comments included. A comment child of one of them in a
 	// document built by FromJSON is dropped.
 	DisableComments bool
 	// SocialIconOrigin overrides the base URL of built-in social icons.
@@ -61,7 +63,7 @@ type ParseOptions struct {
 	IncludeLoader IncludeLoader
 	// MaxElementDepth is the deepest element nesting allowed, counted
 	// across includes (MJML elements and the HTML in them, except the
-	// opaque content of mj-raw). Deeper nesting is an ErrDepthLimit error
+	// opaque content of mj-raw, mj-text and the other ending tags). Deeper nesting is an ErrDepthLimit error
 	// at the element's start tag. Zero (or less) means
 	// DefaultMaxElementDepth (64). A value over MaxElementDepthCap (1000)
 	// means MaxElementDepthCap, so that parsing, rendering and printing,

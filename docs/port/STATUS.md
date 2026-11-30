@@ -7,9 +7,9 @@ historical.
 
 ## Result
 
-- `go test . -run TestAcceptance` passes all 1,648 corpus cases, every op,
-  byte for byte. `tools/acc.sh "" -q` prints `1648/1648`. The reference has
-  patches B18 to B25 for the fixes from the mgml spike
+- `go test . -run TestAcceptance` passes all 1,683 corpus cases, every op,
+  byte for byte. `tools/acc.sh "" -q` prints `1683/1683`. The reference has
+  patches B18 to B26 for the fixes from the mgml spike
   (`acceptance/README.md`, "mrml bugs fixed in the reference").
 - `go vet ./...` and `gofmt -l .` are clean. One dependency:
   `github.com/customerio/go-juicer` (CSS inlining, see below), which brings
@@ -43,7 +43,7 @@ helpers), `render_attr.go` (attribute lookup and typed getters),
 ## Limits
 
 - Element nesting: 64 (shared along an include chain; the opaque content of
-  mj-raw does not count); include nesting: 8. Both return `depth-limit`.
+  mj-raw and the other ending tags does not count); include nesting: 8. Both return `depth-limit`.
   `ParseOptions.MaxElementDepth` and `MaxIncludeDepth` change them (zero
   keeps the defaults), up to `MaxElementDepthCap` (1000) and
   `MaxIncludeDepthCap` (100); a larger value uses the cap. Parse then
@@ -118,11 +118,100 @@ cannot test it; the tests are `inline_css_test.go`, `FuzzInlineCSS` and
 - The printer writes `inline="…"` on mj-style (mrml drops it, D14), so a
   printed document that is parsed again keeps its inlining.
 
+## Opaque ending tags (R11, B26)
+
+mj-text, mj-button, mj-table, mj-navbar-link, mj-social-element and
+mj-accordion-text keep their content as one text, as B19 did for mj-raw
+(`opaqueChildren` in `internal/mjml/parse_raw.go`, which calls
+`cursor.readOpaque`; reference patch
+`tools/goldengen/patches/0024-B26-opaque-ending-tags.patch`). Node mjml
+copies the source text of these ending tags (mjml-parser-xml `endingTags`),
+so input that node accepts no longer fails: misnested tags
+(`<b><i>x</b></i>`), a `<` in text, an Outlook ghost table opened in one
+mj-text and closed in the next. mj-accordion-title was already text only.
+The effects, each checked:
+
+- **JSON AST.** A parsed ending tag has one string child, or none when the
+  content is empty or only whitespace (Rust `trim`; mjml trims the content,
+  and a blank mj-social-element must render no label). mj-raw keeps its B19
+  rule: only empty content gives no child.
+- **FromJSON** still accepts element children (raw nodes for mj-text and the
+  raw-children tags; body components for mj-button and mj-table), and
+  renders them as before (`json/body/mj-text-nested-html`,
+  `json/body/mj-button-component-children`). Their print is markup, which
+  parses back as one text, so that case is a print_dense round-trip
+  exception.
+- **Print and pretty print.** The text is printed as it is; the pretty
+  print indents its first line only and no longer re-indents the HTML
+  (D14 already said the pretty print does not keep text whitespace). A
+  dense print parses back to the same text.
+- **DisableComments.** Comments (and conditional comments) inside are part
+  of the text and stay. `api.go`, `mgml.go`, `README.md` and the CLI flag
+  help say so.
+- **Depth limit.** HTML inside no longer counts. `TestDepthLimits` and
+  `TestDepthCaps` (R6) used HTML in mj-text and mj-table, and nested
+  mj-accordion and mj-navbar through mj-accordion-text and mj-navbar-link,
+  for depth. Those cases now use HTML elements in mj-column; the deep HTML
+  in each ending tag is in the "does not count" list, and nesting through
+  an accordion or navbar is no longer possible.
+- **Unknown mj-\* warning (S5/B22).** An `mj-*` tag inside is text: no
+  component, no warning, and an mj-include there is not loaded (as in
+  mjml). `content/mj-button/mj-text-child` now writes a literal
+  `<mj-text>` in the button, as node does.
+- **mj-attributes and mj-class** apply to the element's own attributes,
+  which are parsed before the content as before (`content/mj-text/mj-class-applies`,
+  `TestOpaqueEndingTags`). They never applied to HTML inside.
+- **B4, B11, R1/R2 inside.** No longer apply inside: a stray `</br>` or
+  `</img>`, a namespaced element, and the case of close or void names are
+  written as they are (a browser reads `</br>` as `<br>` and ignores
+  `</img>`). They still apply to HTML elsewhere (`syntax/stray-close-br-in-column`,
+  `syntax/uppercase-void-in-column`).
+- **Warnings on HTML inside.** None: no duplicate-attribute warning
+  (`warnings/duplicate-attribute-html-in-mj-text` now has none;
+  `warnings/duplicate-attribute-valueless` moved its `<input>` to the
+  column).
+- **Close tag.** The literal `</mj-text` (the element's own lowercase name)
+  not followed by a name character, as in B19; `</MJ-TEXT>` is text. No
+  such close tag is `unexpected-eof` at the start tag (also for a wrong
+  close such as `<mj-text>x</mj-button>`).
+- **Renderers.** None inspects these children beyond rendering them in
+  order. mj-social-element tests `len(Children) > 0` to render its label
+  (hence the blank rule above). mj-table renders its children with
+  `renderChildrenIndexed` and computes no width from them. mj-button and
+  mj-navbar-link write the children inside the link. Font imports come from
+  the `font-family` attribute only (D19). The CSS inliner works on the
+  rendered HTML string, not on parsed nodes; HTML in these tags is now
+  passed to it as written.
+- **Whitespace and entities.** The parser used to drop text that was only
+  whitespace and started with a newline (between tags) and wrote every
+  element back in a normal form (`<br />`, `"`-quoted attributes, close
+  tags in the start tag's case). Now newlines and indentation inside stay,
+  and tags are written as in the source. mjml trims the start and end of
+  the content; the reference and mgml keep them, as for mj-raw. Entities
+  were never decoded and still are not.
+- **Error cases.** The cases that used mj-text to reach the strict
+  tokenizer (`<` in text, CDATA, processing instruction, malformed
+  conditional comment, close-tag prefix and name) now use an HTML element in
+  mj-column, and the tests that did the same (`span_test.go`,
+  `spike_test.go`, `cmd/mgml` positions and flags) were moved too.
+
+Goldens changed in 114 existing cases, besides the two moved ones (most for whitespace kept inside
+mj-text, mj-table, mj-button and mj-accordion-text; then HTML written as in
+the source: void tags and self-closing slashes, stray void closes,
+close-tag case, single-quoted and duplicate attributes; comments kept with
+DisableComments; `mj-*` inside written as text; blank mj-text empty), and
+23 cases were added. The full list is entry B26 in `acceptance/README.md`.
+
 ## Known gaps (no corpus case)
 
-- HTML in mj-raw is copied as it is (B19, as in mjml). A self-closing
-  non-void tag there (`<div />`) is not expanded to `<div></div>`, so an
-  HTML5 browser reads it as a start tag. The README says so.
+- HTML in mj-raw and the other ending tags is copied as it is (B19, B26,
+  as in mjml). A self-closing non-void tag there (`<div />`) is not
+  expanded to `<div></div>`, so an HTML5 browser reads it as a start tag.
+  The README says so.
+- The content of an ending tag ends at the first `</mj-text` (B19, B26).
+  mjml-parser-xml counts nested ending tags, so as far as the port knows
+  (not checked against node) mjml ends
+  `<mj-text><mj-text>a</mj-text>b</mj-text>` at the second close tag.
 
 - serde's sequence forms of derived structs (`attributes` as an array for
   `<mjml>` or mj-breakpoint, `{"css":[true]}` for includes) are rejected by

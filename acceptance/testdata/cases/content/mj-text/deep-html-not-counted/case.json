@@ -1,0 +1,1 @@
+{"description": "HTML in mj-text is opaque text, so 70 nested div do not count toward the element depth limit (B26)"}

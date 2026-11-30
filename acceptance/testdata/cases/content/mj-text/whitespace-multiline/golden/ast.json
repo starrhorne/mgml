@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-text","children":["\n          Line one\n          ",{"type":"span","children":["Line two"]}]}]}]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-text","children":["\n          Line one\n          <span>Line two</span>\n        "]}]}]}]}]}

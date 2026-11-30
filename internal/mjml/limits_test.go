@@ -62,13 +62,16 @@ func TestElementDepthLimit(t *testing.T) {
 	}
 	checkErr(t, "limit 3", parseErr(t, body(divs(2)), ParseOptions{MaxElementDepth: 3}),
 		ErrDepthLimit, Origin{}, Span{20, 24})
-	// mj-raw content is opaque and does not count (M1).
+	// mj-raw and mj-text content is opaque and does not count (M1, R11).
 	if e := parseErr(t, body("<mj-raw>"+strings.Repeat("<div>", 500)+"</mj-raw>"), ParseOptions{}); e != nil {
 		t.Errorf("500 div in mj-raw: %v", e)
 	}
+	if e := parseErr(t, body("<mj-text>"+strings.Repeat("<div>", 500)+"</mj-text>"), ParseOptions{}); e != nil {
+		t.Errorf("500 div in mj-text: %v", e)
+	}
 	// The depth is shared along an include chain.
 	inc := body(divs(30)[:30*5] + `<mj-include path="a" />` + divs(30)[30*5:])
-	files := mapLoader{"a": "<mj-text>" + divs(40) + "</mj-text>"}
+	files := mapLoader{"a": "<mj-column>" + divs(40) + "</mj-column>"}
 	e := parseErr(t, inc, ParseOptions{Loader: files})
 	if e == nil || e.Kind != ErrDepthLimit || e.Origin != (Origin{Include: true, Path: "a"}) {
 		t.Errorf("across an include: got %v, want depth-limit in include a", e)

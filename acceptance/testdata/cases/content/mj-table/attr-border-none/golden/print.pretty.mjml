@@ -3,14 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-table border="none">
-          <tr>
-            <td>
-              1
-            </td>
-            <td>
-              2
-            </td>
-          </tr>
+          <tr><td>1</td><td>2</td></tr>
         </mj-table>
       </mj-column>
     </mj-section>

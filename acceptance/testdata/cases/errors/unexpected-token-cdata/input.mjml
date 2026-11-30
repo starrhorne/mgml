@@ -2,7 +2,7 @@
   <mj-body>
     <mj-section>
       <mj-column>
-        <mj-text><![CDATA[x < y]]></mj-text>
+        <div><![CDATA[x < y]]></div>
       </mj-column>
     </mj-section>
   </mj-body>

@@ -62,12 +62,13 @@ func TestCloseTagErrorNames(t *testing.T) {
 	cases := []struct {
 		name, body, expected, found, msg string
 	}{
-		{"html", "<i>a</b>", "i", "b", "</b> does not close <i>"},
-		{"prefix", "<o:p>a</p>", "o:p", "p", "</p> does not close <o:p>"},
-		{"component", "a</mj-button>", "mj-text", "mj-button", "</mj-button> does not close <mj-text>"},
+		{"html", "<div><i>a</b></div>", "i", "b", "</b> does not close <i>"},
+		{"prefix", "<div><o:p>a</p></div>", "o:p", "p", "</p> does not close <o:p>"},
+		{"component", "</mj-button>", "mj-column", "mj-button", "</mj-button> does not close <mj-column>"},
 	}
 	for _, c := range cases {
-		src := "<mjml><mj-body><mj-section><mj-column><mj-text>" + c.body + "</mj-text></mj-column></mj-section></mj-body></mjml>"
+		// HTML in a column is parsed as elements (in mj-text it is opaque).
+		src := "<mjml><mj-body><mj-section><mj-column>" + c.body + "</mj-column></mj-section></mj-body></mjml>"
 		_, _, err := mgml.Parse(src, mgml.ParseOptions{})
 		var pe *mgml.ParseError
 		if !errors.As(err, &pe) {

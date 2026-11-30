@@ -5,11 +5,7 @@
         <mj-social>
           <mj-social-element name="facebook" href="https://f/">
             
-            Share 
-            <b>
-              test
-            </b>
-             hi
+            Share <b>test</b> hi
           
           </mj-social-element>
         </mj-social>

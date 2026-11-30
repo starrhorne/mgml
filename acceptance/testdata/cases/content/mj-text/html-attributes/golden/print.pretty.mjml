@@ -3,10 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          <span class="a" style="color:red" data-x="1">
-            x
-          </span>
-          <input type="checkbox" checked />
+          <span class="a" style="color:red" data-x="1">x</span><input type="checkbox" checked>
         </mj-text>
       </mj-column>
     </mj-section>

@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text css-class="">
-          <span class="">
-            x
-          </span>
+          <span class="">x</span>
         </mj-text>
       </mj-column>
     </mj-section>

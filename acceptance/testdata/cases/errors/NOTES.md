@@ -27,10 +27,11 @@ JSON errors belong to `include/` and `json/`.
   case `content/mj-raw/unbalanced-html-opaque`: mj-raw content is opaque (B19).
   Stock mrml did not compare close-tag names, so the open tags consumed the
   following close tags and the stream ended (`unexpected-eof`).
-- `unexpected-token-mismatched-close-tag`, `unexpected-token-close-tag-prefix`,
-  `unexpected-token-unclosed-html-in-mj-text`: a close tag must name the
-  innermost open element (B18). These were accepted or gave `unexpected-eof`
-  before B18.
+- `unexpected-token-mismatched-close-tag`, `unexpected-token-close-tag-prefix`:
+  a close tag must name the innermost open element (B18). These were accepted
+  or gave `unexpected-eof` before B18. The former
+  `unexpected-token-unclosed-html-in-mj-text` is now the ok case
+  `content/mj-text/unclosed-html-opaque`: mj-text content is opaque (B26).
 - `unexpected-token-conditional-comment-in-body` / `-in-column` / `-in-head`:
   conditional comments are only accepted inside `mj-raw` and ending-tag content
   (mj-text, mj-button content, etc.), not directly in containers.
@@ -55,10 +56,14 @@ JSON errors belong to `include/` and `json/`.
   also produces an unexpected-attribute warning first (not observable on error).
 - `invalid-attribute-include-type-case`: `type="MJML"` is invalid (case sensitive).
   The span is the attribute value, not the tag.
-- `depth-limit-in-mj-text`: the 64-level limit also applies to HTML inside
-  mj-text. HTML in mj-raw is opaque text and does not count (B19,
-  `content/mj-raw/deep-html-not-counted`). `unexpected-token-processing-instruction`
-  and `syntax-malformed-conditional-comment` use mj-text for the same reason.
+- `depth-limit-in-html` (formerly `depth-limit-in-mj-text`): the 64-level limit
+  also applies to HTML elements in a column. HTML in mj-raw, mj-text and the
+  other ending tags is opaque text and does not count (B19, B26,
+  `content/mj-raw/deep-html-not-counted`, `content/mj-text/deep-html-not-counted`).
+  `syntax-lt-in-text`, `unexpected-token-cdata`,
+  `unexpected-token-processing-instruction`, `unexpected-token-close-tag-prefix`
+  and `syntax-malformed-conditional-comment` put their input in an HTML element
+  in mj-column for the same reason (they used mj-text before B26).
 
 ## Spans
 

@@ -2,7 +2,7 @@
   <mj-body>
     <mj-section>
       <mj-column>
-        <mj-text><?php echo 1; ?></mj-text>
+        <div><?php echo 1; ?></div>
       </mj-column>
     </mj-section>
   </mj-body>

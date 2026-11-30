@@ -2,6 +2,23 @@ package mjml
 
 import "github.com/starrhorne/mgml/internal/htmltok"
 
+// opaqueChildren is the children parser of the ending tags mj-text,
+// mj-button, mj-table, mj-navbar-link, mj-social-element and
+// mj-accordion-text. Their content is opaque, as in mjml (mjml-parser-xml
+// endingTags copy the source text): everything up to the literal "</name"
+// is one text child, written as it is. Content that is only whitespace
+// gives no child, as mjml trims it. mj-raw (parseMjRaw) keeps any non-empty
+// content. FromJSON still accepts element children.
+func opaqueChildren(name string) func(*cursor) ([]Child, error) {
+	return func(c *cursor) ([]Child, error) {
+		text, err := c.readOpaque(name)
+		if err != nil || isBlank(text) {
+			return nil, err
+		}
+		return []Child{&Text{Content: text}}, nil
+	}
+}
+
 // parseRawChildren is parse_raw_children (parser.md 5.6).
 func parseRawChildren(c *cursor) ([]Child, error) {
 	var out []Child

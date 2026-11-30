@@ -10,5 +10,5 @@
   "path": null,
   "reason": null,
   "message": "unable to parse next template in root template",
-  "source": "invalid element at 5:20 cause invalid name token"
+  "source": "invalid element at 5:16 cause invalid name token"
 }

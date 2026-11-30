@@ -3,21 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          <p>
-            Para 
-            <b>
-              bold
-            </b>
-             
-            <a href="https://example.com">
-              link
-            </a>
-          </p>
-          <ul>
-            <li>
-              one
-            </li>
-          </ul>
+          <p>Para <b>bold</b> <a href="https://example.com">link</a></p><ul><li>one</li></ul>
         </mj-text>
       </mj-column>
     </mj-section>

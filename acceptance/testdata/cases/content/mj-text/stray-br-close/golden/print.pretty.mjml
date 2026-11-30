@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          a
-          <br />
-          b
+          a</br>b
         </mj-text>
       </mj-column>
     </mj-section>

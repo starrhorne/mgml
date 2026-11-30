@@ -3,25 +3,25 @@
     <mj-section>
       <mj-column>
         <mj-table role="presentation">
+          
           <tr>
-            <td>
-              Presentation
-            </td>
+            <td>Presentation</td>
           </tr>
+        
         </mj-table>
         <mj-table role="none">
+          
           <tr>
-            <td>
-              None
-            </td>
+            <td>None</td>
           </tr>
+        
         </mj-table>
         <mj-table>
+          
           <tr>
-            <td>
-              Default
-            </td>
+            <td>Default</td>
           </tr>
+        
         </mj-table>
       </mj-column>
     </mj-section>

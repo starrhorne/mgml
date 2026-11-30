@@ -8,11 +8,11 @@
               Why use an accordion?
             </mj-accordion-title>
             <mj-accordion-text>
-              <span>
-                
-                Because emails with a lot of content are most of the time a very bad experience on mobile, mj-accordion comes handy when you want to deliver a lot of information in a concise way.
               
+              <span>
+                Because emails with a lot of content are most of the time a very bad experience on mobile, mj-accordion comes handy when you want to deliver a lot of information in a concise way.
               </span>
+            
             </mj-accordion-text>
           </mj-accordion-element>
           <mj-accordion-element>
@@ -22,11 +22,11 @@
             
             </mj-accordion-title>
             <mj-accordion-text background-color="brown" color="red" css-class="testing-text">
-              <span>
-                
-                Content is stacked into tabs and users can expand them at will. If responsive styles are not supported (mostly on desktop clients), tabs are then expanded and your content is readable at once.
               
+              <span>
+                Content is stacked into tabs and users can expand them at will. If responsive styles are not supported (mostly on desktop clients), tabs are then expanded and your content is readable at once.
               </span>
+            
             </mj-accordion-text>
           </mj-accordion-element>
         </mj-accordion>

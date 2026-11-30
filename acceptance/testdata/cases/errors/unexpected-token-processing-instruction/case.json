@@ -1,1 +1,1 @@
-{"description": "processing instruction in mj-text", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [71, 87]}}
+{"description": "processing instruction in an HTML element in mj-column", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [67, 83]}}

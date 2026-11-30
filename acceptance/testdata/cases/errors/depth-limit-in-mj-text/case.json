@@ -1,1 +1,0 @@
-{"description": "deep nesting inside mj-text", "expect": "error", "error": {"kind": "depth-limit", "origin": {"include": false}}}

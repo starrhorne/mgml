@@ -2,10 +2,10 @@ package mjml
 
 import "github.com/starrhorne/mgml/internal/jsonx"
 
-// parseMjTable parses MjTable (generic component, body children).
+// parseMjTable parses MjTable (generic component, opaque content).
 func parseMjTable(c *cursor, tag token) (*MjTable, error) {
 	e := &MjTable{}
-	if err := parseElement(c, &e.Element, parseBodyChildren); err != nil {
+	if err := parseElement(c, &e.Element, opaqueChildren(TagMjTable)); err != nil {
 		return nil, err
 	}
 	return e, nil

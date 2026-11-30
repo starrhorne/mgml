@@ -5,13 +5,13 @@
     "include": false
   },
   "span": [
-    71,
-    87
+    67,
+    83
   ],
   "attribute": null,
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "unexpected token in root template at position 71:87",
+  "message": "unexpected token in root template at position 67:83",
   "source": null
 }

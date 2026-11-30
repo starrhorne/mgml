@@ -5,10 +5,10 @@ import (
 	"github.com/starrhorne/mgml/internal/units"
 )
 
-// parseMjButton parses MjButton (generic component, body children).
+// parseMjButton parses MjButton (generic component, opaque content).
 func parseMjButton(c *cursor, tag token) (*MjButton, error) {
 	e := &MjButton{}
-	if err := parseElement(c, &e.Element, parseBodyChildren); err != nil {
+	if err := parseElement(c, &e.Element, opaqueChildren(TagMjButton)); err != nil {
 		return nil, err
 	}
 	return e, nil

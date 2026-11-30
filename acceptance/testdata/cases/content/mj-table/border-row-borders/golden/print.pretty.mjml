@@ -3,16 +3,10 @@
     <mj-section>
       <mj-column>
         <mj-table border="1px solid #ddd">
-          <tr style="border-bottom:1px solid #eee">
-            <th>
-              A
-            </th>
-          </tr>
-          <tr>
-            <td>
-              1
-            </td>
-          </tr>
+          
+          <tr style="border-bottom:1px solid #eee"><th>A</th></tr>
+          <tr><td>1</td></tr>
+        
         </mj-table>
       </mj-column>
     </mj-section>

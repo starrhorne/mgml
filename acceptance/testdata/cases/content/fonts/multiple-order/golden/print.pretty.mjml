@@ -9,11 +9,7 @@
           b
         </mj-button>
         <mj-table font-family="Open Sans, Roboto">
-          <tr>
-            <td>
-              c
-            </td>
-          </tr>
+          <tr><td>c</td></tr>
         </mj-table>
         <mj-text font-family="Droid Sans, Lato">
           d

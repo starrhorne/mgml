@@ -3,11 +3,9 @@
     <mj-section>
       <mj-column>
         <mj-button href="#">
-          <!-- Just a comment -->
-          <b>
-            foo
-          </b>
           
+          <!-- Just a comment -->
+          <b>foo</b>
           bar
         
         </mj-button>

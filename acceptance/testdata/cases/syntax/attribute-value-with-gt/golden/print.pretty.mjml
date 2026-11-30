@@ -4,9 +4,7 @@
       <mj-column>
         <mj-text>
           <span title="a > b
-c">
-            x
-          </span>
+c">x</span>
         </mj-text>
       </mj-column>
     </mj-section>

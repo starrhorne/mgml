@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-button>
-          <mj-text>
-            inside
-          </mj-text>
+          <mj-text>inside</mj-text>
         </mj-button>
       </mj-column>
     </mj-section>

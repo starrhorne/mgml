@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          <!--[if !mso]><!-->
-          visible
-          <!--<![endif]-->
+          <!--[if !mso]><!-->visible<!--<![endif]-->
         </mj-text>
       </mj-column>
     </mj-section>

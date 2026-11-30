@@ -122,7 +122,7 @@ func TestIncludes(t *testing.T) {
 }
 
 func TestRenderFlags(t *testing.T) {
-	tmpl := `<mjml><mj-body><mj-section><mj-column><mj-text font-family="Inter, Lato">x<!-- note --></mj-text></mj-column></mj-section></mj-body></mjml>`
+	tmpl := `<mjml><mj-body><mj-section><mj-column><!-- note --><mj-text font-family="Inter, Lato">x</mj-text></mj-column></mj-section></mj-body></mjml>`
 
 	_, out, _ := runCLI(t, tmpl, "render")
 	if !strings.Contains(out, "<!-- note -->") || !strings.Contains(out, "family=Lato") {
@@ -230,7 +230,7 @@ func TestPositions(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("bad.mjml", "<mj-section>\n  <mj-column>\n    <mj-text><b>é</i></mj-text>\n  </mj-column>\n</mj-section>")
+	write("bad.mjml", "<mj-section>\n  <mj-column>\n    <section><b>é</i></section>\n  </mj-column>\n</mj-section>")
 	write("warn.mjml", "<mj-section>\n  <mj-column>\n    <mj-text color=\"red\" color=\"blue\">x</mj-text>\n  </mj-column>\n</mj-section>")
 	body := func(s string) string { return "<mjml>\n  <mj-body>\n" + s + "\n  </mj-body>\n</mjml>" }
 	for _, tc := range []struct {
@@ -238,7 +238,7 @@ func TestPositions(t *testing.T) {
 		code            int
 	}{
 		{"eof", "<mjml>\n  <mj-body>", "mgml: unexpected-eof in root template at 2:3\n", 1},
-		{"wrong close tag", body("    <mj-text>\t<b>x</i></mj-text>"),
+		{"wrong close tag", body("    <section>\t<b>x</i></section>"),
 			"mgml: unexpected-token in root template at 3:19: </i> does not close <b>\n", 1},
 		{"missing attribute", body("    <mj-include />"),
 			"mgml: missing-attribute \"path\" in root template at 3:5\n", 1},

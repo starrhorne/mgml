@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-text","children":[{"type":"p","children":[{"type":"em","children":["foo"]}," ",{"type":"strong","children":["bar"]}]}]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-text","children":["\n      <p>\n        <em>foo</em> <strong>bar</strong>\n      </p>\n    "]}]}]}

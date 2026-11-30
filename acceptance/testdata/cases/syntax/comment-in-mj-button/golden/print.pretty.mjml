@@ -3,8 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-button href="#">
-          Go 
-          <!-- button comment -->
+          Go <!-- button comment -->
         </mj-button>
       </mj-column>
     </mj-section>

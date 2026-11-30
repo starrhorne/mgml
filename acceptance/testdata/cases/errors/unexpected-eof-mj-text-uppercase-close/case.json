@@ -1,0 +1,1 @@
+{"description": "the close tag of mj-text is matched with case, as for mj-raw: </MJ-TEXT> is text", "expect": "error", "error": {"kind": "unexpected-eof", "origin": {"include": false}}}

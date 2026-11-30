@@ -2,7 +2,7 @@
   <mj-body>
     <mj-section>
       <mj-column>
-        <mj-text><!- -[if mso]>--></mj-text>
+        <div><!- -[if mso]>--></div>
       </mj-column>
     </mj-section>
   </mj-body>

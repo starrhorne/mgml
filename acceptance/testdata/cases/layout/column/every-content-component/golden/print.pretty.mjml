@@ -12,11 +12,7 @@
         <mj-divider />
         <mj-spacer height="10px" />
         <mj-table>
-          <tr>
-            <td>
-              cell
-            </td>
-          </tr>
+          <tr><td>cell</td></tr>
         </mj-table>
         <mj-raw>
           <span>raw</span>

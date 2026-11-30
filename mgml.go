@@ -68,9 +68,11 @@ func FromJSON(data []byte) (doc *Document, err error) {
 // larger than RenderOptions.MaxOutputBytes (ErrOutputTooLarge), or after a
 // panic, a bug in mgml (the error wraps ErrPanic). Render never panics.
 //
-// The content of an mj-raw of a parsed template is written as it is in the
-// source: its whitespace, its self-closing slashes (or their absence) and
-// its comments, which stay even with RenderOptions.DisableComments.
+// The content of mj-raw and the other ending tags (mj-text, mj-button,
+// mj-table, mj-navbar-link, mj-social-element, mj-accordion-text) of a
+// parsed template is written as it is in the source: its whitespace, its
+// self-closing slashes (or their absence) and its comments, which stay even
+// with RenderOptions.DisableComments.
 func (d *Document) Render(opts RenderOptions) (html string, err error) {
 	defer func() {
 		if r := recover(); r != nil {

@@ -76,21 +76,29 @@ A `Document` also has `Title`, `Preview`, `JSON`, `PrintDense` and
 
 ## Behaviour notes
 
-- The content of `<mj-raw>` (in `mj-body` and in `mj-head`) is copied to
-  the output as it is, as in mjml. So the HTML in it is not checked or
-  repaired, its whitespace stays, and a self-closing slash stays or is
-  absent as in the source (`<br/>` stays `<br/>`, `<br>` stays `<br>`).
-  A self-closing non-void tag such as `<div />` or `<span />` also stays
-  as written, and HTML5 browsers read it as a start tag: write
-  `<div></div>`. Self-closing MJML components (`<mj-image ... />`,
-  `<mj-spacer />`) are not affected.
+- The content of the ending tags `<mj-raw>` (in `mj-body` and in
+  `mj-head`), `<mj-text>`, `<mj-button>`, `<mj-table>`,
+  `<mj-navbar-link>`, `<mj-social-element>` and `<mj-accordion-text>` is
+  copied to the output as it is, as in mjml. It ends at the first
+  `</mj-text` (the element's own name, in lowercase) that is not followed
+  by a name character; without one the parse fails with `unexpected-eof`.
+  So the HTML in it is not checked or repaired: misnested tags
+  (`<b><i>x</b></i>`) and an Outlook ghost table opened in one element and
+  closed in a later one are accepted; its whitespace stays (content that
+  is only whitespace counts as empty, except in `mj-raw`); and a
+  self-closing slash stays or is absent as in the source (`<br/>` stays
+  `<br/>`, `<br>` stays `<br>`). A self-closing non-void tag such as
+  `<div />` or `<span />` also stays as written, and HTML5 browsers read it
+  as a start tag: write `<div></div>`. `mj-*` tags inside are text too
+  (`<mj-include>` there is not loaded). Self-closing MJML components
+  (`<mj-image ... />`, `<mj-spacer />`) are not affected.
 - `RenderOptions.DisableComments` does not remove the comments inside
-  `<mj-raw>`: they are part of its content, which is copied as it is. (In
-  a document built by `FromJSON`, a `comment` child of `mj-raw` is still
+  these ending tags: they are part of the content, which is copied as it
+  is. (In a document built by `FromJSON`, a `comment` child is still
   removed.)
-- HTML in `mj-text`, `mj-button` and the other ending tags is parsed: it
-  must be balanced, and each close tag must name its element (ASCII case
-  is ignored: `</P>` closes `<p>`). A close tag that does not gives an
+- HTML elsewhere (directly in `mj-body`, a section or a column) is parsed:
+  it must be balanced, and each close tag must name its element (ASCII
+  case is ignored: `</P>` closes `<p>`). A close tag that does not gives an
   `unexpected-token` error at the close tag, with `ParseError.Expected`
   (the open element) and `ParseError.Found` (the close tag's name) set:
   `</b> does not close <i>`.

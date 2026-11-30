@@ -5,10 +5,8 @@
         <mj-text>
           
           Line one
-          
-          <span>
-            Line two
-          </span>
+          <span>Line two</span>
+        
         </mj-text>
       </mj-column>
     </mj-section>

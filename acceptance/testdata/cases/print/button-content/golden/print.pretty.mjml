@@ -3,10 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-button href="#">
-          Click 
-          <b>
-            here
-          </b>
+          Click <b>here</b>
         </mj-button>
       </mj-column>
     </mj-section>

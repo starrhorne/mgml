@@ -11,11 +11,7 @@
       <mj-divider />
       <mj-spacer height="10px" />
       <mj-table>
-        <tr>
-          <td>
-            cell
-          </td>
-        </tr>
+        <tr><td>cell</td></tr>
       </mj-table>
       <mj-social>
         <mj-social-element name="twitter" href="https://example.com">

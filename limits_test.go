@@ -20,15 +20,12 @@ func TestDepthLimits(t *testing.T) {
 	body := func(s string) string { return "<mjml><mj-body>" + s + "</mj-body></mjml>" }
 	open := func(tag string) string { return strings.Repeat(tag, n) }
 	deep := map[string]string{
-		"html in body":    body(open("<div>")),
-		"html in mj-text": body("<mj-text>" + open("<span>") + "</mj-text>"),
-		"mj-wrapper":      body(open("<mj-wrapper>")),
-		"mj-hero":         body(open("<mj-hero>")),
-		"mj-column":       body(open("<mj-section><mj-column>")),
-		"mj-group":        body(open("<mj-section><mj-group><mj-column>")),
-		"mj-accordion":    body(open("<mj-accordion><mj-accordion-element><mj-accordion-text>")),
-		"mj-navbar":       body(open("<mj-navbar><mj-navbar-link>")),
-		"mj-table":        body("<mj-table>" + open("<tr>") + "</mj-table>"),
+		"html in body":      body(open("<div>")),
+		"html in mj-column": body("<mj-section><mj-column>" + open("<span>") + "</mj-column></mj-section>"),
+		"mj-wrapper":        body(open("<mj-wrapper>")),
+		"mj-hero":           body(open("<mj-hero>")),
+		"mj-column":         body(open("<mj-section><mj-column>")),
+		"mj-group":          body(open("<mj-section><mj-group><mj-column>")),
 	}
 	for name, src := range deep {
 		_, _, err := mgml.Parse(src, mgml.ParseOptions{})
@@ -38,10 +35,18 @@ func TestDepthLimits(t *testing.T) {
 		}
 	}
 
-	// mj-raw content is opaque text: deep HTML in it does not count.
+	// The content of mj-raw and the other ending tags is opaque text: deep
+	// HTML in it does not count.
 	for name, src := range map[string]string{
-		"html in mj-raw": body("<mj-raw>" + open("<div>") + "</mj-raw>"),
-		"html in head":   "<mjml><mj-head><mj-raw>" + open("<div>") + "</mj-raw></mj-head></mjml>",
+		"html in mj-raw":            body("<mj-raw>" + open("<div>") + "</mj-raw>"),
+		"html in head":              "<mjml><mj-head><mj-raw>" + open("<div>") + "</mj-raw></mj-head></mjml>",
+		"html in mj-text":           body("<mj-text>" + open("<span>") + "</mj-text>"),
+		"html in mj-button":         body("<mj-button>" + open("<span>") + "</mj-button>"),
+		"html in mj-table":          body("<mj-table>" + open("<tr>") + "</mj-table>"),
+		"html in mj-navbar-link":    body("<mj-navbar><mj-navbar-link>" + open("<b>") + "</mj-navbar-link></mj-navbar>"),
+		"html in mj-social-element": body("<mj-social><mj-social-element>" + open("<b>") + "</mj-social-element></mj-social>"),
+		"html in mj-accordion-text": body("<mj-accordion><mj-accordion-element><mj-accordion-text>" + open("<b>") +
+			"</mj-accordion-text></mj-accordion-element></mj-accordion>"),
 	} {
 		d, _, err := mgml.Parse(src, mgml.ParseOptions{})
 		if err != nil {
@@ -186,14 +191,13 @@ func TestDepthCaps(t *testing.T) {
 		return strings.Repeat(open, k) + "x" + strings.Repeat(close, k)
 	}
 	deep := map[string]string{
-		"mj-hero":      body(nest("<mj-hero>", "</mj-hero>", 1)),
-		"mj-wrapper":   body(nest("<mj-wrapper>", "</mj-wrapper>", 1)),
-		"mj-column":    body(nest("<mj-section><mj-column>", "</mj-column></mj-section>", 2)),
-		"mj-group":     body(nest("<mj-section><mj-group><mj-column>", "</mj-column></mj-group></mj-section>", 3)),
-		"mj-accordion": body(nest("<mj-accordion><mj-accordion-element><mj-accordion-text>", "</mj-accordion-text></mj-accordion-element></mj-accordion>", 3)),
-		"mj-navbar":    body(nest("<mj-navbar><mj-navbar-link>", "</mj-navbar-link></mj-navbar>", 2)),
-		"mj-text html": body("<mj-text>" + nest("<span>", "</span>", 1) + "</mj-text>"),
-		"mj-table":     body("<mj-table>" + nest("<tr>", "</tr>", 1) + "</mj-table>"),
+		"mj-hero":    body(nest("<mj-hero>", "</mj-hero>", 1)),
+		"mj-wrapper": body(nest("<mj-wrapper>", "</mj-wrapper>", 1)),
+		"mj-column":  body(nest("<mj-section><mj-column>", "</mj-column></mj-section>", 2)),
+		"mj-group":   body(nest("<mj-section><mj-group><mj-column>", "</mj-column></mj-group></mj-section>", 3)),
+		// HTML in a column is parsed as elements; in mj-text and the other
+		// ending tags it is opaque text, which adds no depth.
+		"html": body("<mj-section><mj-column>" + nest("<span>", "</span>", 1) + "</mj-column></mj-section>"),
 	}
 	inline := `<mj-head><mj-style inline="inline">td { color: red }</mj-style></mj-head>`
 	for name, src := range deep {

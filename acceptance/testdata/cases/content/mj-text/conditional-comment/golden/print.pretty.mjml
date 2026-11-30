@@ -3,12 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          <!--[if mso]>
-          <b>
-            outlook
-          </b>
-          <![endif]-->
-          text
+          <!--[if mso]><b>outlook</b><![endif]-->text
         </mj-text>
       </mj-column>
     </mj-section>

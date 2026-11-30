@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          <a href="https://a.example">
-            x
-          </a>
+          <a href="https://a.example" href="https://b.example">x</a>
         </mj-text>
       </mj-column>
     </mj-section>
