@@ -119,3 +119,32 @@ func FuzzFromJSON(f *testing.F) {
 		exercise(t, d)
 	})
 }
+
+// FuzzInlineCSS checks the CSS inliner (mj-style inline="inline"): fuzzed CSS
+// applied to fuzzed raw HTML and text in the body. Render may return an
+// error but must not panic.
+func FuzzInlineCSS(f *testing.F) {
+	for _, s := range [][3]string{
+		{`.x { color: green; }`, `<p class="x" style="color:red">a</p>`, `<b class="x">t</b>`},
+		{`#i { color: blue !important; } p { margin: 0 }`, `<div><p id="i">a</p></div>`, `x`},
+		{`@media (max-width: 480px) { .x { color: red; } } a:hover { color: red } .x::before { content: "*" }`, `<a class="x">a</a>`, ``},
+		{`.a .b > .c + .d ~ .e, :is(.f, .g):not(.h) { color: red }`, `<div class="a"><div class="b"><p class="c"></p><p class="d"></p><p class="e"></p></div></div>`, ``},
+		{`.x { color: var(--a); --a: var(--b); --b: var(--a); }`, `<p class="x">a</p>`, ``},
+		{`}}} {{{ [[ .x { color: green`, `<table><tr><td class="x">a`, `<!--[if mso]><p class="x">c</p><![endif]-->`},
+		{`p { font-family: "a\"b" }`, `<p style="font-family:&quot;x&quot;">&nbsp;&amp;{{ v }}</p>`, `{% if a %}<p>b</p>{% endif %}`},
+	} {
+		f.Add(s[0], s[1], s[2])
+	}
+	f.Fuzz(func(t *testing.T, css, raw, text string) {
+		src := `<mjml><mj-head><mj-style inline="inline">` + css + `</mj-style></mj-head><mj-body>` +
+			`<mj-raw>` + raw + `</mj-raw><mj-section><mj-column><mj-text css-class="x">` + text +
+			`</mj-text></mj-column></mj-section></mj-body></mjml>`
+		d, _, err := mgml.Parse(src, mgml.ParseOptions{})
+		if err != nil {
+			return
+		}
+		if _, err := d.Render(mgml.RenderOptions{}); err != nil {
+			t.Logf("render error: %v", err)
+		}
+	})
+}
