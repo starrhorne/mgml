@@ -15,6 +15,7 @@ type ParseOptions struct {
 	Loader          Loader // never nil (the root package passes a noop loader)
 	MaxElementDepth int    // <= 0: DefaultMaxElementDepth
 	MaxIncludeDepth int    // <= 0: DefaultMaxIncludeDepth
+	MaxIncludeBytes int    // <= 0: DefaultMaxIncludeBytes
 }
 
 // Parse parses an MJML document (mrml::parse_with_options).
@@ -26,6 +27,7 @@ func Parse(src string, opts ParseOptions) (*Mjml, []Warning, error) {
 		loader:          opts.Loader,
 		maxElementDepth: orDefault(opts.MaxElementDepth, DefaultMaxElementDepth),
 		maxIncludeDepth: orDefault(opts.MaxIncludeDepth, DefaultMaxIncludeDepth),
+		maxIncludeBytes: orDefault(opts.MaxIncludeBytes, DefaultMaxIncludeBytes),
 	}
 	c := newCursor(src, st)
 	var root *Mjml

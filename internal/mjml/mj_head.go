@@ -169,7 +169,7 @@ func renderFontFamilies(ctx *renderContext, c *renderCursor) {
 	add := func(href string) {
 		var sb buffer
 		sb.pushStr("<link href=")
-		writeAttrValue(&sb.sb, href)
+		sb.pushAttrValue(href)
 		sb.pushStr(` rel="stylesheet" type="text/css">`)
 		links = append(links, sb.String()...)
 		imports = append(imports, "@import url("+href+");"...)

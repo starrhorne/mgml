@@ -28,6 +28,7 @@ func Parse(src string, opts ParseOptions) (doc *Document, warnings []Warning, er
 		Loader:          loader,
 		MaxElementDepth: opts.MaxElementDepth,
 		MaxIncludeDepth: opts.MaxIncludeDepth,
+		MaxIncludeBytes: opts.MaxIncludeBytes,
 	})
 	if err != nil {
 		return nil, nil, convertError(err)
@@ -59,8 +60,9 @@ func FromJSON(data []byte) (doc *Document, err error) {
 
 // Render renders the document to HTML. The error is not nil only when the
 // document has inline mj-style CSS (mj-style inline="inline") and applying
-// it to the HTML fails (the error wraps ErrInlineCSS), or after a panic, a
-// bug in mgml (the error wraps ErrPanic). Render never panics.
+// it to the HTML fails (the error wraps ErrInlineCSS), when the HTML is
+// larger than RenderOptions.MaxOutputBytes (ErrOutputTooLarge), or after a
+// panic, a bug in mgml (the error wraps ErrPanic). Render never panics.
 func (d *Document) Render(opts RenderOptions) (html string, err error) {
 	defer func() {
 		if r := recover(); r != nil {
@@ -71,6 +73,10 @@ func (d *Document) Render(opts RenderOptions) (html string, err error) {
 		DisableComments:  opts.DisableComments,
 		SocialIconOrigin: opts.SocialIconOrigin,
 		Fonts:            opts.Fonts,
+		MaxOutputBytes:   opts.MaxOutputBytes,
+	}
+	if ro.MaxOutputBytes <= 0 {
+		ro.MaxOutputBytes = DefaultMaxOutputBytes
 	}
 	if ro.Fonts == nil {
 		ro.Fonts = DefaultFonts()
@@ -79,6 +85,9 @@ func (d *Document) Render(opts RenderOptions) (html string, err error) {
 		ro.SocialIconOrigin = DefaultSocialIconOrigin
 	}
 	html, err = d.root.Render(ro)
+	if errors.Is(err, mjml.ErrOutputLimit) {
+		return "", ErrOutputTooLarge
+	}
 	if err != nil {
 		return "", fmt.Errorf("%w: %w", ErrInlineCSS, err)
 	}

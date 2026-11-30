@@ -27,7 +27,14 @@ type RenderOptions struct {
 	// DefaultFonts(); a non-nil map (even an empty one) replaces the whole
 	// default map.
 	Fonts map[string]string
+	// MaxOutputBytes is the largest HTML that Render returns; larger
+	// output is ErrOutputTooLarge. The render stops writing once it is
+	// over. Zero (or less) means DefaultMaxOutputBytes (32 MiB).
+	MaxOutputBytes int
 }
+
+// DefaultMaxOutputBytes is the default of RenderOptions.MaxOutputBytes.
+const DefaultMaxOutputBytes = 32 << 20
 
 var defaultFontNames = []string{"Open Sans", "Droid Sans", "Lato", "Roboto", "Ubuntu"}
 
@@ -59,12 +66,19 @@ type ParseOptions struct {
 	// cycle ends here). A longer chain is an ErrDepthLimit error. Zero (or
 	// less) means DefaultMaxIncludeDepth (8).
 	MaxIncludeDepth int
+	// MaxIncludeBytes is the most bytes the include loader may return in
+	// one Parse, counting each load (an include that is loaded 10 times
+	// counts 10 times). More is an ErrSizeLimit error at the mj-include
+	// tag, in the file that holds it. Zero (or less) means
+	// DefaultMaxIncludeBytes (8 MiB).
+	MaxIncludeBytes int
 }
 
 // Default limits of ParseOptions.
 const (
 	DefaultMaxElementDepth = 64
 	DefaultMaxIncludeDepth = 8
+	DefaultMaxIncludeBytes = 8 << 20
 )
 
 // IncludeLoader resolves the path attribute of an mj-include to its content.
@@ -166,7 +180,7 @@ const (
 	ErrInvalidAttribute   ErrorKind = "invalid-attribute"
 	ErrInvalidFormat      ErrorKind = "invalid-format"
 	ErrUnexpectedEOF      ErrorKind = "unexpected-eof"      // span = start tag of the open element
-	ErrSizeLimit          ErrorKind = "size-limit"          // input larger than 4GiB or than ParseOptions.MaxIncludeBytes; span = start of the file
+	ErrSizeLimit          ErrorKind = "size-limit"          // input larger than 4GiB (span = start of the file), or includes over ParseOptions.MaxIncludeBytes (span = the mj-include tag)
 	ErrSyntax             ErrorKind = "syntax"              // tokenizer-level malformed markup; span = where the tokenizer failed
 	ErrNoRootElement      ErrorKind = "no-root-element"     // root origin; span = end of the input
 	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
@@ -219,6 +233,10 @@ func (e *ParseError) Unwrap() error { return e.Err }
 // CSS of an inline mj-style could not be applied to the rendered HTML (for
 // example, the HTML is over the inliner's 16 MiB input limit).
 var ErrInlineCSS = errors.New("mgml: CSS inlining failed")
+
+// ErrOutputTooLarge is returned by Document.Render when the HTML is larger
+// than RenderOptions.MaxOutputBytes.
+var ErrOutputTooLarge = errors.New("mgml: size-limit: output larger than RenderOptions.MaxOutputBytes")
 
 // ErrPanic is wrapped by the error that Parse, FromJSON or Document.Render
 // returns when a bug in mgml makes it panic. The message holds the panic

@@ -10,6 +10,7 @@ import (
 const (
 	DefaultMaxElementDepth = 64
 	DefaultMaxIncludeDepth = 8
+	DefaultMaxIncludeBytes = 8 << 20
 )
 
 // token is the cursor's token (MrmlToken). Only the nine kinds mrml accepts
@@ -44,6 +45,8 @@ type parseState struct {
 	warnings        []Warning
 	maxElementDepth int
 	maxIncludeDepth int
+	maxIncludeBytes int
+	includeBytes    int // bytes returned by the loader so far
 }
 
 // voidTracker is the B4 VoidCloseTracker.

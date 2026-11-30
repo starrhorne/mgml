@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/starrhorne/mgml"
 )
@@ -140,6 +141,65 @@ func TestDepthOptions(t *testing.T) {
 		opts := mgml.ParseOptions{IncludeLoader: chain(c.n), MaxIncludeDepth: c.max, MaxElementDepth: 200}
 		if got := depthErr(root, opts); got != c.wantErr {
 			t.Errorf("include %s: depth-limit = %v, want %v", c.name, got, c.wantErr)
+		}
+	}
+}
+
+// fanOut is the spike's include bomb: partial p0 includes p1 k times, p1
+// includes p2 k times, and so on to p6.
+func fanOut(k int) mgml.IncludeLoader {
+	files := map[string]string{"p6": `<mj-text>leaf</mj-text>`}
+	for i := 5; i >= 0; i-- {
+		files["p"+strconv.Itoa(i)] = "<mj-wrapper>" + strings.Repeat(`<mj-include path="p`+strconv.Itoa(i+1)+`" />`, k) + "</mj-wrapper>"
+	}
+	return mgml.NewMemoryLoader(files)
+}
+
+// TestSizeOptions checks ParseOptions.MaxIncludeBytes and
+// RenderOptions.MaxOutputBytes (S2).
+func TestSizeOptions(t *testing.T) {
+	root := `<mjml><mj-body><mj-include path="p0" /></mj-body></mjml>`
+	sizeErr := func(err error) *mgml.ParseError {
+		var pe *mgml.ParseError
+		if errors.As(err, &pe) && pe.Kind == mgml.ErrSizeLimit {
+			return pe
+		}
+		return nil
+	}
+
+	// k=8 loads about 2.4M partials; the default limit stops it early.
+	start := time.Now()
+	_, _, err := mgml.Parse(root, mgml.ParseOptions{IncludeLoader: fanOut(8)})
+	if pe := sizeErr(err); pe == nil {
+		t.Fatalf("fan-out k=8: got %v, want size-limit", err)
+	} else if pe.Span == nil {
+		t.Error("fan-out k=8: the size-limit error has no span")
+	}
+	if d := time.Since(start); d > 10*time.Second {
+		t.Errorf("fan-out k=8 took %v", d)
+	}
+
+	// k=2 loads 126 partials of under 120 bytes each.
+	opts := mgml.ParseOptions{IncludeLoader: fanOut(2)}
+	d, _, err := mgml.Parse(root, opts)
+	if err != nil {
+		t.Fatalf("fan-out k=2: %v", err)
+	}
+	opts.MaxIncludeBytes = 1000
+	if _, _, err := mgml.Parse(root, opts); sizeErr(err) == nil {
+		t.Errorf("fan-out k=2, MaxIncludeBytes 1000: got %v, want size-limit", err)
+	}
+
+	html, err := d.Render(mgml.RenderOptions{})
+	if err != nil {
+		t.Fatalf("render: %v", err)
+	}
+	if _, err := d.Render(mgml.RenderOptions{MaxOutputBytes: len(html)}); err != nil {
+		t.Errorf("MaxOutputBytes = len(html): %v", err)
+	}
+	for _, max := range []int{len(html) - 1, len(html) / 2, 100} {
+		if got, err := d.Render(mgml.RenderOptions{MaxOutputBytes: max}); err != mgml.ErrOutputTooLarge || got != "" {
+			t.Errorf("MaxOutputBytes %d: got %d bytes, %v; want ErrOutputTooLarge", max, len(got), err)
 		}
 	}
 }

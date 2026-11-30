@@ -57,12 +57,9 @@ func parseIncludeHead(c *cursor, tag token) (Child, error) {
 	if len(inc.Children) > 0 {
 		return inc, nil
 	}
-	content, lerr := c.st.loader.Resolve(inc.Path)
-	if lerr != nil {
-		e := c.errAt(ErrIncludeLoad, tag.localSpan)
-		e.Err = lerr
-		e.IncludePath = inc.Path
-		return nil, e
+	content, err := c.resolve(inc.Path, tag.localSpan)
+	if err != nil {
+		return nil, err
 	}
 	switch inc.Kind {
 	case IncludeCSS:

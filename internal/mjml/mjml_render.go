@@ -2,19 +2,23 @@ package mjml
 
 // Render renders the document to HTML (mjml/render.rs). The error is not nil
 // only when the document has inline mj-style content and inlining it fails
-// (see inlineCSS).
+// (see inlineCSS), or when the HTML is larger than opts.MaxOutputBytes
+// (ErrOutputLimit).
 func (m *Mjml) Render(opts RenderOptions) (string, error) {
 	lang := m.Attributes.Lang.Or("und")
 	dir := m.Attributes.Dir.Or("auto")
 	ctx := &renderContext{opts: opts, header: newHeader(m.Head, lang, dir)}
-	c := &renderCursor{buf: &buffer{}, header: &variableHeader{}}
+	c := &renderCursor{buf: &buffer{limit: opts.MaxOutputBytes}, header: &variableHeader{}}
 	if m.Body != nil {
 		m.Body.newRenderer(ctx).render(c)
 	} else {
 		c.buf.pushStr("<body></body>")
 	}
+	if c.buf.over {
+		return "", ErrOutputLimit
+	}
 	body := c.buf.String()
-	c.buf = &buffer{}
+	c.buf = &buffer{limit: opts.MaxOutputBytes}
 	b := c.buf
 	b.pushStr("<!doctype html>")
 	b.openTag("html")
@@ -27,10 +31,17 @@ func (m *Mjml) Render(opts RenderOptions) (string, error) {
 	renderHead(m.Head, ctx, c)
 	b.pushStr(body)
 	b.endTag("html")
+	if b.over {
+		return "", ErrOutputLimit
+	}
 	if len(c.header.inlineStyles) == 0 {
 		return b.String(), nil
 	}
-	return inlineCSS(b.String(), c.header.inlineStyles)
+	html, err := inlineCSS(b.String(), c.header.inlineStyles)
+	if err == nil && opts.MaxOutputBytes > 0 && len(html) > opts.MaxOutputBytes {
+		return "", ErrOutputLimit
+	}
+	return html, err
 }
 
 // Title returns the last mj-title, looking through mjml-kind includes.

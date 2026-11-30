@@ -49,10 +49,15 @@ helpers), `render_attr.go` (attribute lookup and typed getters),
 - CSS inlining (only for a document with inline mj-style CSS) refuses HTML
   over 16 MiB or nested deeper than 1,024 elements: `Render` returns an error
   wrapping `ErrInlineCSS`.
-- Output size is not limited. Some components are quadratic like mrml's: an
-  mj-carousel with n images emits CSS of size O(n^2) (300 images give about
-  2 MB of HTML). Callers rendering untrusted templates should bound the input
-  size.
+- Includes: the loader may return at most `ParseOptions.MaxIncludeBytes`
+  (default 8 MiB) in one parse, each load counted, so an include fan-out
+  cannot use all the memory. Over it is `size-limit` at the mj-include tag.
+- Output: `Render` returns `ErrOutputTooLarge` for HTML over
+  `RenderOptions.MaxOutputBytes` (default 32 MiB); the render buffer stops
+  growing at the limit. Some components are quadratic like mrml's: an
+  mj-carousel with n images builds CSS of size O(n^2) (300 images give about
+  2 MB of HTML) before it is written, so callers rendering untrusted
+  templates should still bound the input size.
 
 ## Deviations from the plan
 

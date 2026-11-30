@@ -1,6 +1,7 @@
 package mjml
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/starrhorne/mgml/internal/units"
@@ -11,7 +12,12 @@ type RenderOptions struct {
 	DisableComments  bool
 	SocialIconOrigin string            // never empty
 	Fonts            map[string]string // never nil; lookup only
+	MaxOutputBytes   int               // > 0; larger output is ErrOutputLimit
 }
+
+// ErrOutputLimit is returned by Render when the HTML is larger than
+// RenderOptions.MaxOutputBytes (S2).
+var ErrOutputLimit = errors.New("output larger than the limit")
 
 type renderContext struct {
 	opts   RenderOptions
