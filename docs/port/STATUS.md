@@ -23,6 +23,7 @@ historical.
 | `internal/units` | `Pixel`, `Percent`, `Size`, `Spacing` with Rust-compatible `f32` parsing and formatting |
 | `internal/jsonx` | order-preserving JSON tree decoder (depth limit 128) and serde_json string writer |
 | `internal/mjml` | AST, parser, includes, renderer, JSON codec and MJML printer |
+| `cmd/mgml` | command-line tool: `render`, `validate`, `json`, `print`, `from-json` (`go install github.com/starrhorne/mgml/cmd/mgml@latest`; `mgml <command> -h` lists the flags) |
 
 Inside `internal/mjml`, each element has one `mj_*.go` file with its parse,
 JSON, print and render code. Shared code: `parse_*.go` (cursor, B4 void
