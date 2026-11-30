@@ -13,8 +13,10 @@
 //	from-json  same as "render --from-json"
 //
 // The input is the named file, or standard input when no file (or "-") is
-// given. Warnings go to standard error. The exit status is 0 on success, 1
-// when the template has errors and 2 on a usage error.
+// given. Warnings go to standard error. Positions in errors and warnings are
+// line:column (1-based; the column counts characters) in the root template
+// or in the include named. The exit status is 0 on success, 1 when the
+// template has errors and 2 on a usage error.
 package main
 
 import (
@@ -184,14 +186,84 @@ func load(src []byte, path string, cfg *config, stderr io.Writer) (*mgml.Documen
 	if abs, err := filepath.Abs(root); err == nil {
 		root = abs
 	}
-	doc, warnings, err := mgml.Parse(string(src), mgml.ParseOptions{IncludeLoader: mgml.NewLocalLoader(root)})
+	srcs := &sources{root: string(src), includes: map[string]string{}}
+	loader := recordingLoader{mgml.NewLocalLoader(root), srcs}
+	doc, warnings, err := mgml.Parse(string(src), mgml.ParseOptions{IncludeLoader: loader})
 	if err != nil {
+		var pe *mgml.ParseError
+		if errors.As(err, &pe) {
+			return nil, errors.New(srcs.describe(pe))
+		}
 		return nil, err
 	}
 	for _, w := range warnings {
-		fmt.Fprintf(stderr, "mgml: warning: %s in %s at %s\n", w.Kind, w.Origin, w.Span)
+		fmt.Fprintf(stderr, "mgml: warning: %s in %s%s\n", w.Kind, w.Origin, srcs.at(w.Origin, &w.Span))
 	}
 	return doc, nil
+}
+
+// sources holds the text of the root template and of each include loaded,
+// to give positions as line:column.
+type sources struct {
+	root     string
+	includes map[string]string // by mj-include path, as written
+}
+
+// recordingLoader records in s what its loader returns.
+type recordingLoader struct {
+	mgml.IncludeLoader
+	s *sources
+}
+
+func (l recordingLoader) Resolve(path string) (string, error) {
+	content, err := l.IncludeLoader.Resolve(path)
+	if err == nil {
+		l.s.includes[path] = content
+	}
+	return content, err
+}
+
+// at is " at line:col" for the start of span in the text of origin, or ""
+// when there is no span or the text is unknown (an include that was never
+// loaded, which no error or warning refers to).
+func (s *sources) at(origin mgml.Origin, span *mgml.Span) string {
+	if span == nil {
+		return ""
+	}
+	text, ok := s.root, true
+	if origin.Include {
+		text, ok = s.includes[origin.Path]
+	}
+	if !ok {
+		return ""
+	}
+	line, col := mgml.LineCol(text, span.Start)
+	return fmt.Sprintf(" at %d:%d", line, col)
+}
+
+// describe is the message of a parse error, as ParseError.Error but with
+// the position as line:column.
+func (s *sources) describe(e *mgml.ParseError) string {
+	var b strings.Builder
+	b.WriteString("mgml: ")
+	b.WriteString(string(e.Kind))
+	switch {
+	case e.Attribute != "":
+		fmt.Fprintf(&b, " %q", e.Attribute)
+	case e.IncludeType != "":
+		fmt.Fprintf(&b, " %q", e.IncludeType)
+	}
+	b.WriteString(" in ")
+	b.WriteString(e.Origin.String())
+	b.WriteString(s.at(e.Origin, e.Span))
+	if e.Found != "" {
+		fmt.Fprintf(&b, ": </%s> does not close <%s>", e.Found, e.Expected)
+	}
+	if e.Err != nil {
+		b.WriteString(": ")
+		b.WriteString(strings.TrimPrefix(e.Err.Error(), "mgml: "))
+	}
+	return b.String()
 }
 
 func renderOptions(cfg *config) mgml.RenderOptions {

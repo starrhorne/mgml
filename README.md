@@ -124,4 +124,6 @@ commands:
 ```
 
 With no file (or `-`), mgml reads standard input. Run `mgml <command> -h` for
-the flags of a command.
+the flags of a command. Errors and warnings go to standard error, with the
+position as line:column in the root template or in the include named:
+`mgml: unexpected-token in include "part.mjml" at 3:18: </i> does not close <b>`.
