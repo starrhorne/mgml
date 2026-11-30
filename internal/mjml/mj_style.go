@@ -27,9 +27,6 @@ func parseMjStyle(c *cursor, tag token) (*MjStyle, error) {
 					continue
 				}
 				e.Inline = a.value
-				if a.value.OK && a.value.V == "inline" {
-					c.warn(WarnInlineStyleUnsupported, a.span)
-				}
 			}
 		},
 		func() (err error) { e.Content, err = parseStringChildren(c); return })
@@ -38,6 +35,11 @@ func parseMjStyle(c *cursor, tag token) (*MjStyle, error) {
 	}
 	return e, nil
 }
+
+// isInline reports whether the style is inline="inline": its rules are
+// applied to style attributes after the render (inline_css.go) instead of
+// being written to a <style> element.
+func (e *MjStyle) isInline() bool { return e.Inline.OK && e.Inline.V == "inline" }
 
 func (e *MjStyle) appendJSON(dst []byte) []byte {
 	dst = append(dst, `{"type":"mj-style"`...)

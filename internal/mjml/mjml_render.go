@@ -1,7 +1,9 @@
 package mjml
 
-// Render renders the document to HTML (mjml/render.rs).
-func (m *Mjml) Render(opts RenderOptions) string {
+// Render renders the document to HTML (mjml/render.rs). The error is not nil
+// only when the document has inline mj-style content and inlining it fails
+// (see inlineCSS).
+func (m *Mjml) Render(opts RenderOptions) (string, error) {
 	lang := m.Attributes.Lang.Or("und")
 	dir := m.Attributes.Dir.Or("auto")
 	ctx := &renderContext{opts: opts, header: newHeader(m.Head, lang, dir)}
@@ -25,7 +27,10 @@ func (m *Mjml) Render(opts RenderOptions) string {
 	renderHead(m.Head, ctx, c)
 	b.pushStr(body)
 	b.endTag("html")
-	return b.String()
+	if len(c.header.inlineStyles) == 0 {
+		return b.String(), nil
+	}
+	return inlineCSS(b.String(), c.header.inlineStyles)
 }
 
 // Title returns the last mj-title, looking through mjml-kind includes.

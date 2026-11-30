@@ -41,7 +41,10 @@ func FromJSON(data []byte) (*Document, error) {
 	return &Document{root: root}, nil
 }
 
-// Render renders the document to HTML. The error is always nil today.
+// Render renders the document to HTML. The error is not nil only when the
+// document has inline mj-style CSS (mj-style inline="inline") and applying
+// it to the HTML fails; such an error wraps ErrInlineCSS. Render never
+// panics.
 func (d *Document) Render(opts RenderOptions) (string, error) {
 	ro := mjml.RenderOptions{
 		DisableComments:  opts.DisableComments,
@@ -54,7 +57,11 @@ func (d *Document) Render(opts RenderOptions) (string, error) {
 	if ro.SocialIconOrigin == "" {
 		ro.SocialIconOrigin = DefaultSocialIconOrigin
 	}
-	return d.root.Render(ro), nil
+	html, err := d.root.Render(ro)
+	if err != nil {
+		return "", fmt.Errorf("%w: %w", ErrInlineCSS, err)
+	}
+	return html, nil
 }
 
 // Title returns the mj-title content; ok is false when there is none.

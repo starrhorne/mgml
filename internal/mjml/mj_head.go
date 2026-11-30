@@ -244,12 +244,19 @@ func renderHeadStyles(h *MjHead, c *renderCursor) {
 		b.pushStr(trimRust(s))
 		b.pushStr("</style>")
 	}
+	style := func(s *MjStyle) {
+		if s.isInline() {
+			c.header.inlineStyles = append(c.header.inlineStyles, trimRust(s.Content))
+			return
+		}
+		emit(s.Content)
+	}
 	for _, ch := range h.Children {
 		switch e := ch.(type) {
 		case *MjIncludeHead:
 			for _, ic := range e.Children {
 				if s, ok := ic.(*MjStyle); ok {
-					emit(s.Content)
+					style(s)
 				}
 			}
 			if e.Kind == IncludeCSS {
@@ -260,7 +267,7 @@ func renderHeadStyles(h *MjHead, c *renderCursor) {
 				}
 			}
 		case *MjStyle:
-			emit(e.Content)
+			style(e)
 		}
 	}
 }
