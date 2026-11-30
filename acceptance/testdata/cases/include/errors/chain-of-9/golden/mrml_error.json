@@ -3,13 +3,13 @@
   "kind": "depth-limit",
   "origin": {
     "include": true,
-    "path": "p9.mjml"
+    "path": "p8.mjml"
   },
   "span": null,
   "attribute": null,
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "parser recursion depth limit exceeded in template from \"p9.mjml\"",
+  "message": "parser recursion depth limit exceeded in template from \"p8.mjml\"",
   "source": null
 }

@@ -12,7 +12,7 @@
     "kind": "depth-limit",
     "origin": {
       "include": true,
-      "path": "a.mjml"
+      "path": "b.mjml"
     }
   }
 }

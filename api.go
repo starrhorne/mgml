@@ -185,7 +185,7 @@ const (
 	ErrNoRootElement      ErrorKind = "no-root-element"     // root origin; span = end of the input
 	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
 	ErrUnsupportedInclude ErrorKind = "unsupported-include" // IncludeType is "html" or "css-inline"
-	ErrDepthLimit         ErrorKind = "depth-limit"         // span = start tag of the element, or start of the included file
+	ErrDepthLimit         ErrorKind = "depth-limit"         // span = start tag of the element, or the mj-include tag that goes too deep (origin = the including file)
 	// ErrInternal: a bug in mgml made the parser panic. Err wraps
 	// ErrPanic and holds the panic value. Not produced by mrml.
 	ErrInternal ErrorKind = "internal"

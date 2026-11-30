@@ -9,7 +9,7 @@ historical.
 
 - `go test . -run TestAcceptance` passes all 1,648 corpus cases, every op,
   byte for byte. `tools/acc.sh "" -q` prints `1648/1648`. The reference has
-  patches B18 to B24 for the fixes from the mgml spike
+  patches B18 to B25 for the fixes from the mgml spike
   (`acceptance/README.md`, "mrml bugs fixed in the reference").
 - `go vet ./...` and `gofmt -l .` are clean. One dependency:
   `github.com/customerio/go-juicer` (CSS inlining, see below), which brings

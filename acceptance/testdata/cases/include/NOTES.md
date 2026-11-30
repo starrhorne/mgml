@@ -80,11 +80,13 @@ loader fails. goldengen sets `roundtrip.print_dense=false` for these 5 cases, wh
 
 ## Depth limits
 
-- Include depth: 8 levels are accepted, the 9th is `depth-limit`. The origin is the path of
-  the include that would be the 9th level (`errors/chain-of-9`, `nesting/depth-8-ok`). Cycles
-  report the path being opened at level 9 (`errors/cycle-mutual` reports `a.mjml`). The limit
-  applies the same way at the `<mjml>` level and in mj-attributes (`errors/cycle-mjml-level`,
-  `errors/cycle-attributes`).
+- Include depth: 8 levels are accepted, the 9th is `depth-limit`. The origin is the file
+  that holds the mj-include of the 9th level (`errors/chain-of-9` reports `p8.mjml`,
+  `nesting/depth-8-ok`; B25, stock mrml reported the file being opened). Cycles report the
+  file at level 8 (`errors/cycle-mutual` reports `b.mjml`). The limit applies the same way
+  at the `<mjml>` level and in mj-attributes (`errors/cycle-mjml-level`,
+  `errors/cycle-attributes`, `errors/chain-of-9-attributes`). mgml's span (not compared) is
+  that mj-include tag.
 - Element depth (64) is counted across include boundaries
   (`errors/element-depth-across-includes`: 34 levels in the root plus 41 in the include).
 

@@ -74,7 +74,7 @@ func parseIncludeHead(c *cursor, tag token) (Child, error) {
 		e.IncludeType = "html"
 		return nil, e
 	}
-	sub, err := c.newChild(inc.Path, fragmentOpen+content+fragmentClose, len(fragmentOpen), len(fragmentClose))
+	sub, err := c.newChild(tag.span, inc.Path, fragmentOpen+content+fragmentClose, len(fragmentOpen), len(fragmentClose))
 	if err != nil {
 		return nil, err
 	}

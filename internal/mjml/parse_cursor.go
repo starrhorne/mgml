@@ -154,17 +154,19 @@ func (c *cursor) enterNested() error {
 
 func (c *cursor) leaveNested() { c.elementDepth-- }
 
-// newChild creates the cursor of an included file. wrapped is the wrapped
-// content, offset the length of the wrapper's start tag and closeLen the
-// length of its close tag.
-func (c *cursor) newChild(path, wrapped string, offset, closeLen int) (*cursor, error) {
+// newChild creates the cursor of an included file. tag is the raw span of
+// the mj-include start tag in c, wrapped the wrapped content, offset the
+// length of the wrapper's start tag and closeLen the length of its close
+// tag.
+func (c *cursor) newChild(tag Span, path, wrapped string, offset, closeLen int) (*cursor, error) {
 	depth := c.includeDepth + 1
 	origin := Origin{Include: true, Path: path}
-	// The span of these errors is the start of the included file.
 	if depth > c.st.maxIncludeDepth {
-		return nil, &Error{Kind: ErrDepthLimit, Origin: origin, Span: &Span{}}
+		// at the mj-include tag that goes too deep, in the including file
+		return nil, c.errAt(ErrDepthLimit, tag)
 	}
 	if tooLarge(wrapped) {
+		// at the start of the included file
 		return nil, &Error{Kind: ErrSizeLimit, Origin: origin, Span: &Span{}}
 	}
 	return &cursor{

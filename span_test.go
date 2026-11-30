@@ -37,7 +37,7 @@ func TestErrorSpans(t *testing.T) {
 			mgml.ErrDepthLimit, mgml.Origin{}, mgml.Span{Start: 15 + 62*12, End: 15 + 62*12 + 11}},
 		{"include depth", `<mjml><mj-body><mj-include path="a" /></mj-body></mjml>`,
 			map[string]string{"a": `<mj-section><mj-column><mj-include path="a" /></mj-column></mj-section>`},
-			mgml.ErrDepthLimit, mgml.Origin{Include: true, Path: "a"}, mgml.Span{}},
+			mgml.ErrDepthLimit, mgml.Origin{Include: true, Path: "a"}, mgml.Span{Start: 23, End: 34}},
 	}
 	for _, c := range cases {
 		opts := mgml.ParseOptions{}

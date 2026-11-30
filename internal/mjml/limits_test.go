@@ -89,10 +89,15 @@ func TestIncludeLimits(t *testing.T) {
 	if e := parseErr(t, root, ParseOptions{Loader: chain(8)}); e != nil {
 		t.Errorf("chain of 8: %v", e)
 	}
+	// The error is at the mj-include tag that goes too deep, in the file
+	// that holds it (R5): `<mj-include` after `<mj-section><mj-column>`.
+	tag := Span{len("<mj-section><mj-column>"), len("<mj-section><mj-column><mj-include")}
 	checkErr(t, "chain of 9", parseErr(t, root, ParseOptions{Loader: chain(9)}),
-		ErrDepthLimit, Origin{Include: true, Path: "a8"}, Span{})
+		ErrDepthLimit, Origin{Include: true, Path: "a7"}, tag)
 	checkErr(t, "chain of 3, limit 2", parseErr(t, root, ParseOptions{Loader: chain(3), MaxIncludeDepth: 2}),
-		ErrDepthLimit, Origin{Include: true, Path: "a2"}, Span{})
+		ErrDepthLimit, Origin{Include: true, Path: "a1"}, tag)
+	checkErr(t, "chain of 2, limit 1", parseErr(t, root, ParseOptions{Loader: chain(2), MaxIncludeDepth: 1}),
+		ErrDepthLimit, Origin{Include: true, Path: "a0"}, tag)
 
 	// Each load counts toward MaxIncludeBytes, repeats included.
 	part := `<mj-text>0123456789</mj-text>` // 29 bytes
