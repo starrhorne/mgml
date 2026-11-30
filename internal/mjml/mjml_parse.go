@@ -89,7 +89,10 @@ func parseMjmlChildren(c *cursor, m *Mjml) error {
 					m.Body = body
 				}
 			default:
-				c.warn(WarnUnexpectedElement, t.span)
+				// parseBodyChild warns for an unknown mj-* itself.
+				if !isUnknownMjElement(t.local) {
+					c.warn(WarnUnexpectedElement, t.span)
+				}
 				if _, err := parseBodyChild(c, t); err != nil {
 					return err
 				}

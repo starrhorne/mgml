@@ -165,3 +165,34 @@ func TestHasCellspacing(t *testing.T) {
 		t.Error("cellspacing 2 must add border-collapse:separate")
 	}
 }
+
+func TestUnknownMjElementWarning(t *testing.T) {
+	cases := []struct {
+		name, src string
+		spans     []Span
+	}{
+		{"in a section", body("<mj-section><mj-bogus /></mj-section>"), []Span{{27, 36}}},
+		{"in raw HTML", body("<div><mj-buton>x</mj-buton></div>"), []Span{{20, 29}}},
+		{"known component", body("<mj-section><mj-column></mj-column></mj-section>"), nil},
+		{"uppercase", body("<MJ-TEXT>x</MJ-TEXT>"), nil},
+		{"prefixed", body("<o:mj-text>x</o:mj-text>"), nil},
+		// An element ignored under <mjml> keeps its one warning.
+		{"ignored under mjml", "<mjml><mj-style>x</mj-style><mj-body></mj-body></mjml>", []Span{{6, 15}}},
+	}
+	for _, c := range cases {
+		_, ws, err := Parse(c.src, ParseOptions{Loader: mapLoader{}})
+		if err != nil {
+			t.Errorf("%s: %v", c.name, err)
+			continue
+		}
+		var got []Span
+		for _, w := range ws {
+			if w.Kind == WarnUnexpectedElement {
+				got = append(got, w.Span)
+			}
+		}
+		if len(got) != len(c.spans) || (len(got) > 0 && got[0] != c.spans[0]) {
+			t.Errorf("%s: unexpected-element warnings at %v, want %v", c.name, got, c.spans)
+		}
+	}
+}

@@ -33,16 +33,6 @@
       ]
     },
     {
-      "kind": "unexpected-element",
-      "origin": {
-        "include": false
-      },
-      "span": [
-        77,
-        86
-      ]
-    },
-    {
       "kind": "duplicate-attribute",
       "origin": {
         "include": false

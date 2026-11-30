@@ -1,15 +1,53 @@
+diff --git a/packages/mrml-core/src/mj_body/mod.rs b/packages/mrml-core/src/mj_body/mod.rs
+index b6d9c60..8330ff6 100644
+--- a/packages/mrml-core/src/mj_body/mod.rs
++++ b/packages/mrml-core/src/mj_body/mod.rs
+@@ -11,6 +11,8 @@ mod render;
+ use std::marker::PhantomData;
+ 
+ pub use children::MjBodyChild;
++#[cfg(feature = "parse")]
++pub(crate) use parse::is_unknown_mj_element;
+ 
+ use crate::prelude::{Component, StaticTag};
+ 
 diff --git a/packages/mrml-core/src/mj_body/parse.rs b/packages/mrml-core/src/mj_body/parse.rs
-index f22edbb..bbfbeb5 100644
+index f22edbb..924d691 100644
 --- a/packages/mrml-core/src/mj_body/parse.rs
 +++ b/packages/mrml-core/src/mj_body/parse.rs
-@@ -166,6 +166,20 @@ impl AsyncMrmlParser {
+@@ -166,6 +166,45 @@ impl AsyncMrmlParser {
      }
  }
  
++/// Reports a name that starts with `mj-` and is not a body component.
++pub(crate) fn is_unknown_mj_element(name: &str) -> bool {
++    name.starts_with("mj-")
++        && !matches!(
++            name,
++            MJ_ACCORDION
++                | MJ_BUTTON
++                | MJ_CAROUSEL
++                | MJ_COLUMN
++                | MJ_DIVIDER
++                | MJ_GROUP
++                | MJ_HERO
++                | MJ_IMAGE
++                | MJ_INCLUDE
++                | MJ_NAVBAR
++                | MJ_RAW
++                | MJ_SECTION
++                | MJ_SOCIAL
++                | MJ_SPACER
++                | MJ_TABLE
++                | MJ_TEXT
++                | MJ_WRAPPER
++        )
++}
++
 +/// An unknown `mj-*` element (a typing error such as `mj-buton`) is still a
 +/// raw node, but gets an `unexpected-element` warning at `<name`.
 +fn warn_unknown_mj_element(cursor: &mut MrmlCursor<'_>, name: &str, tag: &StrSpan<'_>) {
-+    if name.starts_with("mj-") {
++    if is_unknown_mj_element(name) {
 +        cursor.add_warning(
 +            crate::prelude::parser::WarningKind::UnexpectedElement,
 +            crate::prelude::parser::Span {
@@ -23,7 +61,7 @@ index f22edbb..bbfbeb5 100644
  impl ParseElement<MjBodyChild> for MrmlParser<'_> {
      fn parse<'a>(
          &self,
-@@ -190,7 +204,10 @@ impl ParseElement<MjBodyChild> for MrmlParser<'_> {
+@@ -190,7 +229,10 @@ impl ParseElement<MjBodyChild> for MrmlParser<'_> {
              MJ_TABLE => Ok(MjBodyChild::MjTable(self.parse(cursor, tag)?)),
              MJ_TEXT => Ok(MjBodyChild::MjText(self.parse(cursor, tag)?)),
              MJ_WRAPPER => Ok(MjBodyChild::MjWrapper(self.parse(cursor, tag)?)),
@@ -35,7 +73,7 @@ index f22edbb..bbfbeb5 100644
          }
      }
  }
-@@ -226,7 +243,10 @@ impl AsyncParseElement<MjBodyChild> for AsyncMrmlParser {
+@@ -226,7 +268,10 @@ impl AsyncParseElement<MjBodyChild> for AsyncMrmlParser {
              MJ_TABLE => Ok(MjBodyChild::MjTable(self.async_parse(cursor, tag).await?)),
              MJ_TEXT => Ok(MjBodyChild::MjText(self.async_parse(cursor, tag).await?)),
              MJ_WRAPPER => Ok(MjBodyChild::MjWrapper(self.async_parse(cursor, tag).await?)),
@@ -47,3 +85,35 @@ index f22edbb..bbfbeb5 100644
          }
      }
  }
+diff --git a/packages/mrml-core/src/mjml/parse.rs b/packages/mrml-core/src/mjml/parse.rs
+index 11ac3ef..0d66ce1 100644
+--- a/packages/mrml-core/src/mjml/parse.rs
++++ b/packages/mrml-core/src/mjml/parse.rs
+@@ -137,8 +137,11 @@ impl ParseChildren<MjmlChildren> for MrmlParser<'_> {
+                     }
+                     // mjml ignores anything else here, like an mj-style outside
+                     // mj-head.
+-                    _ => {
+-                        cursor.add_warning(WarningKind::UnexpectedElement, start.span);
++                    other => {
++                        // The body parser warns for an unknown mj-* itself.
++                        if !crate::mj_body::is_unknown_mj_element(other) {
++                            cursor.add_warning(WarningKind::UnexpectedElement, start.span);
++                        }
+                         let _: MjBodyChild = self.parse(cursor, start.local)?;
+                     }
+                 },
+@@ -234,8 +237,11 @@ impl AsyncParseChildren<MjmlChildren> for AsyncMrmlParser {
+                     }
+                     // mjml ignores anything else here, like an mj-style outside
+                     // mj-head.
+-                    _ => {
+-                        cursor.add_warning(WarningKind::UnexpectedElement, start.span);
++                    other => {
++                        // The body parser warns for an unknown mj-* itself.
++                        if !crate::mj_body::is_unknown_mj_element(other) {
++                            cursor.add_warning(WarningKind::UnexpectedElement, start.span);
++                        }
+                         let _: MjBodyChild = self.async_parse(cursor, start.local).await?;
+                     }
+                 },

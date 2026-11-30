@@ -11,16 +11,6 @@
         9,
         18
       ]
-    },
-    {
-      "kind": "unexpected-element",
-      "origin": {
-        "include": false
-      },
-      "span": [
-        9,
-        18
-      ]
     }
   ],
   "roundtrip": {
