@@ -39,8 +39,10 @@ helpers), `render_attr.go` (attribute lookup and typed getters),
 
 ## Limits
 
-- Element nesting: 64 (shared along an include chain); include nesting: 8.
-  Both return `depth-limit`.
+- Element nesting: 64 (shared along an include chain; the opaque content of
+  mj-raw does not count); include nesting: 8. Both return `depth-limit`.
+  `ParseOptions.MaxElementDepth` and `MaxIncludeDepth` change them (zero
+  keeps the defaults).
 - JSON nesting: 128 levels, which bounds the element depth of a document built
   with `FromJSON`, and so the recursion of render, JSON and print.
 - Inputs (root or include) over 4 GiB return `size-limit`.

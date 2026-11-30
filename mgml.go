@@ -24,7 +24,11 @@ func Parse(src string, opts ParseOptions) (doc *Document, warnings []Warning, er
 	if opts.IncludeLoader != nil {
 		loader = opts.IncludeLoader
 	}
-	root, ws, err := mjml.Parse(src, loader)
+	root, ws, err := mjml.Parse(src, mjml.ParseOptions{
+		Loader:          loader,
+		MaxElementDepth: opts.MaxElementDepth,
+		MaxIncludeDepth: opts.MaxIncludeDepth,
+	})
 	if err != nil {
 		return nil, nil, convertError(err)
 	}

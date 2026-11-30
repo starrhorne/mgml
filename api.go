@@ -47,7 +47,25 @@ type ParseOptions struct {
 	// IncludeLoader resolves mj-include paths. nil means every mj-include
 	// that needs loading fails with a LoaderNotFound LoaderError.
 	IncludeLoader IncludeLoader
+	// MaxElementDepth is the deepest element nesting allowed, counted
+	// across includes (MJML elements and the HTML in them, except the
+	// opaque content of mj-raw). Deeper nesting is an ErrDepthLimit error
+	// at the element's start tag. Zero (or less) means
+	// DefaultMaxElementDepth (64).
+	// The JSON decoder allows 128 levels of JSON nesting, so the JSON
+	// form of a document much deeper than 64 elements does not decode.
+	MaxElementDepth int
+	// MaxIncludeDepth is the longest mj-include chain allowed (an include
+	// cycle ends here). A longer chain is an ErrDepthLimit error. Zero (or
+	// less) means DefaultMaxIncludeDepth (8).
+	MaxIncludeDepth int
 }
+
+// Default limits of ParseOptions.
+const (
+	DefaultMaxElementDepth = 64
+	DefaultMaxIncludeDepth = 8
+)
 
 // IncludeLoader resolves the path attribute of an mj-include to its content.
 // Failures should be reported as *LoaderError.

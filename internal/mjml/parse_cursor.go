@@ -6,9 +6,10 @@ import (
 	"github.com/starrhorne/mgml/internal/htmltok"
 )
 
+// Default limits (ParseOptions zero values).
 const (
-	maxElementDepth = 64
-	maxIncludeDepth = 8
+	DefaultMaxElementDepth = 64
+	DefaultMaxIncludeDepth = 8
 )
 
 // token is the cursor's token (MrmlToken). Only the nine kinds mrml accepts
@@ -39,8 +40,10 @@ func isBlank(s string) bool { return trimRust(s) == "" }
 
 // parseState is shared by all cursors of one Parse.
 type parseState struct {
-	loader   Loader
-	warnings []Warning
+	loader          Loader
+	warnings        []Warning
+	maxElementDepth int
+	maxIncludeDepth int
 }
 
 // voidTracker is the B4 VoidCloseTracker.
@@ -140,7 +143,7 @@ func (c *cursor) unexpected(t token) *Error { return c.errAt(ErrUnexpectedToken,
 
 func (c *cursor) enterNested() error {
 	c.elementDepth++
-	if c.elementDepth > maxElementDepth {
+	if c.elementDepth > c.st.maxElementDepth {
 		// at the start tag of the element that goes too deep (S1)
 		return c.errIn(ErrDepthLimit, c.tracker.lastStart.span)
 	}
@@ -156,7 +159,7 @@ func (c *cursor) newChild(path, wrapped string, offset, closeLen int) (*cursor, 
 	depth := c.includeDepth + 1
 	origin := Origin{Include: true, Path: path}
 	// The span of these errors is the start of the included file.
-	if depth > maxIncludeDepth {
+	if depth > c.st.maxIncludeDepth {
 		return nil, &Error{Kind: ErrDepthLimit, Origin: origin, Span: &Span{}}
 	}
 	if tooLarge(wrapped) {
