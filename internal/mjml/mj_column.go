@@ -1,8 +1,6 @@
 package mjml
 
 import (
-	"strings"
-
 	"github.com/starrhorne/mgml/internal/jsonx"
 	"github.com/starrhorne/mgml/internal/units"
 )
@@ -63,19 +61,7 @@ func (r *mjColumnRenderer) defaultAttribute(k string) Opt[string] {
 func (r *mjColumnRenderer) nonRawSiblings() float32 { return float32(r.siblings - r.rawSiblings) }
 
 func (r *mjColumnRenderer) currentWidth() Opt[units.Pixel] {
-	if !r.containerWidth.OK {
-		return Opt[units.Pixel]{}
-	}
-	parent := float32(r.containerWidth.V)
-	borders := float32(borderHorizontal(r))
-	paddings := float32(paddingHorizontal(r))
-	innerBorders := float32(innerBorderLeft(r).Or(0)) + float32(innerBorderRight(r).Or(0))
-	all := paddings + borders + innerBorders
-	cw := r.attrSize("width").Or(units.PixelSize(parent / r.nonRawSiblings()))
-	if cw.IsPercent() {
-		return Some(units.Pixel(float32(float32(parent*cw.V)/100.0) - all))
-	}
-	return Some(units.Pixel(cw.V - all))
+	return columnLikeCurrentWidth(r, r.containerWidth, r.siblings-r.rawSiblings)
 }
 
 func (r *mjColumnRenderer) getWidth() Opt[units.Size] {
@@ -86,18 +72,11 @@ func (r *mjColumnRenderer) getWidth() Opt[units.Size] {
 }
 
 func (r *mjColumnRenderer) parsedWidth() units.Size {
-	return r.attrSize("width").Or(units.PercentSize(100.0 / r.nonRawSiblings()))
+	return columnLikeParsedWidth(r.attrSize("width"), r.siblings-r.rawSiblings)
 }
 
 func (r *mjColumnRenderer) columnClass() (string, units.Size) {
-	pw := r.parsedWidth()
-	var name string
-	if pw.IsPercent() {
-		name = "mj-column-per-" + units.FormatF32(pw.V)
-	} else {
-		name = "mj-column-px-" + units.FormatF32(pw.V)
-	}
-	return strings.ReplaceAll(name, ".", "-"), pw
+	return columnLikeClass(r.attrSize("width"), r.siblings-r.rawSiblings)
 }
 
 func (r *mjColumnRenderer) mobileWidth() Opt[units.Size] {
