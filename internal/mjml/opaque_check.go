@@ -1,7 +1,7 @@
 package mjml
 
 import (
-	"sort"
+	"slices"
 	"strings"
 	"unicode/utf8"
 )
@@ -39,12 +39,14 @@ type tableOpen struct {
 // ghost table, B19), so mj-raw is not checked for their balance.
 func scanOpaque(s, host string) []opaqueFinding {
 	var out []opaqueFinding
-	var conds []condOpen
-	var tables []tableOpen
+	var condBuf [4]condOpen
+	conds := condBuf[:0]
+	var tableBuf [4]tableOpen
+	tables := tableBuf[:0]
 	hiddenConds := 0 // open conditionals with Outlook-only content
 	foreign := 0     // depth of svg and math, where "/>" closes an element
 	n := len(s)
-	in := "<" + host + ">"
+	in := func() string { return "<" + host + ">" } // only a finding needs it
 	broken := func(start, end int, msg string) {
 		out = append(out, opaqueFinding{WarnBrokenHTML, start, end, msg})
 	}
@@ -56,24 +58,26 @@ func scanOpaque(s, host string) []opaqueFinding {
 			}
 			conds = conds[:len(conds)-1]
 		} else if host != TagMjRaw {
-			broken(start, end, s[start:end]+" in "+in+" has no matching <!--[if ...]> before it in the same element; "+
-				"open the conditional comment in "+in+" too")
+			broken(start, end, s[start:end]+" in "+in()+" has no matching <!--[if ...]> before it in the same element; "+
+				"open the conditional comment in "+in()+" too")
 		}
 	}
 	done := func() []opaqueFinding {
 		if host != TagMjRaw {
 			for _, c := range conds {
-				broken(c.start, c.end, s[c.start:c.end]+" in "+in+" has no matching <![endif]--> in the same element; "+
+				broken(c.start, c.end, s[c.start:c.end]+" in "+in()+" has no matching <![endif]--> in the same element; "+
 					"close the conditional comment before </"+host+">")
 			}
 			for _, t := range tables {
 				if t.hidden {
-					broken(t.start, t.end, "<table> for Outlook in "+in+" is not closed in the same element, so Outlook "+
+					broken(t.start, t.end, "<table> for Outlook in "+in()+" is not closed in the same element, so Outlook "+
 						"keeps the table open; close it here, or put the split ghost table in mj-raw")
 				}
 			}
 		}
-		sort.SliceStable(out, func(a, b int) bool { return out[a].start < out[b].start })
+		if len(out) > 1 {
+			slices.SortStableFunc(out, func(a, b opaqueFinding) int { return a.start - b.start })
+		}
 		return out
 	}
 	for i := 0; i < n; {
@@ -84,6 +88,61 @@ func scanOpaque(s, host string) []opaqueFinding {
 		i += j
 		rest := s[i:]
 		switch {
+		case len(rest) > 1 && isASCIILetter(rest[1]):
+			end, name, selfClosing, ok := scanTag(s, i, i+1)
+			if !ok {
+				broken(i, i+1+len(name), malformedMsg(rest, in(), "a tag"))
+				if isMjName(name) {
+					out = append(out, uncompiledFinding(host, i, name))
+				}
+				return done()
+			}
+			switch {
+			case isMjName(name):
+				out = append(out, uncompiledFinding(host, i, name))
+			case foldIn(name, "svg", "math"):
+				if !selfClosing {
+					foreign++
+				}
+			case foldIn(name, "table") && !selfClosing:
+				tables = append(tables, tableOpen{i, i + 1 + len(name), hiddenConds > 0})
+			case selfClosing && foreign == 0 && !strings.Contains(name, ":") && !isVoidName(name):
+				broken(i, i+1+len(name), "<"+name+"/> in "+in()+" is not self-closing in HTML: "+
+					"browsers ignore the slash and the element stays open; write <"+name+"></"+name+">")
+			}
+			i = end
+			if rawTextElement(name) {
+				at := indexCloseFold(s[i:], name)
+				if at < 0 {
+					return done()
+				}
+				i += at
+			}
+		case len(rest) > 1 && rest[1] == '/':
+			if len(rest) > 2 && isASCIILetter(rest[2]) {
+				end, name, _, ok := scanTag(s, i, i+2)
+				if !ok {
+					broken(i, i+2+len(name), malformedMsg(rest, in(), "an end tag"))
+					return done()
+				}
+				switch {
+				case foldIn(name, "svg", "math") && foreign > 0:
+					foreign--
+				case foldIn(name, "table") && len(tables) > 0:
+					tables = tables[:len(tables)-1]
+				case foldIn(name, "table") && hiddenConds > 0 && host != TagMjRaw:
+					broken(i, i+2+len(name), "</table> for Outlook in "+in()+" closes no table that is open in the same element; "+
+						"open it here, or put the split ghost table in mj-raw")
+				}
+				i = end
+				continue
+			}
+			broken(i, i+2, malformedMsg(rest, in(), "an end tag"))
+			k := strings.IndexByte(rest, '>')
+			if k < 0 {
+				return done()
+			}
+			i += k + 1
 		case hasPrefixFold(rest, "<!--"):
 			after := rest[4:]
 			switch {
@@ -91,7 +150,7 @@ func scanOpaque(s, host string) []opaqueFinding {
 				// <!--[if mso]> ... <![endif]-->: the browser sees a comment,
 				// Outlook sees the markup. Scan the markup.
 				if !strings.Contains(after, "-->") {
-					broken(i, i+4, unclosedMsg(in))
+					broken(i, i+4, unclosedMsg(in()))
 					return done()
 				}
 				end := i + 4 + strings.Index(after, "]>") + 2
@@ -110,7 +169,7 @@ func scanOpaque(s, host string) []opaqueFinding {
 			default:
 				end, ok := skipPlainComment(s, i)
 				if !ok {
-					broken(i, i+4, unclosedMsg(in))
+					broken(i, i+4, unclosedMsg(in()))
 					return done()
 				}
 				i = end
@@ -126,7 +185,7 @@ func scanOpaque(s, host string) []opaqueFinding {
 			conds = append(conds, condOpen{i, end, false})
 			i = end
 		case hasPrefixFold(rest, "<![CDATA["):
-			broken(i, i+len("<![CDATA["), "<![CDATA[ in "+in+" is read as a comment by browsers, so its content is hidden; remove it")
+			broken(i, i+len("<![CDATA["), "<![CDATA[ in "+in()+" is read as a comment by browsers, so its content is hidden; remove it")
 			k := strings.IndexByte(rest, '>')
 			if k < 0 {
 				return done()
@@ -136,67 +195,12 @@ func scanOpaque(s, host string) []opaqueFinding {
 			// A doctype is well formed. Any other "<!" is not a comment.
 			k := strings.IndexByte(rest, '>')
 			if !hasPrefixFold(rest, "<!doctype") || k < 0 {
-				broken(i, i+2, malformedMsg(rest, in, "a comment or a doctype"))
+				broken(i, i+2, malformedMsg(rest, in(), "a comment or a doctype"))
 			}
 			if k < 0 {
 				return done()
 			}
 			i += k + 1
-		case len(rest) > 1 && rest[1] == '/':
-			if len(rest) > 2 && isASCIILetter(rest[2]) {
-				end, name, _, ok := scanTag(s, i, i+2)
-				if !ok {
-					broken(i, i+2+len(name), malformedMsg(rest, in, "an end tag"))
-					return done()
-				}
-				switch {
-				case foldIn(name, "svg", "math") && foreign > 0:
-					foreign--
-				case foldIn(name, "table") && len(tables) > 0:
-					tables = tables[:len(tables)-1]
-				case foldIn(name, "table") && hiddenConds > 0 && host != TagMjRaw:
-					broken(i, i+2+len(name), "</table> for Outlook in "+in+" closes no table that is open in the same element; "+
-						"open it here, or put the split ghost table in mj-raw")
-				}
-				i = end
-				continue
-			}
-			broken(i, i+2, malformedMsg(rest, in, "an end tag"))
-			k := strings.IndexByte(rest, '>')
-			if k < 0 {
-				return done()
-			}
-			i += k + 1
-		case len(rest) > 1 && isASCIILetter(rest[1]):
-			end, name, selfClosing, ok := scanTag(s, i, i+1)
-			if !ok {
-				broken(i, i+1+len(name), malformedMsg(rest, in, "a tag"))
-				if hasPrefixFold(name, "mj-") {
-					out = append(out, uncompiledFinding(host, i, name))
-				}
-				return done()
-			}
-			switch {
-			case hasPrefixFold(name, "mj-"):
-				out = append(out, uncompiledFinding(host, i, name))
-			case foldIn(name, "svg", "math"):
-				if !selfClosing {
-					foreign++
-				}
-			case foldIn(name, "table") && !selfClosing:
-				tables = append(tables, tableOpen{i, i + 1 + len(name), hiddenConds > 0})
-			case selfClosing && foreign == 0 && !strings.Contains(name, ":") && !isVoidName(name):
-				broken(i, i+1+len(name), "<"+name+"/> in "+in+" is not self-closing in HTML: "+
-					"browsers ignore the slash and the element stays open; write <"+name+"></"+name+">")
-			}
-			i = end
-			if rawTextElement(name) {
-				at := indexCloseFold(s[i:], name)
-				if at < 0 {
-					return done()
-				}
-				i += at
-			}
 		default:
 			i++
 		}
@@ -370,6 +374,11 @@ func indexCloseFold(s, name string) int {
 		}
 		from = at + 2
 	}
+}
+
+// isMjName reports a tag name that starts with "mj-", ASCII case folded.
+func isMjName(name string) bool {
+	return len(name) >= 3 && (name[0] == 'm' || name[0] == 'M') && (name[1] == 'j' || name[1] == 'J') && name[2] == '-'
 }
 
 func hasPrefixFold(s, prefix string) bool {
