@@ -14,6 +14,9 @@ type Document struct {
 }
 
 // Parse parses an MJML template. The error, if any, is a *ParseError.
+// The warnings include the author checks on the content of mj-raw, mj-text
+// and the other ending tags (WarnUncompiledElement, WarnBrokenHTML); with
+// ParseOptions.Strict the first of these findings is the error instead.
 // Parse never panics: a panic (a bug in mgml, or in the include loader)
 // becomes a ParseError of kind ErrInternal that wraps ErrPanic.
 func Parse(src string, opts ParseOptions) (doc *Document, warnings []Warning, err error) {
