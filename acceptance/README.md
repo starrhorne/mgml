@@ -134,8 +134,9 @@ Positions:
   exactly as written.
 - Spans are identical to those of the patched reference, which are correct at
   every include depth (B2). goldengen checks every manifest span against it.
-- Kinds without a position: `unexpected-eof`, `syntax`, `no-root-element`,
-  `depth-limit`, `size-limit`.
+- Kinds without a position in the reference: `unexpected-eof`, `syntax`,
+  `no-root-element`, `depth-limit`, `size-limit`. The manifest gives no span
+  for them; mgml reports one (see `ParseError.Span`), which is not compared.
 
 Mapping from mrml error variants to contract kinds (implemented in goldengen):
 

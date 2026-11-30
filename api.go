@@ -147,13 +147,13 @@ const (
 	ErrMissingAttribute   ErrorKind = "missing-attribute" // Attribute is set
 	ErrInvalidAttribute   ErrorKind = "invalid-attribute"
 	ErrInvalidFormat      ErrorKind = "invalid-format"
-	ErrUnexpectedEOF      ErrorKind = "unexpected-eof"      // no span
-	ErrSizeLimit          ErrorKind = "size-limit"          // input larger than 4GiB; no span
-	ErrSyntax             ErrorKind = "syntax"              // tokenizer-level malformed markup; no span
-	ErrNoRootElement      ErrorKind = "no-root-element"     // no span, root origin
+	ErrUnexpectedEOF      ErrorKind = "unexpected-eof"      // span = start tag of the open element
+	ErrSizeLimit          ErrorKind = "size-limit"          // input larger than 4GiB or than ParseOptions.MaxIncludeBytes; span = start of the file
+	ErrSyntax             ErrorKind = "syntax"              // tokenizer-level malformed markup; span = where the tokenizer failed
+	ErrNoRootElement      ErrorKind = "no-root-element"     // root origin; span = end of the input
 	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
 	ErrUnsupportedInclude ErrorKind = "unsupported-include" // IncludeType is "html" or "css-inline"
-	ErrDepthLimit         ErrorKind = "depth-limit"         // no span
+	ErrDepthLimit         ErrorKind = "depth-limit"         // span = start tag of the element, or start of the included file
 	// ErrInternal: a bug in mgml made the parser panic. Err wraps
 	// ErrPanic and holds the panic value. Not produced by mrml.
 	ErrInternal ErrorKind = "internal"
@@ -165,7 +165,7 @@ const (
 type ParseError struct {
 	Kind        ErrorKind
 	Origin      Origin
-	Span        *Span  // nil when no position is known
+	Span        *Span  // set for every kind except ErrInternal; see LineCol
 	Attribute   string // ErrMissingAttribute: the missing attribute name
 	IncludeType string // ErrUnsupportedInclude: "html" or "css-inline"
 	Err         error  // underlying cause, if any
@@ -189,7 +189,8 @@ func (e *ParseError) Error() string {
 	}
 	if e.Err != nil {
 		b.WriteString(": ")
-		b.WriteString(e.Err.Error())
+		// A wrapped LoaderError (or sentinel) has its own "mgml: " prefix.
+		b.WriteString(strings.TrimPrefix(e.Err.Error(), "mgml: "))
 	}
 	return b.String()
 }

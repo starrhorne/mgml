@@ -25,7 +25,7 @@ func (c *cursor) loadInclude(path string, span Span, wrapper string) (*cursor, e
 	if wrapper == TagMjml {
 		open, close = mjmlOpen, mjmlClose
 	}
-	sub, err := c.newChild(path, open+content+close, len(open))
+	sub, err := c.newChild(path, open+content+close, len(open), len(close))
 	if err != nil {
 		return nil, err
 	}

@@ -14,7 +14,7 @@ func tooLarge(src string) bool { return uint64(len(src)) > math.MaxUint32 }
 // nil (the root package passes a noop loader).
 func Parse(src string, loader Loader) (*Mjml, []Warning, error) {
 	if tooLarge(src) {
-		return nil, nil, &Error{Kind: ErrSizeLimit}
+		return nil, nil, &Error{Kind: ErrSizeLimit, Span: &Span{}}
 	}
 	st := &parseState{loader: loader}
 	c := newCursor(src, st)
@@ -43,7 +43,7 @@ func Parse(src string, loader Loader) (*Mjml, []Warning, error) {
 		}
 	}
 	if root == nil {
-		return nil, nil, &Error{Kind: ErrNoRootElement}
+		return nil, nil, &Error{Kind: ErrNoRootElement, Span: &Span{len(src), len(src)}}
 	}
 	return root, st.warnings, nil
 }

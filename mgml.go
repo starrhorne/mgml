@@ -111,7 +111,7 @@ func (noopLoader) Resolve(path string) (string, error) {
 func convertError(err error) error {
 	var e *mjml.Error
 	if !errors.As(err, &e) {
-		return &ParseError{Kind: ErrSyntax, Err: err}
+		return &ParseError{Kind: ErrSyntax, Span: &Span{}, Err: err}
 	}
 	pe := &ParseError{
 		Kind:        ErrorKind(e.Kind),
