@@ -26,5 +26,28 @@ func decodeMjSpacer(v jsonx.Value) (*MjSpacer, error) {
 
 func (e *MjSpacer) isRaw() bool { return false }
 
-// newRenderer: not implemented yet (stub).
-func (e *MjSpacer) newRenderer(ctx *renderContext) renderer { return newStub(ctx) }
+type mjSpacerRenderer struct {
+	base
+	e *MjSpacer
+}
+
+func (e *MjSpacer) newRenderer(ctx *renderContext) renderer {
+	r := &mjSpacerRenderer{e: e}
+	r.init(r, ctx)
+	return r
+}
+
+func (r *mjSpacerRenderer) tag() string                       { return TagMjSpacer }
+func (r *mjSpacerRenderer) rawAttribute(k string) Opt[string] { return r.e.Attributes.Get(k) }
+
+func (r *mjSpacerRenderer) defaultAttribute(k string) Opt[string] {
+	if k == "height" {
+		return Some("20px")
+	}
+	return Opt[string]{}
+}
+
+func (r *mjSpacerRenderer) render(c *renderCursor) {
+	h := r.attr("height")
+	tagDiv().maybeStyle("height", h).maybeStyle("line-height", h).text(c.buf, "&#8202;")
+}
