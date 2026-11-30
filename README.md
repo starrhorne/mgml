@@ -90,7 +90,11 @@ A `Document` also has `Title`, `Preview`, `JSON`, `PrintDense` and
 - Limits, with the default when the option is zero:
   `ParseOptions.MaxElementDepth` (64), `MaxIncludeDepth` (8),
   `MaxIncludeBytes` (8 MiB, each include load counted) and
-  `RenderOptions.MaxOutputBytes` (32 MiB).
+  `RenderOptions.MaxOutputBytes` (32 MiB). `MaxElementDepth` is at most
+  `MaxElementDepthCap` (1000) and `MaxIncludeDepth` at most
+  `MaxIncludeDepthCap` (100); a larger value uses the cap. Parsing,
+  rendering and printing recurse once per level, and the caps keep that
+  far below Go's goroutine stack limit, whose overflow kills the program.
 - Each `ParseError` has a byte `Span` in the file named by its `Origin`;
   `mgml.LineCol` converts it to a line and column. An error or warning
   about an element starts at its `<`.

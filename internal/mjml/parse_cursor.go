@@ -13,6 +13,14 @@ const (
 	DefaultMaxIncludeBytes = 8 << 20
 )
 
+// Caps of MaxElementDepth and MaxIncludeDepth: a larger value uses the cap.
+// They keep the recursion of parsing, rendering and printing far below the
+// goroutine stack limit (see TestDepthCaps).
+const (
+	MaxElementDepthCap = 1000
+	MaxIncludeDepthCap = 100
+)
+
 // token is the cursor's token (MrmlToken). Only the nine kinds mrml accepts
 // reach the parsers: ElementStart, Attribute, ElementEndOpen,
 // ElementEndEmpty, ElementClose, Text, Comment, CondCommentStart,

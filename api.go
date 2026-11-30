@@ -58,13 +58,17 @@ type ParseOptions struct {
 	// across includes (MJML elements and the HTML in them, except the
 	// opaque content of mj-raw). Deeper nesting is an ErrDepthLimit error
 	// at the element's start tag. Zero (or less) means
-	// DefaultMaxElementDepth (64).
+	// DefaultMaxElementDepth (64). A value over MaxElementDepthCap (1000)
+	// means MaxElementDepthCap, so that parsing, rendering and printing,
+	// which recurse once per level, stay far below the goroutine stack
+	// limit (a stack overflow kills the program; recover cannot catch it).
 	// The JSON decoder allows 128 levels of JSON nesting, so the JSON
 	// form of a document much deeper than 64 elements does not decode.
 	MaxElementDepth int
 	// MaxIncludeDepth is the longest mj-include chain allowed (an include
 	// cycle ends here). A longer chain is an ErrDepthLimit error. Zero (or
-	// less) means DefaultMaxIncludeDepth (8).
+	// less) means DefaultMaxIncludeDepth (8). A value over
+	// MaxIncludeDepthCap (100) means MaxIncludeDepthCap.
 	MaxIncludeDepth int
 	// MaxIncludeBytes is the most bytes the include loader may return in
 	// one Parse, counting each load (an include that is loaded 10 times
@@ -79,6 +83,15 @@ const (
 	DefaultMaxElementDepth = 64
 	DefaultMaxIncludeDepth = 8
 	DefaultMaxIncludeBytes = 8 << 20
+)
+
+// Caps of ParseOptions.MaxElementDepth and MaxIncludeDepth: a larger value
+// means the cap. A document at both caps (1000 nested elements at the end
+// of a chain of 100 includes) needs about 2 MiB of goroutine stack to parse
+// and render; Go stops a goroutine at 1 GB of stack on 64-bit systems.
+const (
+	MaxElementDepthCap = 1000
+	MaxIncludeDepthCap = 100
 )
 
 // IncludeLoader resolves the path attribute of an mj-include to its content.

@@ -45,7 +45,11 @@ helpers), `render_attr.go` (attribute lookup and typed getters),
 - Element nesting: 64 (shared along an include chain; the opaque content of
   mj-raw does not count); include nesting: 8. Both return `depth-limit`.
   `ParseOptions.MaxElementDepth` and `MaxIncludeDepth` change them (zero
-  keeps the defaults).
+  keeps the defaults), up to `MaxElementDepthCap` (1000) and
+  `MaxIncludeDepthCap` (100); a larger value uses the cap. Parse then
+  render takes about 2 KB of goroutine stack per level (mj-hero, the
+  deepest) and overflows at about 270,000 levels: Go's 1 GB stack limit
+  gives a goroutine at most 512 MiB, as stacks grow by doubling.
 - JSON nesting: 128 levels, which bounds the element depth of a document built
   with `FromJSON`, and so the recursion of render, JSON and print.
 - Inputs (root or include) over 4 GiB return `size-limit`.
