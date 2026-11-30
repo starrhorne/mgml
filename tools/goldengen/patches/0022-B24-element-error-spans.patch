@@ -1,0 +1,236 @@
+diff --git a/packages/mrml-core/src/mj_attributes/parse.rs b/packages/mrml-core/src/mj_attributes/parse.rs
+index 68097b0..3ca0438 100644
+--- a/packages/mrml-core/src/mj_attributes/parse.rs
++++ b/packages/mrml-core/src/mj_attributes/parse.rs
+@@ -60,7 +60,7 @@ fn parse_include_path(cursor: &mut MrmlCursor<'_>, tag: &StrSpan<'_>) -> Result<
+     path.ok_or_else(|| Error::MissingAttribute {
+         name: "path",
+         origin: cursor.origin(),
+-        position: tag.into(),
++        position: cursor.element_span(&tag),
+     })
+ }
+ 
+@@ -88,7 +88,7 @@ impl MrmlParser<'_> {
+             .resolve(&path)
+             .map_err(|source| Error::IncludeLoaderError {
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+                 source,
+             })?;
+ 
+@@ -163,7 +163,7 @@ impl AsyncMrmlParser {
+             .await
+             .map_err(|source| Error::IncludeLoaderError {
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+                 source,
+             })?;
+ 
+diff --git a/packages/mrml-core/src/mj_attributes_class/parse.rs b/packages/mrml-core/src/mj_attributes_class/parse.rs
+index 13ea476..fd2d141 100644
+--- a/packages/mrml-core/src/mj_attributes_class/parse.rs
++++ b/packages/mrml-core/src/mj_attributes_class/parse.rs
+@@ -16,7 +16,7 @@ fn parse<'a>(cursor: &mut MrmlCursor<'a>, tag: StrSpan<'a>) -> Result<MjAttribut
+             .ok_or_else(|| Error::MissingAttribute {
+                 name: "name",
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+             })?;
+     let attributes = MjAttributesClassAttributes { name, others };
+ 
+diff --git a/packages/mrml-core/src/mj_head/parse.rs b/packages/mrml-core/src/mj_head/parse.rs
+index fbd8778..d445f49 100644
+--- a/packages/mrml-core/src/mj_head/parse.rs
++++ b/packages/mrml-core/src/mj_head/parse.rs
+@@ -93,7 +93,7 @@ impl ParseElement<MjHeadChild> for MrmlParser<'_> {
+             MJ_TITLE => self.parse(cursor, tag).map(MjHeadChild::MjTitle),
+             _ => Err(Error::UnexpectedElement {
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+             }),
+         }
+     }
+@@ -137,7 +137,7 @@ impl AsyncParseElement<MjHeadChild> for AsyncMrmlParser {
+                 .map(MjHeadChild::MjTitle),
+             _ => Err(Error::UnexpectedElement {
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+             }),
+         }
+     }
+diff --git a/packages/mrml-core/src/mj_include/body/parse.rs b/packages/mrml-core/src/mj_include/body/parse.rs
+index ea40d61..f1ffcc0 100644
+--- a/packages/mrml-core/src/mj_include/body/parse.rs
++++ b/packages/mrml-core/src/mj_include/body/parse.rs
+@@ -55,7 +55,7 @@ impl ParseElement<MjIncludeBodyChild> for MrmlParser<'_> {
+             MJ_WRAPPER => Ok(MjIncludeBodyChild::MjWrapper(self.parse(cursor, tag)?)),
+             _ => Err(Error::UnexpectedElement {
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+             }),
+         }
+     }
+@@ -121,7 +121,7 @@ impl AsyncParseElement<MjIncludeBodyChild> for AsyncMrmlParser {
+             )),
+             _ => Err(Error::UnexpectedElement {
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+             }),
+         }
+     }
+@@ -174,7 +174,7 @@ fn parse_attributes(
+         path: path.ok_or_else(|| Error::MissingAttribute {
+             name: "path",
+             origin: cursor.origin(),
+-            position: tag.into(),
++            position: cursor.element_span(&tag),
+         })?,
+         kind: kind.unwrap_or_default(),
+     })
+@@ -295,7 +295,7 @@ impl ParseElement<MjIncludeBody> for MrmlParser<'_> {
+                 .resolve(&attributes.path)
+                 .map_err(|source| Error::IncludeLoaderError {
+                     origin: cursor.origin(),
+-                    position: tag.into(),
++                    position: cursor.element_span(&tag),
+                     source,
+                 })?;
+             // Wrap the loaded content in a synthetic root element so the
+@@ -363,7 +363,7 @@ impl crate::prelude::parser::AsyncParseElement<MjIncludeBody> for AsyncMrmlParse
+                 .await
+                 .map_err(|source| Error::IncludeLoaderError {
+                     origin: cursor.origin(),
+-                    position: tag.into(),
++                    position: cursor.element_span(&tag),
+                     source,
+                 })?;
+             // Wrap the loaded content in a synthetic root element so the
+diff --git a/packages/mrml-core/src/mj_include/head/parse.rs b/packages/mrml-core/src/mj_include/head/parse.rs
+index dea3f48..1641d0b 100644
+--- a/packages/mrml-core/src/mj_include/head/parse.rs
++++ b/packages/mrml-core/src/mj_include/head/parse.rs
+@@ -40,7 +40,7 @@ impl ParseElement<MjIncludeHeadChild> for MrmlParser<'_> {
+             MJ_TITLE => self.parse(cursor, tag).map(MjIncludeHeadChild::MjTitle),
+             _ => Err(Error::UnexpectedElement {
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+             }),
+         }
+     }
+@@ -86,7 +86,7 @@ impl AsyncParseElement<MjIncludeHeadChild> for AsyncMrmlParser {
+                 .map(MjIncludeHeadChild::MjTitle),
+             _ => Err(Error::UnexpectedElement {
+                 origin: cursor.origin(),
+-                position: tag.into(),
++                position: cursor.element_span(&tag),
+             }),
+         }
+     }
+@@ -122,7 +122,7 @@ fn parse_attributes(
+         path: path.ok_or_else(|| Error::MissingAttribute {
+             name: "path",
+             origin: cursor.origin(),
+-            position: tag.into(),
++            position: cursor.element_span(&tag),
+         })?,
+         kind: kind.unwrap_or_default(),
+     })
+@@ -239,7 +239,7 @@ impl ParseElement<MjIncludeHead> for MrmlParser<'_> {
+                 .resolve(&attributes.path)
+                 .map_err(|source| Error::IncludeLoaderError {
+                     origin: cursor.origin(),
+-                    position: tag.into(),
++                    position: cursor.element_span(&tag),
+                     source,
+                 })?;
+ 
+@@ -257,7 +257,7 @@ impl ParseElement<MjIncludeHead> for MrmlParser<'_> {
+                     return Err(Error::UnsupportedIncludeKind {
+                         kind: "css(inline)",
+                         origin: cursor.origin(),
+-                        position: tag.into(),
++                        position: cursor.element_span(&tag),
+                     })
+                 }
+                 MjIncludeHeadKind::Mjml => {
+@@ -276,7 +276,7 @@ impl ParseElement<MjIncludeHead> for MrmlParser<'_> {
+                     return Err(Error::UnsupportedIncludeKind {
+                         kind: "html",
+                         origin: cursor.origin(),
+-                        position: tag.into(),
++                        position: cursor.element_span(&tag),
+                     })
+                 }
+             }
+@@ -309,7 +309,7 @@ impl AsyncParseElement<MjIncludeHead> for AsyncMrmlParser {
+                 .await
+                 .map_err(|source| Error::IncludeLoaderError {
+                     origin: cursor.origin(),
+-                    position: tag.into(),
++                    position: cursor.element_span(&tag),
+                     source,
+                 })?;
+ 
+@@ -327,7 +327,7 @@ impl AsyncParseElement<MjIncludeHead> for AsyncMrmlParser {
+                     return Err(Error::UnsupportedIncludeKind {
+                         kind: "css(inline)",
+                         origin: cursor.origin(),
+-                        position: tag.into(),
++                        position: cursor.element_span(&tag),
+                     })
+                 }
+                 MjIncludeHeadKind::Mjml => {
+@@ -347,7 +347,7 @@ impl AsyncParseElement<MjIncludeHead> for AsyncMrmlParser {
+                     return Err(Error::UnsupportedIncludeKind {
+                         kind: "html",
+                         origin: cursor.origin(),
+-                        position: tag.into(),
++                        position: cursor.element_span(&tag),
+                     })
+                 }
+             }
+diff --git a/packages/mrml-core/src/mjml/parse.rs b/packages/mrml-core/src/mjml/parse.rs
+index 0d66ce1..37c0ce7 100644
+--- a/packages/mrml-core/src/mjml/parse.rs
++++ b/packages/mrml-core/src/mjml/parse.rs
+@@ -64,7 +64,7 @@ fn parse_include_path(
+     path.ok_or_else(|| Error::MissingAttribute {
+         name: "path",
+         origin: cursor.origin(),
+-        position: tag_span.into(),
++        position: cursor.element_span(tag_span),
+     })
+ }
+ 
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index 3c096bc..5c4d62f 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -339,6 +339,18 @@ impl<'a> MrmlCursor<'a> {
+         self.origin.clone()
+     }
+ 
++    /// The span of the start tag `<prefix:local` whose local name is
++    /// `local`. Errors about an element start at its `<`, as warnings do.
++    pub(crate) fn element_span(&self, local: &StrSpan<'_>) -> Span {
++        let start = self.source[..local.start()]
++            .rfind('<')
++            .unwrap_or(local.start());
++        Span {
++            start,
++            end: local.end(),
++        }
++    }
++
+     /// Enter one level of nested parsing, failing with
+     /// [`Error::DepthLimitExceeded`] if [`MAX_ELEMENT_DEPTH`] is exceeded.
+     /// Pair with [`Self::leave_nested`] on every path out, including errors.

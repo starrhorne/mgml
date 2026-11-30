@@ -61,9 +61,10 @@ loader fails. goldengen sets `roundtrip.print_dense=false` for these 5 cases, wh
 
 ## Spans
 
-- include-load at the `<mjml>` level points at the element start including `<`, e.g.
-  `[9, 20]` (`errors/no-loader-mjml-level`). Everywhere else it points at the tag name, e.g.
-  `[24, 34]`. `missing-attribute` at the `<mjml>` level uses the tag name (`[10, 20]`).
+- include-load and missing-attribute point at the element start including `<`
+  everywhere, e.g. `[9, 20]` at the `<mjml>` level (`errors/no-loader-mjml-level`) and
+  `[23, 34]` in mj-body. Stock mrml used the tag name (`[24, 34]`) except for
+  include-load at the `<mjml>` level; B24 makes them agree.
 - Stock mrml shifted nested spans twice (fixed by B2, see the update below), measured:
   - fragment wrapper (15 bytes): a warning at depth 2 is shifted by -15, at depth 3 by -30
     (`warnings/body-depth-2`, `warnings/body-depth-3`). In general the shift is

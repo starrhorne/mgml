@@ -1,0 +1,17 @@
+{
+  "variant": "UnexpectedElement",
+  "kind": "unexpected-element",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    23,
+    27
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unexpected element in root template at position 23:27",
+  "source": null
+}

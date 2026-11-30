@@ -5,13 +5,13 @@
     "include": false
   },
   "span": [
-    24,
+    23,
     28
   ],
   "attribute": null,
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "unexpected element in root template at position 24:28",
+  "message": "unexpected element in root template at position 23:28",
   "source": null
 }

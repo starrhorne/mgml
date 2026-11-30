@@ -71,7 +71,7 @@ func parseMjClass(c *cursor, tag token) (*MjClass, error) {
 	}
 	name, _ := others.Remove("name")
 	if !name.OK {
-		e := c.errAt(ErrMissingAttribute, tag.localSpan)
+		e := c.errAt(ErrMissingAttribute, tag.span)
 		e.Attribute = "name"
 		return nil, e
 	}

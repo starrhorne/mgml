@@ -344,8 +344,8 @@ Gotchas found while building the harness:
   `<mj-section><mj-column><mj-include/>`) is loaded. Nested include chains must
   be built that way, or through `<mjml>` / `mj-head` contexts; check each one with
   goldengen.
-- Spans usually point at the tag name, e.g. `[24, 34]` for `mj-include` in
-  `<mjml>\n  <mj-body>\n    <mj-include .../>`, not at `<`.
+- Spans of elements start at `<`, e.g. `[23, 34]` for `mj-include` in
+  `<mjml>\n  <mj-body>\n    <mj-include .../>` (B24).
 - goldengen fails a case whose manifest is invalid, and still prints what mrml
   does with the input. On an unexpected mrml error it prints the full error
   details and a suggested manifest.
@@ -496,6 +496,7 @@ match it. B numbers are stable. Not fixed, and moved to the deviation table: B7
 - **B21** (`0019-B21-table-border-collapse.patch`) Stock: mj-table adds `border-collapse:separate` for every `border` other than `none`, so `<tr>` borders (`<tr style="border-bottom:...">`, as in the MJML docs) do not show. Required: as mjml 5.4.1 (`hasCellspacing`): `border-collapse:separate` only when `cellspacing`, with every character other than digits and `.` dropped, parses (JS `parseFloat`) to a number larger than 0; `border` has no effect on it. Cases: `content/mj-table/border-row-borders`, `content/mj-table/attr-border`, `content/mj-table/attr-cellspacing`, `content/mj-table/attr-cellspacing-px`, `content/mj-table/attr-cellspacing-zero-px`, `content/mj-table/attr-cellspacing-fraction`, `content/mj-table/attr-cellspacing-invalid`.
 - **B22** (`0020-B22-unknown-mj-element-warning.patch`) Stock: an unknown element in a body container is a raw node with no warning, so a typing error such as `<mj-buton>` goes into the output as a literal tag (D6). Required: an unknown element whose name starts with `mj-` (lowercase, no prefix) is still a raw node, but gets an `unexpected-element` warning at `<name`. An element ignored under `<mjml>` keeps its one warning; an mj-body inside it gets one. Cases: `warnings/unexpected-element-unknown-mj-in-section`, `warnings/unexpected-element-unknown-mj-in-html`, `syntax/unknown-mj-element-in-body`, `include/mjml/partial-with-mjml-root`, `warnings/unexpected-element-mj-style-in-mjml`.
 - **B23** (`0021-B23-uppercase-void-elements.patch`) Stock: void element names are matched with case, so `<BR>` or `<IMG src="x">` (no close tag) opens an element whose content runs to the next close tag, which then fails (`unexpected-token` since B18, before that `unexpected-eof` or a wrong tree); `</BR>` is not a stray void close (B4). Required: void names ignore ASCII case, as in HTML, wherever they are checked: a start tag such as `<BR>` has no content and is written as it is (`<BR />`), a stray `</BR>` is read as `<br>` and any other uppercase void close is dropped (B4), and a childless node named `BR` (also from JSON) is printed and rendered self-closing. Lowercase input is unchanged. Cases: `content/mj-text/uppercase-void-br`, `content/mj-text/uppercase-void-img`, `content/mj-text/stray-br-close-uppercase`, `syntax/uppercase-void-in-column`, `json/body/uppercase-void-node`.
+- **B24** (`0022-B24-element-error-spans.patch`) Stock: errors about an element start at its tag name, one byte after `<` (`[24, 34]` is `mj-include` in `<mjml>\n  <mj-body>\n    <mj-include .../>`), while warnings about an element (`unexpected-element`) and the include-load error under `<mjml>` start at `<`. Required: one rule, the span of an element is its start tag `<prefix:name`, from `<` to the end of the name. Affected: `missing-attribute` (mj-include `path` in mj-head, mj-body, a body container, mj-attributes and under `<mjml>`; mj-class `name`), `include-load` (mj-include in mj-head, mj-body, a body container and mj-attributes), `unsupported-include` (mj-head), `unexpected-element` (an element in mj-head that is not a head component, and an element at the top level of an mj-include file that its context does not take; the other `unexpected-element` errors, e.g. in mj-carousel, already started at `<`). In mgml also `size-limit` over `MaxIncludeBytes` (at the mj-include tag, like `include-load`). Unchanged: `unexpected-token` (at the token: a close tag, a text run, a comment, an attribute or an element start, all from their first byte), `invalid-attribute` (the attribute value), `depth-limit` and `unexpected-eof` in mgml (already at `<`). The 55 error cases that had a tag-name span moved one byte back, e.g. `errors/missing-attribute-include-path-in-head`, `errors/unexpected-element-html-in-head`, `include/errors/memory-miss`, `sample/error-include-load`. New case: `errors/unexpected-element-prefixed-in-head` (the span starts before the prefix).
 
 ## Duplicate inputs
 
@@ -594,8 +595,9 @@ To add a patch for a new mrml bug:
 - **Ordering:** every map that affects output keeps insertion order in mrml
   (`indexmap`). Media queries are sorted by class name. Generated ids are a
   per-render counter (`00000000`, `00000001`, ...).
-- **Spans:** these are the byte offsets of htmlparser tokens: tag-name spans,
-  attribute spans and element-start spans, as mrml reports them. Content of an
+- **Spans:** these are the byte offsets of htmlparser tokens: element-start
+  spans (`<prefix:name`, from `<`; B24), close-tag spans, attribute spans and
+  attribute-value spans, as the patched reference reports them. Content of an
   included file is parsed inside a synthetic wrapper (`<mrml-fragment>`, or
   `<mjml>` for an include directly under `<mjml>`), and spans are shifted back by
   that wrapper's length exactly once, so they are offsets into the file the span

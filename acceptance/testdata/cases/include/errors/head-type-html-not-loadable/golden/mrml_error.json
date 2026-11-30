@@ -5,13 +5,13 @@
     "include": false
   },
   "span": [
-    24,
+    23,
     34
   ],
   "attribute": null,
   "include_type": null,
   "path": "head.html",
   "reason": "not-found",
-  "message": "unable to load included template in root template at position 24:34",
+  "message": "unable to load included template in root template at position 23:34",
   "source": "head.html entity not found"
 }

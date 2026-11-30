@@ -1,0 +1,1 @@
+{"description": "a prefixed element in mj-head: the span starts at <, before the prefix (B24)", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": false}, "span": [23, 27]}}

@@ -39,7 +39,7 @@ func parseIncludeAttrs(c *cursor, tag token, kinds map[string]IncludeKind) (stri
 		}
 	}
 	if !path.OK {
-		e := c.errAt(ErrMissingAttribute, tag.localSpan)
+		e := c.errAt(ErrMissingAttribute, tag.span)
 		e.Attribute = "path"
 		return "", 0, e
 	}
@@ -66,7 +66,7 @@ func parseIncludeBodyChildren(c *cursor) ([]Child, error) {
 		case htmltok.ElementStart:
 			f, ok := includeBodyParsers[t.local]
 			if !ok {
-				return nil, c.errAt(ErrUnexpectedElement, t.localSpan)
+				return nil, c.errAt(ErrUnexpectedElement, t.span)
 			}
 			ch, err := f(c, t)
 			if err != nil {
@@ -99,7 +99,7 @@ func parseIncludeBody(c *cursor, tag token) (Child, error) {
 	if len(inc.Children) > 0 {
 		return inc, nil // D9: an include with content is never loaded
 	}
-	sub, err := c.loadInclude(inc.Path, tag.localSpan, "mrml-fragment")
+	sub, err := c.loadInclude(inc.Path, tag.span, "mrml-fragment")
 	if err != nil {
 		return nil, err
 	}

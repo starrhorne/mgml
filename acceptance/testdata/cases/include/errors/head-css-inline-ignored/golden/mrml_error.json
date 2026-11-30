@@ -5,13 +5,13 @@
     "include": false
   },
   "span": [
-    91,
+    90,
     99
   ],
   "attribute": null,
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "unexpected element in root template at position 91:99",
+  "message": "unexpected element in root template at position 90:99",
   "source": null
 }

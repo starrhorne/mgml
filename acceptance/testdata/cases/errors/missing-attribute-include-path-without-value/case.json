@@ -1,1 +1,1 @@
-{"description": "mj-include with a valueless path attribute", "expect": "error", "error": {"kind": "missing-attribute", "origin": {"include": false}, "span": [24, 34], "attribute": "path"}}
+{"description": "mj-include with a valueless path attribute", "expect": "error", "error": {"kind": "missing-attribute", "origin": {"include": false}, "span": [23, 34], "attribute": "path"}}

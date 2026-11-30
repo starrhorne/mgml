@@ -1,1 +1,1 @@
-{"description": "html include in mj-head is unsupported (the file must load first)", "loader": {"type": "memory", "files": {"head.html": "<p>html</p>"}}, "expect": "error", "error": {"kind": "unsupported-include", "origin": {"include": false}, "span": [24, 34], "include_type": "html"}}
+{"description": "html include in mj-head is unsupported (the file must load first)", "loader": {"type": "memory", "files": {"head.html": "<p>html</p>"}}, "expect": "error", "error": {"kind": "unsupported-include", "origin": {"include": false}, "span": [23, 34], "include_type": "html"}}

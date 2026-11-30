@@ -11,8 +11,8 @@
   mj-raw and mj-text, mj-all, mj-class (including `name`), component defaults in
   mj-attributes.
 - `unexpected-element`: mj-style, mj-section, mj-title and an unknown tag directly
-  in `<mjml>`. The span is the element start (`<mj-style`, starting at `<`), unlike
-  error spans, which start at the tag name.
+  in `<mjml>`. The span is the element start (`<mj-style`, starting at `<`), like
+  error spans (B24).
 - `inline-style-unsupported`: NOT covered. It needs `mj-style inline="inline"`,
   which the corpus rules forbid outside error cases, and error cases have no
   warnings.

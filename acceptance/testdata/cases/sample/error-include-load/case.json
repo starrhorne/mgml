@@ -1,1 +1,1 @@
-{"description": "memory loader miss", "loader": {"type": "memory", "files": {"other.mjml": "<mj-text>x</mj-text>"}}, "expect": "error", "error": {"kind": "include-load", "origin": {"include": false}, "span": [24, 34], "path": "missing.mjml", "reason": "not-found"}}
+{"description": "memory loader miss", "loader": {"type": "memory", "files": {"other.mjml": "<mj-text>x</mj-text>"}}, "expect": "error", "error": {"kind": "include-load", "origin": {"include": false}, "span": [23, 34], "path": "missing.mjml", "reason": "not-found"}}

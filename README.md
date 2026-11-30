@@ -92,7 +92,8 @@ A `Document` also has `Title`, `Preview`, `JSON`, `PrintDense` and
   `MaxIncludeBytes` (8 MiB, each include load counted) and
   `RenderOptions.MaxOutputBytes` (32 MiB).
 - Each `ParseError` has a byte `Span` in the file named by its `Origin`;
-  `mgml.LineCol` converts it to a line and column.
+  `mgml.LineCol` converts it to a line and column. An error or warning
+  about an element starts at its `<`.
 
 ## Command-line usage
 

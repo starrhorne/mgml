@@ -5,13 +5,13 @@
     "include": false
   },
   "span": [
-    24,
+    23,
     34
   ],
   "attribute": null,
   "include_type": "html",
   "path": null,
   "reason": null,
-  "message": "unsupported mj-include type \"html\" in root template at position 24:34",
+  "message": "unsupported mj-include type \"html\" in root template at position 23:34",
   "source": null
 }

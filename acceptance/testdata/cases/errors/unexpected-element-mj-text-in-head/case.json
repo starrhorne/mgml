@@ -1,1 +1,1 @@
-{"description": "body component in mj-head", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": false}, "span": [24, 31]}}
+{"description": "body component in mj-head", "expect": "error", "error": {"kind": "unexpected-element", "origin": {"include": false}, "span": [23, 31]}}

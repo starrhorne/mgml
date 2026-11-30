@@ -103,7 +103,7 @@ func TestIncludeLimits(t *testing.T) {
 	}
 	third := len("<mjml><mj-body>") + 2*len(`<mj-include path="p" />`)
 	checkErr(t, "3 loads over the limit", parseErr(t, three, ParseOptions{Loader: files, MaxIncludeBytes: 3*len(part) - 1}),
-		ErrSizeLimit, Origin{}, Span{third + 1, third + len("<mj-include")}) // the tag name, as for include-load
+		ErrSizeLimit, Origin{}, Span{third, third + len("<mj-include")}) // the start tag, as for include-load
 }
 
 func TestOutputLimit(t *testing.T) {

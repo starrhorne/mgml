@@ -79,7 +79,7 @@ func parseIncludePath(c *cursor, tag token) (string, error) {
 		}
 	}
 	if !path.OK {
-		e := c.errAt(ErrMissingAttribute, tag.localSpan)
+		e := c.errAt(ErrMissingAttribute, tag.span)
 		e.Attribute = "path"
 		return "", e
 	}
@@ -140,7 +140,7 @@ func parseAttributesInclude(c *cursor, tag token) ([]Child, error) {
 			return children, nil
 		}
 	}
-	sub, err := c.loadInclude(path, tag.localSpan, "mrml-fragment")
+	sub, err := c.loadInclude(path, tag.span, "mrml-fragment")
 	if err != nil {
 		return nil, err
 	}

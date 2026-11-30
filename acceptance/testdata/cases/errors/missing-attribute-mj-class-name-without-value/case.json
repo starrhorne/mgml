@@ -1,1 +1,1 @@
-{"description": "mj-class with a valueless name attribute", "expect": "error", "error": {"kind": "missing-attribute", "origin": {"include": false}, "span": [46, 54], "attribute": "name"}}
+{"description": "mj-class with a valueless name attribute", "expect": "error", "error": {"kind": "missing-attribute", "origin": {"include": false}, "span": [45, 54], "attribute": "name"}}

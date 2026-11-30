@@ -22,7 +22,6 @@ type token struct {
 	span      Span // raw span in the tokenized string
 	prefix    string
 	local     string
-	localSpan Span
 	value     Opt[string] // attribute value
 	valueSpan Span
 	text      string // Text content; Comment inner text; conditional marker
@@ -317,11 +316,9 @@ func (c *cursor) readNextToken() (token, bool, error) {
 		case htmltok.ElementStart, htmltok.ElementClose:
 			t.prefix = c.src[raw.Prefix.Start:raw.Prefix.End]
 			t.local = c.src[raw.Local.Start:raw.Local.End]
-			t.localSpan = Span{raw.Local.Start, raw.Local.End}
 		case htmltok.Attribute:
 			t.prefix = c.src[raw.Prefix.Start:raw.Prefix.End]
 			t.local = c.src[raw.Local.Start:raw.Local.End]
-			t.localSpan = Span{raw.Local.Start, raw.Local.End}
 			if raw.HasValue {
 				t.value = Some(c.src[raw.Value.Start:raw.Value.End])
 				t.valueSpan = Span{raw.Value.Start, raw.Value.End}

@@ -62,9 +62,10 @@ JSON errors belong to `include/` and `json/`.
 
 ## Spans
 
-Unexpected-element and missing-attribute errors point at the tag name (`mj-text`,
-`mj-include`), unexpected-token errors at the offending token (text run, comment,
-attribute, or element start including `<`).
+Unexpected-element and missing-attribute errors point at the element start
+including `<` (`<mj-text`, `<mj-include`; B24, stock mrml used the tag name),
+unexpected-token errors at the offending token (text run, comment, attribute,
+close tag, or element start including `<`).
 
 ## Update (reference patched)
 

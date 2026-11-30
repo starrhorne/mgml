@@ -6,13 +6,13 @@
     "path": "snippet.mjml"
   },
   "span": [
-    1,
+    0,
     4
   ],
   "attribute": null,
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "unexpected element in template from \"snippet.mjml\" at position 1:4",
+  "message": "unexpected element in template from \"snippet.mjml\" at position 0:4",
   "source": null
 }
