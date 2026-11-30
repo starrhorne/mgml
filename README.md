@@ -76,11 +76,18 @@ A `Document` also has `Title`, `Preview`, `JSON`, `PrintDense` and
 
 ## Behaviour notes
 
-- The content of `<mj-raw>` is copied to the output as it is, as in mjml.
-  So the HTML in it is not checked or repaired. A self-closing non-void
-  tag such as `<div />` or `<span />` stays as written, and HTML5 browsers
-  read it as a start tag: write `<div></div>`. Self-closing MJML components
-  (`<mj-image ... />`, `<mj-spacer />`) are not affected.
+- The content of `<mj-raw>` (in `mj-body` and in `mj-head`) is copied to
+  the output as it is, as in mjml. So the HTML in it is not checked or
+  repaired, its whitespace stays, and a self-closing slash stays or is
+  absent as in the source (`<br/>` stays `<br/>`, `<br>` stays `<br>`).
+  A self-closing non-void tag such as `<div />` or `<span />` also stays
+  as written, and HTML5 browsers read it as a start tag: write
+  `<div></div>`. Self-closing MJML components (`<mj-image ... />`,
+  `<mj-spacer />`) are not affected.
+- `RenderOptions.DisableComments` does not remove the comments inside
+  `<mj-raw>`: they are part of its content, which is copied as it is. (In
+  a document built by `FromJSON`, a `comment` child of `mj-raw` is still
+  removed.)
 - HTML in `mj-text`, `mj-button` and the other ending tags is parsed: it
   must be balanced, and each close tag must name its element (ASCII case
   is ignored: `</P>` closes `<p>`). A close tag that does not gives an

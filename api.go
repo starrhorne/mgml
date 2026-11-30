@@ -18,7 +18,12 @@ const DefaultSocialIconOrigin = "https://www.mailjet.com/images/theme/v1/icons/i
 
 // RenderOptions controls HTML rendering.
 type RenderOptions struct {
-	// DisableComments drops comments from the rendered output.
+	// DisableComments drops comments from the rendered output, except the
+	// comments inside an mj-raw of a parsed template: Parse keeps the
+	// content of mj-raw as one text, which Render copies to the output as
+	// written (whitespace kept, self-closing slashes kept or absent as in
+	// the source), comments included. A comment child of mj-raw in a
+	// document built by FromJSON is dropped.
 	DisableComments bool
 	// SocialIconOrigin overrides the base URL of built-in social icons.
 	// "" means DefaultSocialIconOrigin.

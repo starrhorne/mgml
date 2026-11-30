@@ -99,7 +99,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		fs.StringVar(&cfg.output, "o", "", "write the output to this file instead of standard output")
 	}
 	if cmd == "render" {
-		fs.BoolVar(&cfg.disableComments, "disable-comments", false, "drop comments from the HTML")
+		fs.BoolVar(&cfg.disableComments, "disable-comments", false, "drop comments from the HTML (not those inside mj-raw)")
 		fs.StringVar(&cfg.socialIconOrigin, "social-icon-origin", "", "base URL of the built-in social icons")
 		fs.Var(&cfg.fonts, "font", "add or override a font as Name=URL (repeatable)")
 		fs.BoolVar(&cfg.noDefaultFonts, "no-default-fonts", false, "start from an empty font map instead of the default fonts")
