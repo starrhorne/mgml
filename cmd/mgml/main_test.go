@@ -1,0 +1,181 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+const casesDir = "../../acceptance/testdata/cases"
+
+func runCLI(t *testing.T, stdin string, args ...string) (code int, stdout, stderr string) {
+	t.Helper()
+	var out, errb bytes.Buffer
+	code = run(args, strings.NewReader(stdin), &out, &errb)
+	return code, out.String(), errb.String()
+}
+
+func golden(t *testing.T, caseID, name string) string {
+	t.Helper()
+	b, err := os.ReadFile(filepath.Join(casesDir, caseID, "golden", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func TestRenderMatchesGolden(t *testing.T) {
+	input := filepath.Join(casesDir, "sample/basic/input.mjml")
+	want := golden(t, "sample/basic", "render.default.html")
+
+	code, out, errOut := runCLI(t, "", "render", input)
+	if code != 0 || out != want {
+		t.Fatalf("render file: code %d, stderr %q, output matches golden: %v", code, errOut, out == want)
+	}
+
+	src, err := os.ReadFile(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ = runCLI(t, string(src), "render")
+	if code != 0 || out != want {
+		t.Fatalf("render stdin: code %d, output matches golden: %v", code, out == want)
+	}
+}
+
+func TestJSONPrintAndFromJSON(t *testing.T) {
+	const id = "sample/basic"
+	input := filepath.Join(casesDir, id, "input.mjml")
+
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"json", input}, golden(t, id, "ast.json")},
+		{[]string{"print", input}, golden(t, id, "print.dense.mjml")},
+		{[]string{"print", "--pretty", input}, golden(t, id, "print.pretty.mjml")},
+	} {
+		code, out, errOut := runCLI(t, "", tc.args...)
+		if code != 0 || out != tc.want {
+			t.Errorf("%v: code %d, stderr %q, output matches golden: %v", tc.args, code, errOut, out == tc.want)
+		}
+	}
+
+	ast := golden(t, id, "ast.json")
+	want := golden(t, id, "render.default.html")
+	for _, args := range [][]string{{"from-json"}, {"render", "--from-json"}} {
+		code, out, errOut := runCLI(t, ast, args...)
+		if code != 0 || out != want {
+			t.Errorf("%v: code %d, stderr %q, output matches golden: %v", args, code, errOut, out == want)
+		}
+	}
+	if code, _, _ := runCLI(t, "{", "from-json"); code != 1 {
+		t.Errorf("invalid JSON: code %d, want 1", code)
+	}
+}
+
+func TestValidateWarningsAndErrors(t *testing.T) {
+	input := filepath.Join(casesDir, "warnings/duplicate-attribute-mj-text/input.mjml")
+	code, out, errOut := runCLI(t, "", "validate", input)
+	if code != 0 || out != "" {
+		t.Fatalf("validate: code %d, stdout %q", code, out)
+	}
+	if want := "mgml: warning: duplicate-attribute in root template at 87:102\n"; errOut != want {
+		t.Fatalf("validate stderr = %q, want %q", errOut, want)
+	}
+
+	code, _, errOut = runCLI(t, "<mjml><mj-body>", "validate")
+	if code != 1 || !strings.Contains(errOut, "unexpected-eof") {
+		t.Fatalf("broken template: code %d, stderr %q", code, errOut)
+	}
+}
+
+func TestIncludes(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, content string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("part.mjml", `<mj-section><mj-column><mj-text>from include</mj-text></mj-column></mj-section>`)
+	tmpl := `<mjml><mj-body><mj-include path="part.mjml" /></mj-body></mjml>`
+	write("main.mjml", tmpl)
+
+	// Relative to the input file's directory.
+	code, out, errOut := runCLI(t, "", "render", filepath.Join(dir, "main.mjml"))
+	if code != 0 || !strings.Contains(out, "from include") {
+		t.Fatalf("include from file dir: code %d, stderr %q", code, errOut)
+	}
+	// From stdin with an explicit root.
+	code, out, errOut = runCLI(t, tmpl, "render", "--include-root", dir)
+	if code != 0 || !strings.Contains(out, "from include") {
+		t.Fatalf("include with --include-root: code %d, stderr %q", code, errOut)
+	}
+	// A missing include is an error.
+	code, _, errOut = runCLI(t, `<mjml><mj-body><mj-include path="nope.mjml" /></mj-body></mjml>`, "render", "--include-root", dir)
+	if code != 1 || !strings.Contains(errOut, "include-load") {
+		t.Fatalf("missing include: code %d, stderr %q", code, errOut)
+	}
+}
+
+func TestRenderFlags(t *testing.T) {
+	tmpl := `<mjml><mj-body><mj-section><mj-column><mj-text font-family="Inter, Lato">x<!-- note --></mj-text></mj-column></mj-section></mj-body></mjml>`
+
+	_, out, _ := runCLI(t, tmpl, "render")
+	if !strings.Contains(out, "<!-- note -->") || !strings.Contains(out, "family=Lato") {
+		t.Fatalf("default render lacks the comment or the Lato font")
+	}
+	_, out, _ = runCLI(t, tmpl, "render", "--disable-comments", "--font", "Inter=https://f/inter.css")
+	if strings.Contains(out, "<!-- note -->") {
+		t.Errorf("--disable-comments kept the comment")
+	}
+	if !strings.Contains(out, "https://f/inter.css") || !strings.Contains(out, "family=Lato") {
+		t.Errorf("--font did not add Inter on top of the defaults")
+	}
+	_, out, _ = runCLI(t, tmpl, "render", "--no-default-fonts", "--font", "Inter=https://f/inter.css")
+	if !strings.Contains(out, "https://f/inter.css") || strings.Contains(out, "family=Lato") {
+		t.Errorf("--no-default-fonts kept the default fonts")
+	}
+
+	social := `<mjml><mj-body><mj-section><mj-column><mj-social><mj-social-element name="github" /></mj-social></mj-column></mj-section></mj-body></mjml>`
+	_, out, _ = runCLI(t, social, "render", "--social-icon-origin", "https://icons.example/")
+	if !strings.Contains(out, "https://icons.example/github.png") {
+		t.Errorf("--social-icon-origin not used")
+	}
+}
+
+func TestOutputFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "out.html")
+	input := filepath.Join(casesDir, "sample/basic/input.mjml")
+	code, out, errOut := runCLI(t, "", "render", "-o", path, input)
+	if code != 0 || out != "" {
+		t.Fatalf("code %d, stdout %q, stderr %q", code, out, errOut)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil || string(got) != golden(t, "sample/basic", "render.default.html") {
+		t.Fatalf("output file does not match the golden (err %v)", err)
+	}
+}
+
+func TestUsage(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		code int
+	}{
+		{nil, 2},
+		{[]string{"help"}, 0},
+		{[]string{"bogus"}, 2},
+		{[]string{"render", "a", "b"}, 2},
+		{[]string{"render", "--nope"}, 2},
+		{[]string{"render", "--font", "noequals"}, 2},
+		{[]string{"render", "-h"}, 0},
+		{[]string{"render", "/does/not/exist.mjml"}, 1},
+	} {
+		if code, _, _ := runCLI(t, "", tc.args...); code != tc.code {
+			t.Errorf("%v: code %d, want %d", tc.args, code, tc.code)
+		}
+	}
+}

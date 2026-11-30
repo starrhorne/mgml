@@ -1,0 +1,51 @@
+package mjml
+
+// Render renders the document to HTML (mjml/render.rs).
+func (m *Mjml) Render(opts RenderOptions) string {
+	lang := m.Attributes.Lang.Or("und")
+	dir := m.Attributes.Dir.Or("auto")
+	ctx := &renderContext{opts: opts, header: newHeader(m.Head, lang, dir)}
+	c := &renderCursor{buf: &buffer{}, header: &variableHeader{}}
+	if m.Body != nil {
+		m.Body.newRenderer(ctx).render(c)
+	} else {
+		c.buf.pushStr("<body></body>")
+	}
+	body := c.buf.String()
+	c.buf = &buffer{}
+	b := c.buf
+	b.pushStr("<!doctype html>")
+	b.openTag("html")
+	b.pushAttr("lang", lang)
+	b.pushAttr("dir", dir)
+	b.pushAttr("xmlns", "http://www.w3.org/1999/xhtml")
+	b.pushAttr("xmlns:v", "urn:schemas-microsoft-com:vml")
+	b.pushAttr("xmlns:o", "urn:schemas-microsoft-com:office:office")
+	b.closeTag()
+	renderHead(m.Head, ctx, c)
+	b.pushStr(body)
+	b.endTag("html")
+	return b.String()
+}
+
+// Title returns the last mj-title, looking through mjml-kind includes.
+func (m *Mjml) Title() (string, bool) {
+	if m.Head == nil {
+		return "", false
+	}
+	if t := m.Head.title(); t != nil {
+		return t.Content, true
+	}
+	return "", false
+}
+
+// Preview returns the text of the last mj-preview.
+func (m *Mjml) Preview() (string, bool) {
+	if m.Head == nil {
+		return "", false
+	}
+	if p := m.Head.preview(); p != nil {
+		return p.content(), true
+	}
+	return "", false
+}
