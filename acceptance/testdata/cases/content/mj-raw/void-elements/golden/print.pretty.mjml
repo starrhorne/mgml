@@ -3,12 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-raw>
-          <br />
-          <img src="https://example.com/a.png" />
-          <div>
-          </div>
-          <span>
-          </span>
+          <br><img src="https://example.com/a.png"><div></div><span/>
         </mj-raw>
       </mj-column>
     </mj-section>

@@ -8,8 +8,7 @@
       </mj-column>
     </mj-section>
     <mj-raw>
-      <!-- divider -->
-      <hr />
+      <!-- divider --><hr>
     </mj-raw>
     <mj-section>
       <mj-column>

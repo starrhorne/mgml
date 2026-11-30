@@ -3,26 +3,18 @@
   <mj-body>
     <mj-section>
       <mj-raw>
-        <!--[if mso]>-->
-        <div>
-          mso
-        </div>
-        <!--<![endif]-->
-        <span>
-          general
-        </span>
-        <!--[if mso]>
-        <div>
-          <![endif]-->
-          <span>
-            general two
-          </span>
-          <!--[if mso]>
-        </div>
-        <![endif]-->
+        
+                <!--[if mso]>--><div>mso</div><!--<![endif]-->
+                <span>general</span>
+                <!--[if mso]><div><![endif]-->
+                <span>general two</span>
+                <!--[if mso]></div><![endif]-->
+            
       </mj-raw>
       <mj-raw>
-        <img src="bananas" alt="" />
+        
+                <img src="bananas" alt=""/>
+            
       </mj-raw>
     </mj-section>
     <mj-section>

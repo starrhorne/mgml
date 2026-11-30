@@ -69,6 +69,7 @@ type cursor struct {
 	tz           *htmltok.Tokenizer
 	tracker      voidTracker
 	buf          []token // LIFO pushback
+	pos          int     // end of the last token read from the tokenizer
 	origin       Origin
 	offset       int // wrapper length of this include (0 for the root)
 	elementDepth int // shared along the include chain; limit 64
@@ -232,6 +233,7 @@ func (c *cursor) readNextToken() (token, bool, error) {
 		if !ok {
 			return token{}, false, nil
 		}
+		c.pos = raw.Span.End
 		skip, err := c.trackToken(&raw)
 		if err != nil {
 			return token{}, false, err
@@ -348,6 +350,43 @@ func (c *cursor) assertElementClose() error {
 		}
 		return c.unexpected(t)
 	}
+}
+
+// readOpaque reads the content of an element as opaque text, as mjml does
+// for its ending tags: everything up to the literal "</name" that is not
+// followed by a name character. The tokenizer continues at that close tag.
+// Call it right after the ">" of the start tag. No close tag is
+// unexpected-eof.
+func (c *cursor) readOpaque(name string) (string, error) {
+	start := c.pos
+	close := "</" + name
+	for from := start; ; {
+		i := strings.Index(c.src[from:], close)
+		if i < 0 {
+			return "", c.eof()
+		}
+		at := from + i
+		if end := at + len(close); end < len(c.src) && isNameByte(c.src[end]) {
+			from = end
+			continue
+		}
+		c.tz = htmltok.NewFragment(c.src, at)
+		c.tracker.fragment = true
+		c.pos = at
+		return c.src[start:at], nil
+	}
+}
+
+// isNameByte reports a byte that can continue an element name
+// (htmlparser's rule, with every non-ASCII byte allowed).
+func isNameByte(b byte) bool {
+	switch {
+	case 'a' <= b && b <= 'z', 'A' <= b && b <= 'Z', '0' <= b && b <= '9':
+		return true
+	case b == '-', b == '_', b == '.', b == ':', b >= 0x80:
+		return true
+	}
+	return false
 }
 
 func (c *cursor) nextText() (token, bool, error) {

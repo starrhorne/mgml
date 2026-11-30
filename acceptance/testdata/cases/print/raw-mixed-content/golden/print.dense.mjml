@@ -1,3 +1,5 @@
-<mjml><mj-body><mj-raw><p class="x">para</p>
+<mjml><mj-body><mj-raw>
+      <p class="x">para</p>
       text
-      <!-- c --></mj-raw></mj-body></mjml>
+      <!-- c -->
+    </mj-raw></mj-body></mjml>

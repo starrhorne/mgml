@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-raw","children":[{"type":"input","attributes":{"type":"checkbox","checked":null}}]}]}]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-raw","children":["<input type=\"checkbox\" checked>"]}]}]}]}]}

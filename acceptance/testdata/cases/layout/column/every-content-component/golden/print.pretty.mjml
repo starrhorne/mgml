@@ -19,9 +19,7 @@
           </tr>
         </mj-table>
         <mj-raw>
-          <span>
-            raw
-          </span>
+          <span>raw</span>
         </mj-raw>
         <mj-social>
           <mj-social-element name="facebook" href="https://example.com">

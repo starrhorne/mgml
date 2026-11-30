@@ -2,8 +2,7 @@
   <mj-head>
     <!-- head comment -->
     <mj-raw>
-      <!-- head raw comment -->
-      <meta name="m" content="1" />
+      <!-- head raw comment --><meta name="m" content="1" />
     </mj-raw>
   </mj-head>
   <mj-body>

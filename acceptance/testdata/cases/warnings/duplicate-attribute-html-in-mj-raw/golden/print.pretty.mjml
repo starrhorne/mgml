@@ -1,9 +1,7 @@
 <mjml>
   <mj-body>
     <mj-raw>
-      <span id="a">
-        x
-      </span>
+      <span id="a" id="b">x</span>
     </mj-raw>
   </mj-body>
 </mjml>

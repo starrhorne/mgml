@@ -1,5 +1,9 @@
 <mjml>
   <mj-body>
-    <mj-raw><?php echo 1; ?></mj-raw>
+    <mj-section>
+      <mj-column>
+        <mj-text><?php echo 1; ?></mj-text>
+      </mj-column>
+    </mj-section>
   </mj-body>
 </mjml>

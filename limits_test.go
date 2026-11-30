@@ -16,7 +16,6 @@ func TestDepthLimits(t *testing.T) {
 	body := func(s string) string { return "<mjml><mj-body>" + s + "</mj-body></mjml>" }
 	open := func(tag string) string { return strings.Repeat(tag, n) }
 	deep := map[string]string{
-		"html in mj-raw":  body("<mj-raw>" + open("<div>") + "</mj-raw>"),
 		"html in body":    body(open("<div>")),
 		"html in mj-text": body("<mj-text>" + open("<span>") + "</mj-text>"),
 		"mj-wrapper":      body(open("<mj-wrapper>")),
@@ -26,13 +25,27 @@ func TestDepthLimits(t *testing.T) {
 		"mj-accordion":    body(open("<mj-accordion><mj-accordion-element><mj-accordion-text>")),
 		"mj-navbar":       body(open("<mj-navbar><mj-navbar-link>")),
 		"mj-table":        body("<mj-table>" + open("<tr>") + "</mj-table>"),
-		"html in head":    "<mjml><mj-head><mj-raw>" + open("<div>") + "</mj-raw></mj-head></mjml>",
 	}
 	for name, src := range deep {
 		_, _, err := mgml.Parse(src, mgml.ParseOptions{})
 		var pe *mgml.ParseError
 		if !errors.As(err, &pe) || pe.Kind != mgml.ErrDepthLimit {
 			t.Errorf("%s: got %v, want depth-limit", name, err)
+		}
+	}
+
+	// mj-raw content is opaque text: deep HTML in it does not count.
+	for name, src := range map[string]string{
+		"html in mj-raw": body("<mj-raw>" + open("<div>") + "</mj-raw>"),
+		"html in head":   "<mjml><mj-head><mj-raw>" + open("<div>") + "</mj-raw></mj-head></mjml>",
+	} {
+		d, _, err := mgml.Parse(src, mgml.ParseOptions{})
+		if err != nil {
+			t.Errorf("%s: got %v, want no error", name, err)
+			continue
+		}
+		if _, err := d.Render(mgml.RenderOptions{}); err != nil {
+			t.Errorf("%s: render: %v", name, err)
 		}
 	}
 

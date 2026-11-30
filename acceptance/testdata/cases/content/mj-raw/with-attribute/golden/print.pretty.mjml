@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-raw>
-          <b>
-            x
-          </b>
+          <b>x</b>
         </mj-raw>
       </mj-column>
     </mj-section>

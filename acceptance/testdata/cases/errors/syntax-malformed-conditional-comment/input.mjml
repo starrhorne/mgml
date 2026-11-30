@@ -1,5 +1,9 @@
 <mjml>
   <mj-body>
-    <mj-raw><!- -[if mso]>--></mj-raw>
+    <mj-section>
+      <mj-column>
+        <mj-text><!- -[if mso]>--></mj-text>
+      </mj-column>
+    </mj-section>
   </mj-body>
 </mjml>

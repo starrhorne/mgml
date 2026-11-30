@@ -1,18 +1,10 @@
 <mjml>
   <mj-body>
     <mj-raw>
-      <!--[if mso]>
-      <p>
-        outlook
-      </p>
-      <![endif]-->
+      <!--[if mso]><p>outlook</p><![endif]-->
     </mj-raw>
     <mj-raw>
-      <!--[if !mso]><!-->
-      <p>
-        others
-      </p>
-      <!--<![endif]-->
+      <!--[if !mso]><!--><p>others</p><!--<![endif]-->
     </mj-raw>
   </mj-body>
 </mjml>

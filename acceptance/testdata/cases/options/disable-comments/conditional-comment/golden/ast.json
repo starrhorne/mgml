@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":["<!--[if mso]>",{"type":"p","children":["outlook"]},"<![endif]-->"]},{"type":"mj-raw","children":["<!--[if !mso]><!-->",{"type":"p","children":["others"]},"<!--<![endif]-->"]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":["<!--[if mso]><p>outlook</p><![endif]-->"]},{"type":"mj-raw","children":["<!--[if !mso]><!--><p>others</p><!--<![endif]-->"]}]}]}

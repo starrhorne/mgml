@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":[{"type":"span","attributes":{"id":"a"},"children":["x"]}]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":["<span id=\"a\" id=\"b\">x</span>"]}]}]}

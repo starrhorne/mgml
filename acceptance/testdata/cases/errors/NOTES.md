@@ -22,9 +22,9 @@ JSON errors belong to `include/` and `json/`.
 - `syntax-second-root`: a second `<mjml>` root is a tokenizer error. README D16
   says multiple roots are accepted with the first winning; that is wrong for this
   build (`mrml::parse` via htmlparser).
-- `unexpected-token-unbalanced-html-in-mj-raw`: mrml requires balanced HTML in
-  `mj-raw`. The common mjml pattern `<mj-raw><!--[if mso]><table><tr><td><![endif]--></mj-raw>`
-  fails: the open `<td>` does not accept `</mj-raw>` as its close tag (B18).
+- The former `unexpected-eof-unbalanced-html-in-mj-raw` (the mjml pattern
+  `<mj-raw><!--[if mso]><table><tr><td><![endif]--></mj-raw>`) is now the ok
+  case `content/mj-raw/unbalanced-html-opaque`: mj-raw content is opaque (B19).
   Stock mrml did not compare close-tag names, so the open tags consumed the
   following close tags and the stream ended (`unexpected-eof`).
 - `unexpected-token-mismatched-close-tag`, `unexpected-token-close-tag-prefix`,
@@ -55,7 +55,10 @@ JSON errors belong to `include/` and `json/`.
   also produces an unexpected-attribute warning first (not observable on error).
 - `invalid-attribute-include-type-case`: `type="MJML"` is invalid (case sensitive).
   The span is the attribute value, not the tag.
-- `depth-limit-in-mj-raw`: the 64-level limit also applies to HTML inside mj-raw.
+- `depth-limit-in-mj-text`: the 64-level limit also applies to HTML inside
+  mj-text. HTML in mj-raw is opaque text and does not count (B19,
+  `content/mj-raw/deep-html-not-counted`). `unexpected-token-processing-instruction`
+  and `syntax-malformed-conditional-comment` use mj-text for the same reason.
 
 ## Spans
 

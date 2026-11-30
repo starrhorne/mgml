@@ -8,9 +8,7 @@
     <mj-section>
       <mj-column>
         <mj-raw>
-          <div>
-            raw
-          </div>
+          <div>raw</div>
         </mj-raw>
       </mj-column>
     </mj-section>

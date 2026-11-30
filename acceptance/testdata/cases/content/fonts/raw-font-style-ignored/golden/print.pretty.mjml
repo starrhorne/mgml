@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-raw>
-          <p style="font-family:Lato">
-            x
-          </p>
+          <p style="font-family:Lato">x</p>
         </mj-raw>
         <mj-text font-family="Arial">
           <span style="font-family:Roboto">

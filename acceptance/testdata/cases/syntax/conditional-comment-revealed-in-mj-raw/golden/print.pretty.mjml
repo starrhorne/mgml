@@ -1,11 +1,7 @@
 <mjml>
   <mj-body>
     <mj-raw>
-      <!--[if !mso]><!-->
-      <div>
-        not mso
-      </div>
-      <!--<![endif]-->
+      <!--[if !mso]><!--><div>not mso</div><!--<![endif]-->
     </mj-raw>
   </mj-body>
 </mjml>

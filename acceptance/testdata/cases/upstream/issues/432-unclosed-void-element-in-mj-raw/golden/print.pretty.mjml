@@ -1,7 +1,9 @@
 <mjml>
   <mj-body>
     <mj-raw>
-      <img src="bananas" />
+      
+      <img src="bananas">
+    
     </mj-raw>
   </mj-body>
 </mjml>

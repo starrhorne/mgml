@@ -22,9 +22,7 @@
           </tr>
         </mj-table>
         <mj-raw>
-          <p>
-            raw
-          </p>
+          <p>raw</p>
         </mj-raw>
       </mj-column>
     </mj-section>

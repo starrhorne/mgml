@@ -1,0 +1,1 @@
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":["{% if a < b %}<p>x"]},{"type":"mj-raw","children":["</p>{% endif %}"]}]}]}

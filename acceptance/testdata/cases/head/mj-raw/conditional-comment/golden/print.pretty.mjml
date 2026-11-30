@@ -1,12 +1,7 @@
 <mjml>
   <mj-head>
     <mj-raw>
-      <!--[if mso]>
-      <xml>
-        <o:x>
-        </o:x>
-      </xml>
-      <![endif]-->
+      <!--[if mso]><xml><o:x/></xml><![endif]-->
     </mj-raw>
   </mj-head>
   <mj-body>

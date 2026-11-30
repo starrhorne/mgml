@@ -3,10 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-raw>
-          <!-- hello -->
-          <b>
-            x
-          </b>
+          <!-- hello --><b>x</b>
         </mj-raw>
       </mj-column>
     </mj-section>

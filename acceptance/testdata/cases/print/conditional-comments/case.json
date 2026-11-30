@@ -1,1 +1,1 @@
-{"description": "conditional comments split across two mj-raw: the <td> opened in the first mj-raw does not accept </mj-raw> as its close tag", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [71, 80]}}
+{"description": "conditional comments split across two mj-raw (a ghost table): mj-raw content is opaque, so it prints as it is"}

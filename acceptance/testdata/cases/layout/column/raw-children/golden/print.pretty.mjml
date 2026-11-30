@@ -4,9 +4,7 @@
       <mj-column>
         <!-- c -->
         <mj-raw>
-          <b>
-            raw
-          </b>
+          <b>raw</b>
         </mj-raw>
         <mj-text>
           A

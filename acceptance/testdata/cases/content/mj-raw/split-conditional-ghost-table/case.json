@@ -1,0 +1,1 @@
+{"description": "spike repro M1: a ghost table split across two mj-raw in a column compiles to the conditional comments around the mj-text"}

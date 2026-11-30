@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-include","attributes":{"path":"raw.mjml"},"children":[{"type":"mj-raw","children":[{"type":"p","children":["raw from include"]}]}]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-include","attributes":{"path":"raw.mjml"},"children":[{"type":"mj-raw","children":["<p>raw from include</p>"]}]}]}]}
