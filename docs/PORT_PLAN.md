@@ -1160,6 +1160,34 @@ nothing, so all areas run without panics.
 
 Exit criteria are in section 8.
 
+### 7.1.1 Deviations recorded by F
+
+F delivered more than 7.1 asks; the interfaces of sections 2-6 are unchanged
+except where listed. Details are in `docs/port/FOUNDATION.md`.
+
+- **Include loading is complete for every kind** (body mjml and html, head
+  mjml, css and the html/css-inline errors, mj-attributes and `<mjml>`
+  includes), not only the body mjml kind.
+- **More renderers are complete:** mj-section and mj-wrapper (the whole
+  `SectionLikeRender`, backgrounds and full-width included), mj-column (gutter,
+  borders, inner borders, mobile width), mj-button. Their owners (L1, L2, C)
+  keep them and harden them against their cases.
+- `mjml.Error` has one extra field, `IncludePath string`, set on include-load
+  errors so `mgml.go` can build a `*LoaderError` when a custom loader returns a
+  plain error.
+- `sectionLike` (section_like.go) is a struct embedded by the section and
+  wrapper renderers; its `wrappedChildren func(*renderCursor)` field is the
+  override hook mj-wrapper uses (Go embedding has no virtual dispatch).
+- Extra helpers not listed in sections 4-6 (all additive): `decodeInContext`,
+  `decodeElement`, `decodeLeaf`, `decodeStringChildren`, `decodeHeadChild`,
+  `decodeIncludeHeadChild`, `errJSON` (json_codec.go);
+  `parseRestrictedChildren` (parse_helpers.go); `newStub`, `countRaw`,
+  `renderChildrenIndexed` and the `base.attr*` shorthands (render_core.go);
+  `trimRust`, `isRustWhitespace` (render_attr.go); `renderHead` is a function in
+  mj_head.go rather than a renderer type.
+- The column logic is entirely in `mj_column.go`; `column_like.go` and
+  `social_network.go` exist but are empty placeholders for their owners.
+
 ### 7.2 File ownership after the foundation
 
 Files in `internal/mjml/` unless a path is given.
