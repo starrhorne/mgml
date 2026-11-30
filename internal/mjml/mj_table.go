@@ -67,7 +67,7 @@ func (r *mjTableRenderer) render(c *renderCursor) {
 	for _, k := range []string{"color", "font-family", "font-size", "line-height", "table-layout", "width", "border"} {
 		table.maybeStyle(k, r.attr(k))
 	}
-	if b := r.attr("border"); b.OK && b.V != "none" {
+	if hasCellspacing(r.attr("cellspacing")) {
 		table.addStyle("border-collapse", "separate")
 	}
 	table.addAttr("border", "0").
@@ -78,4 +78,35 @@ func (r *mjTableRenderer) render(c *renderCursor) {
 	table.open(c.buf)
 	renderChildrenIndexed(r.ctx, c, r.e.Children)
 	table.close(c.buf)
+}
+
+// hasCellspacing is mjml 5.4.1's mj-table hasCellspacing (M3): drop every
+// character except digits and ".", then parseFloat, then > 0. The table
+// gets border-collapse:separate only then; with the default "collapse"
+// of email clients, <tr> borders show.
+func hasCellspacing(v Opt[string]) bool {
+	if !v.OK {
+		return false
+	}
+	var b []byte
+	for i := 0; i < len(v.V); i++ {
+		if c := v.V[i]; c == '.' || '0' <= c && c <= '9' {
+			b = append(b, c)
+		}
+	}
+	// parseFloat reads digits, an optional "." and more digits.
+	dot := false
+	for _, c := range b {
+		if c == '.' {
+			if dot {
+				break
+			}
+			dot = true
+			continue
+		}
+		if c != '0' {
+			return true
+		}
+	}
+	return false
 }

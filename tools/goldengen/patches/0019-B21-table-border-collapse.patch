@@ -1,0 +1,43 @@
+diff --git a/packages/mrml-core/src/mj_table/render.rs b/packages/mrml-core/src/mj_table/render.rs
+index 035dc74..9777cd0 100644
+--- a/packages/mrml-core/src/mj_table/render.rs
++++ b/packages/mrml-core/src/mj_table/render.rs
+@@ -3,6 +3,27 @@ use crate::helper::size::Pixel;
+ use crate::mj_section::WithMjSectionBackground;
+ use crate::prelude::render::*;
+ 
++/// mjml 5.4.1's mj-table `hasCellspacing`: drop every character except
++/// digits and `.`, then `parseFloat`, then `> 0`. Only then does the table
++/// get `border-collapse:separate`, so that `<tr>` borders show.
++fn has_cellspacing(value: Option<&str>) -> bool {
++    let Some(value) = value else {
++        return false;
++    };
++    let mut dot = false;
++    for c in value.bytes().filter(|c| *c == b'.' || c.is_ascii_digit()) {
++        if c == b'.' {
++            if dot {
++                break;
++            }
++            dot = true;
++        } else if c != b'0' {
++            return true;
++        }
++    }
++    false
++}
++
+ impl<'root> WithMjSectionBackground<'root> for Renderer<'root, MjTable, ()> {}
+ 
+ impl<'root> Renderer<'root, MjTable, ()> {
+@@ -20,9 +41,7 @@ impl<'root> Renderer<'root, MjTable, ()> {
+             .maybe_add_style("border", self.attribute("border"))
+             .maybe_add_style(
+                 "border-collapse",
+-                self.attribute("border")
+-                    .filter(|v| *v != "none")
+-                    .map(|_| "separate"),
++                has_cellspacing(self.attribute("cellspacing")).then_some("separate"),
+             )
+     }
+ }
