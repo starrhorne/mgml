@@ -18,7 +18,7 @@ func attr(r renderer, key string) Opt[string] {
 	h := r.context().header
 	if classes := r.rawAttribute("mj-class"); classes.OK {
 		for _, c := range strings.Split(classes.V, " ") {
-			if v := h.attributeClass(strings.TrimFunc(c, isRustWhitespace), key); v.OK {
+			if v := h.attributeClass(trimRust(c), key); v.OK {
 				return v
 			}
 		}

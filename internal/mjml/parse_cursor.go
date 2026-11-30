@@ -2,7 +2,6 @@ package mjml
 
 import (
 	"strings"
-	"unicode"
 
 	"github.com/starrhorne/mgml/internal/htmltok"
 )
@@ -36,7 +35,7 @@ func (t token) qualifiedName() string {
 }
 
 // isBlank reports Rust's text.trim().is_empty().
-func isBlank(s string) bool { return strings.TrimFunc(s, unicode.IsSpace) == "" }
+func isBlank(s string) bool { return trimRust(s) == "" }
 
 // parseState is shared by all cursors of one Parse.
 type parseState struct {
