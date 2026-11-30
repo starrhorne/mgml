@@ -42,5 +42,3 @@ func decodeMjSocial(v jsonx.Value) (*MjSocial, error) {
 
 func (e *MjSocial) isRaw() bool { return false }
 
-// newRenderer: not implemented yet (stub).
-func (e *MjSocial) newRenderer(ctx *renderContext) renderer { return newStub(ctx) }
