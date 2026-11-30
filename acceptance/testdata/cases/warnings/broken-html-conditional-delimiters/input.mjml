@@ -1,0 +1,9 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text><!--[if mso]>a <!-- c --></mj-text><mj-button>b <![endif]--> c</mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

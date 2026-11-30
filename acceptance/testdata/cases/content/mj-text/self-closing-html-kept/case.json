@@ -1,1 +1,1 @@
-{"description": "HTML in mj-text is not repaired: <br/>, <span /> and single-quoted attributes are written as they are"}
+{"description": "HTML in mj-text is not repaired: <br/>, <span /> and single-quoted attributes are written as they are; the <span /> gets a broken-html warning (B27)"}

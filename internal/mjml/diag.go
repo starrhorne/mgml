@@ -17,6 +17,7 @@ const (
 	WarnDuplicateAttribute  = "duplicate-attribute"
 	WarnUnexpectedElement   = "unexpected-element"
 	WarnUncompiledElement   = "uncompiled-element"
+	WarnBrokenHTML          = "broken-html"
 )
 
 // Error kinds (same strings as mgml.ErrorKind).
@@ -34,6 +35,7 @@ const (
 	ErrUnsupportedInclude = "unsupported-include"
 	ErrDepthLimit         = "depth-limit"
 	ErrUncompiledElement  = "uncompiled-element"
+	ErrBrokenHTML         = "broken-html"
 )
 
 // Warning is a non-fatal parse diagnostic.

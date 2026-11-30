@@ -179,10 +179,15 @@ func TestOpaqueEndingTags(t *testing.T) {
 				t.Errorf("%s %s: %v", tag, c.name, err)
 				continue
 			}
-			// The only warnings are the uncompiled-element ones (B27).
+			// The only warnings are those of the opaque-content checks (B27):
+			// two uncompiled mj-* tags, and a ghost table that is opened and
+			// not closed in the element (not checked in mj-raw).
 			wantWarns := 0
-			if c.name == "mj elements" {
+			switch {
+			case c.name == "mj elements":
 				wantWarns = 2
+			case c.name == "unbalanced" && tag != TagMjRaw:
+				wantWarns = 1
 			}
 			if len(warns) != wantWarns {
 				t.Errorf("%s %s: got %d warnings, want %d: %v", tag, c.name, len(warns), wantWarns, warns)

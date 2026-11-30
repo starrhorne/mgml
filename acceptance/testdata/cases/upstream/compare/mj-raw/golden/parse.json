@@ -1,7 +1,18 @@
 {
   "title": null,
   "preview": null,
-  "warnings": [],
+  "warnings": [
+    {
+      "kind": "broken-html",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        120,
+        127
+      ]
+    }
+  ],
   "roundtrip": {
     "json": true,
     "print_dense": true

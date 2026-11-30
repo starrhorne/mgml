@@ -155,3 +155,160 @@ func TestOpaqueCheckKeepsText(t *testing.T) {
 		t.Errorf("text changed: %s", html)
 	}
 }
+
+type brokenCase struct {
+	name string
+	in   string   // content of mj-body
+	want []string // the text of each span, in order
+	msg  string   // part of the first message
+}
+
+func runBrokenCases(t *testing.T, cases []brokenCase) {
+	t.Helper()
+	for _, c := range cases {
+		src := body(c.in)
+		ws := opaqueWarnings(t, src, ParseOptions{}, WarnBrokenHTML)
+		got := spanTexts(src, ws)
+		if !sameStrings(got, c.want) {
+			t.Errorf("%s: got %q, want %q", c.name, got, c.want)
+			continue
+		}
+		if c.msg != "" && !strings.Contains(ws[0].Message, c.msg) {
+			t.Errorf("%s: message %q lacks %q", c.name, ws[0].Message, c.msg)
+		}
+	}
+}
+
+func TestBrokenHTMLComments(t *testing.T) {
+	runBrokenCases(t, []brokenCase{
+		{"unclosed comment, the button disappears", `<mj-text>Hi <!-- todo</mj-text><mj-button href="#">Buy</mj-button>`,
+			[]string{"<!--"}, "<!-- in <mj-text> is not closed; the rest of the email would be hidden"},
+		{"unclosed comment in mj-raw", `<mj-raw><!-- x</mj-raw>`, []string{"<!--"}, "<mj-raw>"},
+		{"unclosed conditional comment", `<mj-text><!--[if mso]><b>x</mj-text>`, []string{"<!--"}, "not closed"},
+		{"unclosed comment in mj-button", `<mj-button>a<!--b</mj-button>`, []string{"<!--"}, "<mj-button>"},
+		{"closed comments", `<mj-text><!-- a --> <!---> <!--> <!-- b --!> </mj-text>`, nil, ""},
+		{"markup in a comment is not checked", `<mj-text><!-- <b then <span/> <![CDATA[ </ x --></mj-text>`, nil, ""},
+	})
+}
+
+// The Outlook conditional comments.
+func TestBrokenHTMLConditional(t *testing.T) {
+	runBrokenCases(t, []brokenCase{
+		// The repros: the comments are balanced, but the Outlook table is
+		// opened (or closed) with no match in the same element.
+		{"ghost table opened only", `<mj-text><!--[if mso]><table><tr><td><![endif]-->a</mj-text>`,
+			[]string{"<table"}, "<table> for Outlook in <mj-text> is not closed in the same element"},
+		{"ghost table closed only", `<mj-text>b<!--[if mso]></td></tr></table><![endif]--></mj-text>`,
+			[]string{"</table"}, "closes no table that is open in the same element"},
+		{"ghost table opened and closed", `<mj-text><!--[if mso]><table><tr><td><![endif]-->a<!--[if mso]></td></tr></table><![endif]--></mj-text>`, nil, ""},
+		{"ghost table in one conditional", `<mj-text><!--[if mso | IE]><table><tr><td>a</td></tr></table><![endif]--></mj-text>`, nil, ""},
+		{"td and tr only are not reported", `<mj-text><!--[if mso]></td><td><![endif]-->a<!--[if mso]></tr><tr><![endif]--></mj-text>`, nil, ""},
+		{"table in a revealed section is real html", `<mj-text><!--[if !mso]><!--><table><tr><td><!--<![endif]-->a</mj-text>`, nil, ""},
+		{"unclosed table outside a conditional is not reported", `<mj-text><table><tr><td>a</mj-text>`, nil, ""},
+		{"in mj-button", `<mj-button><!--[if mso]><table><![endif]--></mj-button>`, []string{"<table"}, "<mj-button>"},
+		{"split ghost table in mj-raw is silent", `<mj-raw><!--[if mso]><table><tr><td><![endif]--></mj-raw><mj-text>x</mj-text>` +
+			`<mj-raw><!--[if mso]></td></tr></table><![endif]--></mj-raw>`, nil, ""},
+		// Delimiters that do not match.
+		{"open, no endif", `<mj-text><!--[if mso]>a <!-- c --></mj-text>`, []string{"<!--[if mso]>"}, "has no matching <![endif]-->"},
+		{"endif, no open", `<mj-text>b <![endif]--> c</mj-text>`, []string{"<![endif]"}, "has no matching <!--[if ...]>"},
+		{"revealed end, no open", `<mj-text>b <!--<![endif]--> c</mj-text>`, []string{"<!--<![endif]"}, ""},
+		{"revealed open, no end", `<mj-text><!--[if !mso]><!--> a</mj-text>`, []string{"<!--[if !mso]>"}, ""},
+		{"extra endif", `<mj-text><!--[if mso]>a<![endif]--><![endif]--></mj-text>`, []string{"<![endif]"}, ""},
+		{"endif in mj-button", `<mj-button><![endif]--></mj-button>`, []string{"<![endif]"}, "<mj-button>"},
+		{"conditional comment without a close", `<mj-text><!--[if mso]>a</mj-text>`, []string{"<!--"}, "not closed"},
+		// Balanced, including the downlevel-revealed forms.
+		{"hidden", `<mj-text><!--[if mso]>a<![endif]--></mj-text>`, nil, ""},
+		{"revealed", `<mj-text><!--[if !mso]><!-->a<!--<![endif]--></mj-text>`, nil, ""},
+		{"revealed without a comment", `<mj-text><![if !mso]>a<![endif]></mj-text>`, nil, ""},
+		{"two, mixed", `<mj-text><!--[if mso]>a<![endif]--><!--[if !mso]><!-->b<!--<![endif]--></mj-text>`, nil, ""},
+		{"nested", `<mj-text><!--[if mso]>a<!--[if IE]>b<![endif]--><![endif]--></mj-text>`, nil, ""},
+		{"case", `<mj-text><!--[IF mso]>a<![ENDIF]--></mj-text>`, nil, ""},
+		// mj-raw is not checked for balance.
+		{"mj-raw open only", `<mj-raw><!--[if mso]><table><tr><td><![endif]--></mj-raw>`, nil, ""},
+		{"mj-raw close only", `<mj-raw><!--[if mso]></td></tr></table><![endif]--></mj-raw>`, nil, ""},
+		{"mj-raw revealed open only", `<mj-raw><!--[if !mso]><!--></mj-raw>`, nil, ""},
+		{"mj-raw endif only", `<mj-raw><![endif]--></mj-raw>`, nil, ""},
+	})
+}
+
+func TestBrokenHTMLLessThan(t *testing.T) {
+	runBrokenCases(t, []brokenCase{
+		{"tag name then the end", `<mj-text>Save if price<b then</mj-text>`, []string{"<b"}, `"<b then" in <mj-text> is not a tag`},
+		{"slash and a space", `<mj-text>a </ b</mj-text>`, []string{"</"}, "an end tag"},
+		{"empty end tag", `<mj-text>a </> b</mj-text>`, []string{"</"}, ""},
+		{"end tag without a >", `<mj-text>a </b</mj-text>`, []string{"</b"}, "an end tag"},
+		{"bang that is not a comment", `<mj-text>a <!x b</mj-text>`, []string{"<!"}, "a comment or a doctype"},
+		{"unterminated quote", `<mj-text><a href="x>y</a></mj-text>`, []string{"<a"}, "a tag"},
+		{"doctype", `<mj-raw><!DOCTYPE html></mj-raw>`, nil, ""},
+		{"text", `<mj-text>a < b, <3, 1<2, 5 <= 6, &lt;b, <% x %>, <? p ?>, a<</mj-text>`, nil, ""},
+		{"long snippet", "<mj-text>x <b a=\"1\" b=\"2\" c=\"3\" d=\"é\" </mj-text>", []string{"<b"}, "..."},
+		{"two", `<mj-text>a<b then <i</mj-text>`, []string{"<b"}, ""},
+	})
+}
+
+func TestBrokenHTMLSelfClosing(t *testing.T) {
+	runBrokenCases(t, []brokenCase{
+		{"span", `<mj-text><span style="color:red"/></mj-text>`, []string{"<span"}, "<span/> in <mj-text> is not self-closing in HTML"},
+		{"a div p td", `<mj-text><a href="x"/><div/><p/><td/></mj-text>`, []string{"<a", "<div", "<p", "<td"}, ""},
+		{"uppercase", `<mj-text><SPAN/></mj-text>`, []string{"<SPAN"}, ""},
+		{"void, any case", `<mj-text><br/><BR /><img src="x"/><IMG src="x" /><hr/><input/><meta/><link/><wbr/></mj-text>`, nil, ""},
+		{"prefixed", `<mj-text><o:p/><v:fill color="x"/><w:foo/></mj-text>`, nil, ""},
+		{"svg and math", `<mj-text><svg viewBox="0 0 1 1"><path d="M0"/><g/></svg><math><mi/></math></mj-text>`, nil, ""},
+		{"after svg", `<mj-text><svg><g/></svg><span/></mj-text>`, []string{"<span"}, ""},
+		{"unquoted value ending in a slash", `<mj-text><a href=x/>y</a></mj-text>`, nil, ""},
+		{"an mj tag is only uncompiled", `<mj-text><mj-image/></mj-text>`, nil, ""},
+		{"in mj-raw", `<mj-raw><div/></mj-raw>`, []string{"<div"}, "<mj-raw>"},
+		{"in mj-table", `<mj-table><tr><td/></tr></mj-table>`, []string{"<td"}, ""},
+	})
+}
+
+func TestBrokenHTMLCDATA(t *testing.T) {
+	runBrokenCases(t, []brokenCase{
+		{"cdata", `<mj-text><![CDATA[ hidden ]]></mj-text>`, []string{"<![CDATA["}, "read as a comment"},
+		{"cdata, lowercase", `<mj-raw><![cdata[x]]></mj-raw>`, []string{"<![cdata["}, ""},
+	})
+}
+
+func TestBrokenHTMLNotReported(t *testing.T) {
+	runBrokenCases(t, []brokenCase{
+		{"misnested and unclosed formatting tags", `<mj-text><b><i>x</b></i><a href="x"><p><li><td>y</mj-text>`, nil, ""},
+		{"uppercase, unquoted, duplicate", `<mj-text><A HREF=x HREF=y CLASS=z>a</A><TD ALIGN=left>b</mj-text>`, nil, ""},
+		{"markup in style and script", `<mj-text><style>a<b{}</style><script>if(a<b)x</script><textarea><b</textarea></mj-text>`, nil, ""},
+		{"stray end tags", `<mj-text></b></td></table>x</mj-text>`, nil, ""},
+		{"entities", `<mj-text>&lt;b &amp;&nbsp;&#60;</mj-text>`, nil, ""},
+		{"template tags", `<mj-text>{{#if a}}x{{/if}} {% if a %}y{% endif %}</mj-text>`, nil, ""},
+		{"tag with a newline", "<mj-text><a\n href=\"x\"\n>y</a></mj-text>", nil, ""},
+	})
+}
+
+func TestBrokenHTMLPositionsAndStrict(t *testing.T) {
+	src := "<mjml>\n<mj-body>\n<mj-text>Hi <!-- todo</mj-text><mj-button href=\"#\">Buy</mj-button></mj-body></mjml>"
+	ws := opaqueWarnings(t, src, ParseOptions{}, WarnBrokenHTML)
+	at := strings.Index(src, "<!--")
+	if len(ws) != 1 || ws[0].Span != (Span{at, at + 4}) || ws[0].Origin != (Origin{}) {
+		t.Fatalf("root: %+v", ws)
+	}
+	// An include.
+	inc := "<mj-section><mj-column>\n<mj-text>a\n b <span/></mj-text></mj-column></mj-section>"
+	main := `<mjml><mj-body><mj-include path="part" /></mj-body></mjml>`
+	opts := ParseOptions{Loader: mapLoader{"part": inc}}
+	ws = opaqueWarnings(t, main, opts, WarnBrokenHTML)
+	at = strings.Index(inc, "<span")
+	if len(ws) != 1 || ws[0].Span != (Span{at, at + len("<span")}) || ws[0].Origin != (Origin{Include: true, Path: "part"}) {
+		t.Fatalf("include: %+v", ws)
+	}
+	// Strict: the first finding, by position, is the error.
+	both := body(`<mj-text><span/> <mj-x/> <!-- z</mj-text>`)
+	if e := parseErr(t, both, ParseOptions{}); e != nil {
+		t.Fatalf("not strict: %v", e)
+	}
+	opts.Strict = true
+	checkErr(t, "strict include", parseErr(t, main, opts), ErrBrokenHTML,
+		Origin{Include: true, Path: "part"}, Span{at, at + len("<span")})
+	s0 := strings.Index(both, "<span")
+	e := parseErr(t, both, ParseOptions{Strict: true})
+	checkErr(t, "strict first", e, ErrBrokenHTML, Origin{}, Span{s0, s0 + len("<span")})
+	if e != nil && e.Message == "" {
+		t.Error("strict error has no message")
+	}
+}

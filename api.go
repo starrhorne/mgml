@@ -198,6 +198,26 @@ const (
 	// HTML comment is not checked, except in an Outlook conditional comment
 	// (<!--[if mso]> ... <![endif]-->), whose content is markup for Outlook.
 	WarnUncompiledElement WarningKind = "uncompiled-element"
+	// WarnBrokenHTML: HTML in the opaque content of mj-raw, mj-text,
+	// mj-button, mj-table, mj-navbar-link, mj-social-element or
+	// mj-accordion-text that a browser or an email client reads in a way the
+	// author does not mean (Message names the reason). Span = the "<" and
+	// the start of the markup. The checks find:
+	//   - a comment "<!--" that is not closed (it hides the rest of the
+	//     email);
+	//   - an Outlook conditional comment "<!--[if ...]>" with no
+	//     "<![endif]-->" in the same element, or the reverse (not checked in
+	//     mj-raw, where a ghost table is split over several elements);
+	//   - a "<" followed by a letter, "/" or "!" that does not start a
+	//     complete tag, comment or doctype ("a < b", "<3" and "1<2" are
+	//     text);
+	//   - a self-closing tag for an HTML element that is not void
+	//     ("<span/>", "<div/>"): browsers ignore the slash. Void elements,
+	//     names with a prefix ("<o:p/>") and elements in svg and math are
+	//     not reported;
+	//   - "<![CDATA[", which browsers read as a comment.
+	// Unclosed or misnested formatting tags are not reported.
+	WarnBrokenHTML WarningKind = "broken-html"
 )
 
 // Warning is a non-fatal parse diagnostic.
@@ -228,6 +248,7 @@ const (
 	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
 	ErrUnsupportedInclude ErrorKind = "unsupported-include" // IncludeType is "html" or "css-inline"
 	ErrUncompiledElement  ErrorKind = "uncompiled-element"  // Strict only; span = "<name" of the mj-* tag in opaque content; see WarnUncompiledElement
+	ErrBrokenHTML         ErrorKind = "broken-html"         // Strict only; see WarnBrokenHTML
 	ErrDepthLimit         ErrorKind = "depth-limit"         // span = start tag of the element, or the mj-include tag that goes too deep (origin = the including file)
 	// ErrInternal: a bug in mgml made the parser panic. Err wraps
 	// ErrPanic and holds the panic value. Not produced by mrml.

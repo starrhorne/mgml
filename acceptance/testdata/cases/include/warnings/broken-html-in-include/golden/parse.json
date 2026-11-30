@@ -1,0 +1,21 @@
+{
+  "title": null,
+  "preview": null,
+  "warnings": [
+    {
+      "kind": "broken-html",
+      "origin": {
+        "include": true,
+        "path": "part.mjml"
+      },
+      "span": [
+        38,
+        43
+      ]
+    }
+  ],
+  "roundtrip": {
+    "json": true,
+    "print_dense": true
+  }
+}
