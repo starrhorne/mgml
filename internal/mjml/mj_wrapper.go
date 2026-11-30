@@ -26,5 +26,77 @@ func decodeMjWrapper(v jsonx.Value) (*MjWrapper, error) {
 
 func (e *MjWrapper) isRaw() bool { return false }
 
-// newRenderer: not implemented yet (stub).
-func (e *MjWrapper) newRenderer(ctx *renderContext) renderer { return newStub(ctx) }
+type mjWrapperRenderer struct {
+	sectionLike
+	e *MjWrapper
+}
+
+func (e *MjWrapper) newRenderer(ctx *renderContext) renderer {
+	r := &mjWrapperRenderer{e: e}
+	r.init(r, ctx)
+	r.children = e.Children
+	r.wrappedChildren = r.renderWrappedChildren
+	return r
+}
+
+func (r *mjWrapperRenderer) tag() string                       { return TagMjWrapper }
+func (r *mjWrapperRenderer) rawAttribute(k string) Opt[string] { return r.e.Attributes.Get(k) }
+
+func (r *mjWrapperRenderer) defaultAttribute(k string) Opt[string] {
+	switch k {
+	case "background-position":
+		return Some("top center")
+	case "background-repeat":
+		return Some("repeat")
+	case "background-size":
+		return Some("auto")
+	case "direction":
+		return Some("ltr")
+	case "padding":
+		return Some("20px 0")
+	case "text-align":
+		return Some("center")
+	case "text-padding":
+		return Some("4px 4px 4px 0")
+	}
+	return Opt[string]{}
+}
+
+// renderWrappedChildren is mj-wrapper's override: one row per child.
+func (r *mjWrapperRenderer) renderWrappedChildren(c *renderCursor) {
+	tr := tagTr()
+	siblings := len(r.children)
+	raw := countRaw(r.children)
+	width := r.currentWidth()
+	cw := r.containerWidthStr()
+	for _, ch := range r.children {
+		cr := ch.newRenderer(r.ctx)
+		cr.setSiblings(siblings)
+		cr.setRawSiblings(raw)
+		cr.setContainerWidth(width)
+		if ch.isRaw() {
+			cr.render(c)
+			continue
+		}
+		td := tagTd()
+		cr.setStyle("td-outlook", td)
+		td.maybeAttr("align", attr(cr, "align")).
+			maybeAttr("width", cw).
+			maybeSuffixedClass(attr(cr, "css-class"), "outlook")
+		tr.open(c.buf)
+		td.open(c.buf)
+		c.buf.endConditional()
+		cr.render(c)
+		c.buf.startConditional()
+		td.close(c.buf)
+		tr.close(c.buf)
+	}
+}
+
+func (r *mjWrapperRenderer) render(c *renderCursor) {
+	if r.isFullWidth() {
+		r.renderFullWidth(c)
+	} else {
+		r.renderSimple(c)
+	}
+}
