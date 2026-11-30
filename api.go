@@ -63,8 +63,9 @@ type ParseOptions struct {
 	IncludeLoader IncludeLoader
 	// MaxElementDepth is the deepest element nesting allowed, counted
 	// across includes (MJML elements and the HTML in them, except the
-	// opaque content of mj-raw, mj-text and the other ending tags). Deeper nesting is an ErrDepthLimit error
-	// at the element's start tag. Zero (or less) means
+	// opaque content of mj-raw, mj-text and the other ending tags).
+	// Deeper nesting is an ErrDepthLimit error at the element's start tag.
+	// Zero (or less) means
 	// DefaultMaxElementDepth (64). A value over MaxElementDepthCap (1000)
 	// means MaxElementDepthCap, so that parsing, rendering and printing,
 	// which recurse once per level, stay far below the goroutine stack
@@ -262,8 +263,9 @@ func (e *ParseError) Unwrap() error { return e.Err }
 // of an inline mj-style could not be applied to the rendered HTML (for
 // example, the HTML is over the inliner's 16 MiB input limit or nested
 // deeper than 1,024 elements). The other errors of Render do not wrap it:
-// ErrOutputTooLarge (returned as it is) and the error after a panic (which
-// wraps ErrPanic).
+// ErrOutputTooLarge (returned as it is) and the error after a panic in
+// mgml (which wraps ErrPanic). A panic inside the CSS inliner itself is
+// caught there and wraps ErrInlineCSS.
 var ErrInlineCSS = errors.New("mgml: CSS inlining failed")
 
 // ErrOutputTooLarge is returned by Document.Render when the HTML is larger

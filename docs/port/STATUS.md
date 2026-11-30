@@ -43,7 +43,8 @@ helpers), `render_attr.go` (attribute lookup and typed getters),
 ## Limits
 
 - Element nesting: 64 (shared along an include chain; the opaque content of
-  mj-raw and the other ending tags does not count); include nesting: 8. Both return `depth-limit`.
+  mj-raw and the other ending tags do not count); include nesting: 8. Both
+  return `depth-limit`.
   `ParseOptions.MaxElementDepth` and `MaxIncludeDepth` change them (zero
   keeps the defaults), up to `MaxElementDepthCap` (1000) and
   `MaxIncludeDepthCap` (100); a larger value uses the cap. Parse then
