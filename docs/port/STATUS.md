@@ -116,6 +116,10 @@ cannot test it; the tests are `inline_css_test.go`, `FuzzInlineCSS` and
 
 ## Known gaps (no corpus case)
 
+- HTML in mj-raw is copied as it is (B19, as in mjml). A self-closing
+  non-void tag there (`<div />`) is not expanded to `<div></div>`, so an
+  HTML5 browser reads it as a start tag. The README says so.
+
 - serde's sequence forms of derived structs (`attributes` as an array for
   `<mjml>` or mj-breakpoint, `{"css":[true]}` for includes) are rejected by
   `FromJSON`.
