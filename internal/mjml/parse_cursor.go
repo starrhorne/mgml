@@ -117,6 +117,9 @@ func (c *cursor) newChild(path, wrapped string, offset int) (*cursor, error) {
 	if depth > maxIncludeDepth {
 		return nil, &Error{Kind: ErrDepthLimit, Origin: origin}
 	}
+	if tooLarge(wrapped) {
+		return nil, &Error{Kind: ErrSizeLimit, Origin: origin}
+	}
 	return &cursor{
 		src:          wrapped,
 		tz:           htmltok.New(wrapped),

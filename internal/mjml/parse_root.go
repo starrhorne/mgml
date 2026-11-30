@@ -1,10 +1,21 @@
 package mjml
 
-import "github.com/starrhorne/mgml/internal/htmltok"
+import (
+	"math"
+
+	"github.com/starrhorne/mgml/internal/htmltok"
+)
+
+// tooLarge reports an input over the 4 GiB size limit of the contract
+// (mrml declares Error::SizeLimit but never constructs it).
+func tooLarge(src string) bool { return uint64(len(src)) > math.MaxUint32 }
 
 // Parse parses an MJML document (mrml::parse_with_options). loader is never
 // nil (the root package passes a noop loader).
 func Parse(src string, loader Loader) (*Mjml, []Warning, error) {
+	if tooLarge(src) {
+		return nil, nil, &Error{Kind: ErrSizeLimit}
+	}
 	st := &parseState{loader: loader}
 	c := newCursor(src, st)
 	var root *Mjml
