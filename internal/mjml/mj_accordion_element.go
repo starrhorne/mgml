@@ -94,5 +94,72 @@ func decodeMjAccordionElement(v jsonx.Value) (*MjAccordionElement, error) {
 
 func (e *MjAccordionElement) isRaw() bool { return false }
 
-// newRenderer: not implemented yet (stub).
-func (e *MjAccordionElement) newRenderer(ctx *renderContext) renderer { return newStub(ctx) }
+type mjAccordionElementRenderer struct {
+	base
+	extras
+	e *MjAccordionElement
+}
+
+func (e *MjAccordionElement) newRenderer(ctx *renderContext) renderer {
+	r := &mjAccordionElementRenderer{e: e}
+	r.init(r, ctx)
+	return r
+}
+
+func (r *mjAccordionElementRenderer) tag() string { return TagMjAccordionElement }
+func (r *mjAccordionElementRenderer) rawAttribute(k string) Opt[string] {
+	return r.e.Attributes.Get(k)
+}
+func (r *mjAccordionElementRenderer) addExtraAttribute(k, v string) {
+	r.extras.addExtraAttribute(k, v)
+}
+func (r *mjAccordionElementRenderer) rawExtraAttribute(k string) Opt[string] {
+	return r.extras.rawExtraAttribute(k)
+}
+
+func (r *mjAccordionElementRenderer) renderChild(c *renderCursor, ch Child) {
+	cr := ch.newRenderer(r.ctx)
+	for _, k := range accordionChildAttributes {
+		if v := r.attr(k); v.OK {
+			cr.addExtraAttribute(k, v.V)
+		}
+	}
+	cr.render(c)
+}
+
+func (r *mjAccordionElementRenderer) render(c *renderCursor) {
+	input := newTag("input").
+		addAttr("type", "checkbox").
+		addClass("mj-accordion-checkbox").
+		addStyle("display", "none")
+	div := tagDiv()
+	label := newTag("label").
+		addClass("mj-accordion-element").
+		addStyle("font-size", "13px").
+		maybeStyle("font-family", r.rawAttribute("font-family"))
+	td := tagTd().
+		addStyle("padding", "0px").
+		maybeStyle("background-color", r.attr("background-color"))
+	tr := tagTr().maybeClass(r.attr("css-class"))
+	tr.open(c.buf)
+	td.open(c.buf)
+	label.open(c.buf)
+	c.buf.startNegationConditional()
+	input.closed(c.buf)
+	c.buf.endNegationConditional()
+	div.open(c.buf)
+	title := r.e.Title
+	if title == nil {
+		title = &MjAccordionTitle{}
+	}
+	r.renderChild(c, title)
+	text := r.e.Text
+	if text == nil {
+		text = &MjAccordionText{}
+	}
+	r.renderChild(c, text)
+	div.close(c.buf)
+	label.close(c.buf)
+	td.close(c.buf)
+	tr.close(c.buf)
+}
