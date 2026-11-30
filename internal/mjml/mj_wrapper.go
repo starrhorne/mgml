@@ -69,18 +69,28 @@ func (r *mjWrapperRenderer) renderWrappedChildren(c *renderCursor) {
 	raw := countRaw(r.children)
 	width := r.currentWidth()
 	cw := r.containerWidthStr()
+	// The Outlook-only comment is closed around each run of raw children,
+	// so that every client shows them (M2). open reports that it is open.
+	open := true
 	for _, ch := range r.children {
+		if _, ok := ch.(*Comment); ok && r.ctx.opts.DisableComments {
+			continue // renders nothing
+		}
 		cr := ch.newRenderer(r.ctx)
 		cr.setSiblings(siblings)
 		cr.setRawSiblings(raw)
 		cr.setContainerWidth(width)
 		if ch.isRaw() {
-			// Close the Outlook-only comment, so that every client shows
-			// the raw child (M2).
-			c.buf.endConditional()
+			if open {
+				c.buf.endConditional()
+				open = false
+			}
 			cr.render(c)
-			c.buf.startConditional()
 			continue
+		}
+		if !open {
+			c.buf.startConditional()
+			open = true
 		}
 		td := tagTd()
 		cr.setStyle("td-outlook", td)
@@ -94,6 +104,9 @@ func (r *mjWrapperRenderer) renderWrappedChildren(c *renderCursor) {
 		c.buf.startConditional()
 		td.close(c.buf)
 		tr.close(c.buf)
+	}
+	if !open {
+		c.buf.startConditional()
 	}
 }
 
