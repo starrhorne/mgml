@@ -2,10 +2,10 @@ package mjml
 
 import "github.com/starrhorne/mgml/internal/jsonx"
 
-// parseMjAccordionText parses MjAccordionText (generic component, raw children).
+// parseMjAccordionText parses MjAccordionText (generic component, opaque content).
 func parseMjAccordionText(c *cursor, tag token) (*MjAccordionText, error) {
 	e := &MjAccordionText{}
-	if err := parseElement(c, &e.Element, parseRawChildren); err != nil {
+	if err := parseElement(c, &e.Element, opaqueChildren(TagMjAccordionText)); err != nil {
 		return nil, err
 	}
 	return e, nil

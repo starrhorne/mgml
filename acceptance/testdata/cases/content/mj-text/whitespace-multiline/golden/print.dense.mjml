@@ -1,3 +1,4 @@
 <mjml><mj-body><mj-section><mj-column><mj-text>
           Line one
-          <span>Line two</span></mj-text></mj-column></mj-section></mj-body></mjml>
+          <span>Line two</span>
+        </mj-text></mj-column></mj-section></mj-body></mjml>

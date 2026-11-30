@@ -3,9 +3,9 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          <a href="<%asm_group_unsubscribe_raw_url%>">
-            unsubscribe
-          </a>
+          
+<a href="<%asm_group_unsubscribe_raw_url%>">unsubscribe</a>
+
         </mj-text>
       </mj-column>
     </mj-section>

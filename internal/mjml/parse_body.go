@@ -31,8 +31,8 @@ func parseBodyChildren(c *cursor) ([]Child, error) {
 			out = append(out, ch)
 		case htmltok.ElementClose:
 			if IsVoidElement(t.local) {
-				// stray void end tag (B4): `</br>` is `<br>`, others dropped
-				if t.local == "br" {
+				// stray void end tag (B4): `</br>` (any case) is `<br>`, others dropped
+				if equalFoldASCII(t.local, "br") {
 					out = append(out, &Node{Tag: "br"})
 				}
 				continue

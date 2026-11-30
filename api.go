@@ -18,7 +18,14 @@ const DefaultSocialIconOrigin = "https://www.mailjet.com/images/theme/v1/icons/i
 
 // RenderOptions controls HTML rendering.
 type RenderOptions struct {
-	// DisableComments drops comments from the rendered output.
+	// DisableComments drops comments from the rendered output, except the
+	// comments inside mj-raw and the other ending tags (mj-text,
+	// mj-button, mj-table, mj-navbar-link, mj-social-element,
+	// mj-accordion-text) of a parsed template: Parse keeps the content of
+	// these elements as one text, which Render copies to the output as
+	// written (whitespace kept, self-closing slashes kept or absent as in
+	// the source), comments included. A comment child of one of them in a
+	// document built by FromJSON is dropped.
 	DisableComments bool
 	// SocialIconOrigin overrides the base URL of built-in social icons.
 	// "" means DefaultSocialIconOrigin.
@@ -56,15 +63,20 @@ type ParseOptions struct {
 	IncludeLoader IncludeLoader
 	// MaxElementDepth is the deepest element nesting allowed, counted
 	// across includes (MJML elements and the HTML in them, except the
-	// opaque content of mj-raw). Deeper nesting is an ErrDepthLimit error
-	// at the element's start tag. Zero (or less) means
-	// DefaultMaxElementDepth (64).
+	// opaque content of mj-raw, mj-text and the other ending tags).
+	// Deeper nesting is an ErrDepthLimit error at the element's start tag.
+	// Zero (or less) means
+	// DefaultMaxElementDepth (64). A value over MaxElementDepthCap (1000)
+	// means MaxElementDepthCap, so that parsing, rendering and printing,
+	// which recurse once per level, stay far below the goroutine stack
+	// limit (a stack overflow kills the program; recover cannot catch it).
 	// The JSON decoder allows 128 levels of JSON nesting, so the JSON
 	// form of a document much deeper than 64 elements does not decode.
 	MaxElementDepth int
 	// MaxIncludeDepth is the longest mj-include chain allowed (an include
 	// cycle ends here). A longer chain is an ErrDepthLimit error. Zero (or
-	// less) means DefaultMaxIncludeDepth (8).
+	// less) means DefaultMaxIncludeDepth (8). A value over
+	// MaxIncludeDepthCap (100) means MaxIncludeDepthCap.
 	MaxIncludeDepth int
 	// MaxIncludeBytes is the most bytes the include loader may return in
 	// one Parse, counting each load (an include that is loaded 10 times
@@ -79,6 +91,15 @@ const (
 	DefaultMaxElementDepth = 64
 	DefaultMaxIncludeDepth = 8
 	DefaultMaxIncludeBytes = 8 << 20
+)
+
+// Caps of ParseOptions.MaxElementDepth and MaxIncludeDepth: a larger value
+// means the cap. A document at both caps (1000 nested elements at the end
+// of a chain of 100 includes) needs about 2 MiB of goroutine stack to parse
+// and render; Go stops a goroutine at 1 GB of stack on 64-bit systems.
+const (
+	MaxElementDepthCap = 1000
+	MaxIncludeDepthCap = 100
 )
 
 // IncludeLoader resolves the path attribute of an mj-include to its content.
@@ -185,22 +206,28 @@ const (
 	ErrNoRootElement      ErrorKind = "no-root-element"     // root origin; span = end of the input
 	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
 	ErrUnsupportedInclude ErrorKind = "unsupported-include" // IncludeType is "html" or "css-inline"
-	ErrDepthLimit         ErrorKind = "depth-limit"         // span = start tag of the element, or start of the included file
+	ErrDepthLimit         ErrorKind = "depth-limit"         // span = start tag of the element, or the mj-include tag that goes too deep (origin = the including file)
 	// ErrInternal: a bug in mgml made the parser panic. Err wraps
 	// ErrPanic and holds the panic value. Not produced by mrml.
 	ErrInternal ErrorKind = "internal"
 )
 
 // ParseError is the error returned by parsing. Its message wording is not
-// part of the contract; Kind, Origin, Span, Attribute, IncludeType and (for
-// ErrIncludeLoad) the wrapped *LoaderError are.
+// part of the contract; Kind, Origin, Span, Attribute, IncludeType,
+// Expected, Found and (for ErrIncludeLoad) the wrapped *LoaderError are.
 type ParseError struct {
 	Kind        ErrorKind
 	Origin      Origin
 	Span        *Span  // set for every kind except ErrInternal; see LineCol
 	Attribute   string // ErrMissingAttribute: the missing attribute name
 	IncludeType string // ErrUnsupportedInclude: "html" or "css-inline"
-	Err         error  // underlying cause, if any
+	// Expected and Found are set for an ErrUnexpectedToken at a close tag
+	// that does not close the innermost open element (Span is the close
+	// tag): Expected is the name of that open element and Found the name
+	// in the close tag, each as written, prefix included ("o:p"). Both are
+	// empty for every other error.
+	Expected, Found string
+	Err             error // underlying cause, if any
 }
 
 func (e *ParseError) Error() string {
@@ -219,6 +246,9 @@ func (e *ParseError) Error() string {
 		b.WriteString(" at ")
 		b.WriteString(e.Span.String())
 	}
+	if e.Found != "" {
+		fmt.Fprintf(&b, ": </%s> does not close <%s>", e.Found, e.Expected)
+	}
 	if e.Err != nil {
 		b.WriteString(": ")
 		// A wrapped LoaderError (or sentinel) has its own "mgml: " prefix.
@@ -229,9 +259,13 @@ func (e *ParseError) Error() string {
 
 func (e *ParseError) Unwrap() error { return e.Err }
 
-// ErrInlineCSS is wrapped by every error returned by Document.Render: the
-// CSS of an inline mj-style could not be applied to the rendered HTML (for
-// example, the HTML is over the inliner's 16 MiB input limit).
+// ErrInlineCSS is wrapped by the error Document.Render returns when the CSS
+// of an inline mj-style could not be applied to the rendered HTML (for
+// example, the HTML is over the inliner's 16 MiB input limit or nested
+// deeper than 1,024 elements). The other errors of Render do not wrap it:
+// ErrOutputTooLarge (returned as it is) and the error after a panic in
+// mgml (which wraps ErrPanic). A panic inside the CSS inliner itself is
+// caught there and wraps ErrInlineCSS.
 var ErrInlineCSS = errors.New("mgml: CSS inlining failed")
 
 // ErrOutputTooLarge is returned by Document.Render when the HTML is larger

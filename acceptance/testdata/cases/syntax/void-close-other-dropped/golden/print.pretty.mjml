@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          a
-          <img src="x.png" />
-          b
+          a<img src="x.png"></img>b
         </mj-text>
       </mj-column>
     </mj-section>

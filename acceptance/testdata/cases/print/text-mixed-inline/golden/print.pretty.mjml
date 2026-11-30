@@ -3,15 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          Hello 
-          <b>
-            bold
-          </b>
-           and 
-          <i>
-            italic
-          </i>
-           world
+          Hello <b>bold</b> and <i>italic</i> world
         </mj-text>
       </mj-column>
     </mj-section>

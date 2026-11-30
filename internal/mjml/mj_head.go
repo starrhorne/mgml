@@ -36,7 +36,7 @@ func parseHeadChildren(c *cursor, table map[string]parseFn) ([]Child, error) {
 		case htmltok.ElementStart:
 			f, ok := table[t.local]
 			if !ok {
-				return nil, c.errAt(ErrUnexpectedElement, t.localSpan)
+				return nil, c.errAt(ErrUnexpectedElement, t.span)
 			}
 			ch, err := f(c, t)
 			if err != nil {

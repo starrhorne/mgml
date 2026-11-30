@@ -3,13 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          line one
-          <br />
-          line two
-          <br />
-          line three
-          <hr />
-          <img src="https://example.com/x.png" alt="x" />
+          line one<br>line two<br/>line three<hr><img src="https://example.com/x.png" alt="x">
         </mj-text>
       </mj-column>
     </mj-section>

@@ -2,10 +2,10 @@ package mjml
 
 import "github.com/starrhorne/mgml/internal/jsonx"
 
-// parseMjSocialElement parses MjSocialElement (generic component, raw children).
+// parseMjSocialElement parses MjSocialElement (generic component, opaque content).
 func parseMjSocialElement(c *cursor, tag token) (*MjSocialElement, error) {
 	e := &MjSocialElement{}
-	if err := parseElement(c, &e.Element, parseRawChildren); err != nil {
+	if err := parseElement(c, &e.Element, opaqueChildren(TagMjSocialElement)); err != nil {
 		return nil, err
 	}
 	return e, nil

@@ -12,7 +12,7 @@ const (
 //
 //	wrapper "mrml-fragment" (offset 15) or "mjml" (offset 6)
 //	loader failure -> include-load at span (Err = the loader's error)
-//	include depth > 8 -> depth-limit, origin = the include being opened
+//	include depth > 8 -> depth-limit at span, in the including file
 func (c *cursor) loadInclude(path string, span Span, wrapper string) (*cursor, error) {
 	content, err := c.resolve(path, span)
 	if err != nil {
@@ -22,7 +22,7 @@ func (c *cursor) loadInclude(path string, span Span, wrapper string) (*cursor, e
 	if wrapper == TagMjml {
 		open, close = mjmlOpen, mjmlClose
 	}
-	sub, err := c.newChild(path, open+content+close, len(open), len(close))
+	sub, err := c.newChild(span, path, open+content+close, len(open), len(close))
 	if err != nil {
 		return nil, err
 	}
@@ -79,7 +79,7 @@ func parseIncludePath(c *cursor, tag token) (string, error) {
 		}
 	}
 	if !path.OK {
-		e := c.errAt(ErrMissingAttribute, tag.localSpan)
+		e := c.errAt(ErrMissingAttribute, tag.span)
 		e.Attribute = "path"
 		return "", e
 	}
@@ -140,7 +140,7 @@ func parseAttributesInclude(c *cursor, tag token) ([]Child, error) {
 			return children, nil
 		}
 	}
-	sub, err := c.loadInclude(path, tag.localSpan, "mrml-fragment")
+	sub, err := c.loadInclude(path, tag.span, "mrml-fragment")
 	if err != nil {
 		return nil, err
 	}

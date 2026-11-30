@@ -1,1 +1,1 @@
-{"description": "mj-include without path in mj-column", "expect": "error", "error": {"kind": "missing-attribute", "origin": {"include": false}, "span": [63, 73], "attribute": "path"}}
+{"description": "mj-include without path in mj-column", "expect": "error", "error": {"kind": "missing-attribute", "origin": {"include": false}, "span": [62, 73], "attribute": "path"}}

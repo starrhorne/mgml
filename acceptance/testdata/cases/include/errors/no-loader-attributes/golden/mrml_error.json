@@ -5,13 +5,13 @@
     "include": false
   },
   "span": [
-    46,
+    45,
     56
   ],
   "attribute": null,
   "include_type": null,
   "path": "attrs.mjml",
   "reason": "not-found",
-  "message": "unable to load included template in root template at position 46:56",
+  "message": "unable to load included template in root template at position 45:56",
   "source": "attrs.mjml entity not found"
 }

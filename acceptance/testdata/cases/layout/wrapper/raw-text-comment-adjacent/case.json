@@ -1,0 +1,15 @@
+{
+  "description": "adjacent mj-raw, text and comment children of mj-wrapper share one break in the Outlook-only conditional comment; with disable_comments a comment child leaves no empty break (B20)",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

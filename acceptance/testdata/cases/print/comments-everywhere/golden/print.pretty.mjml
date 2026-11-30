@@ -9,9 +9,7 @@
       <!-- in section -->
       <mj-column>
         <mj-text>
-          a
-          <!-- in text -->
-          b
+          a<!-- in text -->b
         </mj-text>
       </mj-column>
     </mj-section>

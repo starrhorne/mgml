@@ -6,13 +6,13 @@
     "path": "bad.mjml"
   },
   "span": [
-    1,
+    0,
     16
   ],
   "attribute": null,
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "unexpected element in template from \"bad.mjml\" at position 1:16",
+  "message": "unexpected element in template from \"bad.mjml\" at position 0:16",
   "source": null
 }

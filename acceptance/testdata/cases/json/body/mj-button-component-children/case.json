@@ -1,0 +1,1 @@
+{"description": "JSON input may still give mj-button element children, even a component; they are rendered as before"}

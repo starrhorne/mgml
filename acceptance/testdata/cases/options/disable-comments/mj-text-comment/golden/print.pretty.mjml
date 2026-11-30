@@ -1,0 +1,14 @@
+<mjml>
+  <mj-body>
+    <mj-section>
+      <mj-column>
+        <mj-text>
+          <!-- text comment --><p>a</p><!--[if mso]>b<![endif]-->
+        </mj-text>
+        <mj-button>
+          <!-- button comment -->Go
+        </mj-button>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

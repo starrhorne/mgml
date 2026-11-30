@@ -4,12 +4,7 @@
       <mj-column>
         <mj-navbar>
           <mj-navbar-link href="/x">
-            <b>
-              Bold
-            </b>
-             
-            <!-- c -->
-             text
+            <b>Bold</b> <!-- c --> text
           </mj-navbar-link>
         </mj-navbar>
       </mj-column>

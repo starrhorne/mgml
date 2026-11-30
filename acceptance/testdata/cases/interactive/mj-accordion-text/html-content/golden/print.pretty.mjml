@@ -8,15 +8,8 @@
               Title
             </mj-accordion-title>
             <mj-accordion-text>
-              <p>
-                Para 
-                <b>
-                  bold
-                </b>
-                <br />
-                line
-              </p>
-              <!-- c -->
+              <p>Para <b>bold</b><br/>line</p>
+            <!-- c -->
             </mj-accordion-text>
           </mj-accordion-element>
         </mj-accordion>

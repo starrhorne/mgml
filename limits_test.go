@@ -2,6 +2,8 @@ package mgml_test
 
 import (
 	"errors"
+	"math"
+	"runtime/debug"
 	"strconv"
 	"strings"
 	"testing"
@@ -18,15 +20,12 @@ func TestDepthLimits(t *testing.T) {
 	body := func(s string) string { return "<mjml><mj-body>" + s + "</mj-body></mjml>" }
 	open := func(tag string) string { return strings.Repeat(tag, n) }
 	deep := map[string]string{
-		"html in body":    body(open("<div>")),
-		"html in mj-text": body("<mj-text>" + open("<span>") + "</mj-text>"),
-		"mj-wrapper":      body(open("<mj-wrapper>")),
-		"mj-hero":         body(open("<mj-hero>")),
-		"mj-column":       body(open("<mj-section><mj-column>")),
-		"mj-group":        body(open("<mj-section><mj-group><mj-column>")),
-		"mj-accordion":    body(open("<mj-accordion><mj-accordion-element><mj-accordion-text>")),
-		"mj-navbar":       body(open("<mj-navbar><mj-navbar-link>")),
-		"mj-table":        body("<mj-table>" + open("<tr>") + "</mj-table>"),
+		"html in body":      body(open("<div>")),
+		"html in mj-column": body("<mj-section><mj-column>" + open("<span>") + "</mj-column></mj-section>"),
+		"mj-wrapper":        body(open("<mj-wrapper>")),
+		"mj-hero":           body(open("<mj-hero>")),
+		"mj-column":         body(open("<mj-section><mj-column>")),
+		"mj-group":          body(open("<mj-section><mj-group><mj-column>")),
 	}
 	for name, src := range deep {
 		_, _, err := mgml.Parse(src, mgml.ParseOptions{})
@@ -36,10 +35,18 @@ func TestDepthLimits(t *testing.T) {
 		}
 	}
 
-	// mj-raw content is opaque text: deep HTML in it does not count.
+	// The content of mj-raw and the other ending tags is opaque text: deep
+	// HTML in it does not count.
 	for name, src := range map[string]string{
-		"html in mj-raw": body("<mj-raw>" + open("<div>") + "</mj-raw>"),
-		"html in head":   "<mjml><mj-head><mj-raw>" + open("<div>") + "</mj-raw></mj-head></mjml>",
+		"html in mj-raw":            body("<mj-raw>" + open("<div>") + "</mj-raw>"),
+		"html in head":              "<mjml><mj-head><mj-raw>" + open("<div>") + "</mj-raw></mj-head></mjml>",
+		"html in mj-text":           body("<mj-text>" + open("<span>") + "</mj-text>"),
+		"html in mj-button":         body("<mj-button>" + open("<span>") + "</mj-button>"),
+		"html in mj-table":          body("<mj-table>" + open("<tr>") + "</mj-table>"),
+		"html in mj-navbar-link":    body("<mj-navbar><mj-navbar-link>" + open("<b>") + "</mj-navbar-link></mj-navbar>"),
+		"html in mj-social-element": body("<mj-social><mj-social-element>" + open("<b>") + "</mj-social-element></mj-social>"),
+		"html in mj-accordion-text": body("<mj-accordion><mj-accordion-element><mj-accordion-text>" + open("<b>") +
+			"</mj-accordion-text></mj-accordion-element></mj-accordion>"),
 	} {
 		d, _, err := mgml.Parse(src, mgml.ParseOptions{})
 		if err != nil {
@@ -142,6 +149,102 @@ func TestDepthOptions(t *testing.T) {
 		if got := depthErr(root, opts); got != c.wantErr {
 			t.Errorf("include %s: depth-limit = %v, want %v", c.name, got, c.wantErr)
 		}
+	}
+}
+
+// TestDepthCaps checks MaxElementDepthCap and MaxIncludeDepthCap: larger
+// options use the caps, and documents at the caps parse, render, print and
+// encode without a stack overflow (which recover cannot catch).
+//
+// Measured: parsing then rendering nested mj-hero, the element that
+// recurses deepest, takes about 2 KB of stack per level (a chain of
+// type="html" includes about the same per include), and overflows at about
+// 270,000 levels. Go stops a goroutine at 1 GB of stack on 64-bit systems,
+// and stacks grow by doubling, so 512 MiB is the most a goroutine gets. The
+// test runs with a 16 MiB limit: a document at both caps (about 2 MiB) must
+// still fit with room to spare.
+func TestDepthCaps(t *testing.T) {
+	defer debug.SetMaxStack(debug.SetMaxStack(16 << 20))
+	const n = mgml.MaxElementDepthCap
+	huge := mgml.ParseOptions{MaxElementDepth: math.MaxInt, MaxIncludeDepth: math.MaxInt, MaxIncludeBytes: 1 << 30}
+	body := func(s string) string { return "<mjml><mj-body>" + s + "</mj-body></mjml>" }
+	depthErr := func(src string, opts mgml.ParseOptions) error {
+		_, _, err := mgml.Parse(src, opts)
+		var pe *mgml.ParseError
+		if errors.As(err, &pe) && pe.Kind == mgml.ErrDepthLimit {
+			return nil
+		}
+		return errors.New("no depth-limit error")
+	}
+	// mjml and mj-body are 2 levels.
+	divs := func(k int) string { return strings.Repeat("<div>", k) + strings.Repeat("</div>", k) }
+	if _, _, err := mgml.Parse(body(divs(n-2)), huge); err != nil {
+		t.Errorf("%d levels, limit MaxInt: %v", n, err)
+	}
+	if err := depthErr(body(divs(n-1)), huge); err != nil {
+		t.Errorf("%d levels, limit MaxInt: %v", n+1, err)
+	}
+
+	// nest repeats open and close (per levels each) to about n levels.
+	nest := func(open, close string, per int) string {
+		k := (n - 4) / per
+		return strings.Repeat(open, k) + "x" + strings.Repeat(close, k)
+	}
+	deep := map[string]string{
+		"mj-hero":    body(nest("<mj-hero>", "</mj-hero>", 1)),
+		"mj-wrapper": body(nest("<mj-wrapper>", "</mj-wrapper>", 1)),
+		"mj-column":  body(nest("<mj-section><mj-column>", "</mj-column></mj-section>", 2)),
+		"mj-group":   body(nest("<mj-section><mj-group><mj-column>", "</mj-column></mj-group></mj-section>", 3)),
+		// HTML in a column is parsed as elements; in mj-text and the other
+		// ending tags it is opaque text, which adds no depth.
+		"html": body("<mj-section><mj-column>" + nest("<span>", "</span>", 1) + "</mj-column></mj-section>"),
+	}
+	inline := `<mj-head><mj-style inline="inline">td { color: red }</mj-style></mj-head>`
+	for name, src := range deep {
+		capExercise(t, name, src, huge)
+		capExercise(t, name+" inline CSS", strings.Replace(src, "<mjml>", "<mjml>"+inline, 1), huge)
+	}
+
+	// A chain of k type="html" includes (each adds an mj-wrapper, but no
+	// element depth), the last one holding about n nested mj-hero.
+	chain := func(k int) mgml.IncludeLoader {
+		files := map[string]string{"a" + strconv.Itoa(k-1): nest("<mj-hero>", "</mj-hero>", 1)}
+		for i := 0; i < k-1; i++ {
+			files["a"+strconv.Itoa(i)] = `<mj-include type="html" path="a` + strconv.Itoa(i+1) + `" />`
+		}
+		return mgml.NewMemoryLoader(files)
+	}
+	root := body(`<mj-include type="html" path="a0" />`)
+	opts := huge
+	opts.IncludeLoader = chain(mgml.MaxIncludeDepthCap)
+	capExercise(t, "include chain", root, opts)
+	opts.IncludeLoader = chain(mgml.MaxIncludeDepthCap + 1)
+	if err := depthErr(root, opts); err != nil {
+		t.Errorf("chain of %d includes, limit MaxInt: %v", mgml.MaxIncludeDepthCap+1, err)
+	}
+}
+
+// capExercise parses src and runs every operation on the document.
+func capExercise(t *testing.T, name, src string, opts mgml.ParseOptions) {
+	t.Helper()
+	d, _, err := mgml.Parse(src, opts)
+	if err != nil {
+		t.Errorf("%s: %v", name, err)
+		return
+	}
+	if _, err := d.Render(mgml.RenderOptions{MaxOutputBytes: 1 << 30}); err != nil && !errors.Is(err, mgml.ErrInlineCSS) {
+		t.Errorf("%s: render: %v", name, err)
+	}
+	d.PrintPretty()
+	if opts.IncludeLoader == nil { // the print keeps mj-include tags
+		if _, _, err := mgml.Parse(d.PrintDense(), opts); err != nil {
+			t.Errorf("%s: parse the dense print: %v", name, err)
+		}
+	}
+	js, _ := d.JSON()
+	// Over the JSON decoder's nesting limit.
+	if _, err := mgml.FromJSON(js); !errors.Is(err, mgml.ErrInvalidJSON) {
+		t.Errorf("%s: FromJSON: got %v, want ErrInvalidJSON", name, err)
 	}
 }
 

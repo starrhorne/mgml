@@ -1,0 +1,15 @@
+{
+  "description": "comments in mj-text are part of its opaque text, so disable_comments keeps them (B26)",
+  "renders": [
+    {
+      "name": "default",
+      "options": {}
+    },
+    {
+      "name": "nocomments",
+      "options": {
+        "disable_comments": true
+      }
+    }
+  ]
+}

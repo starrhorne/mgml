@@ -37,7 +37,7 @@ func TestErrorSpans(t *testing.T) {
 			mgml.ErrDepthLimit, mgml.Origin{}, mgml.Span{Start: 15 + 62*12, End: 15 + 62*12 + 11}},
 		{"include depth", `<mjml><mj-body><mj-include path="a" /></mj-body></mjml>`,
 			map[string]string{"a": `<mj-section><mj-column><mj-include path="a" /></mj-column></mj-section>`},
-			mgml.ErrDepthLimit, mgml.Origin{Include: true, Path: "a"}, mgml.Span{}},
+			mgml.ErrDepthLimit, mgml.Origin{Include: true, Path: "a"}, mgml.Span{Start: 23, End: 34}},
 	}
 	for _, c := range cases {
 		opts := mgml.ParseOptions{}
@@ -53,6 +53,41 @@ func TestErrorSpans(t *testing.T) {
 		if pe.Kind != c.kind || pe.Origin != c.origin || pe.Span == nil || *pe.Span != c.span {
 			t.Errorf("%s: got %s in %s at %v, want %s in %s at %v", c.name, pe.Kind, pe.Origin, pe.Span, c.kind, c.origin, c.span)
 		}
+	}
+}
+
+// TestCloseTagErrorNames checks that a close tag that does not close the
+// innermost open element names both elements (R3).
+func TestCloseTagErrorNames(t *testing.T) {
+	cases := []struct {
+		name, body, expected, found, msg string
+	}{
+		{"html", "<div><i>a</b></div>", "i", "b", "</b> does not close <i>"},
+		{"prefix", "<div><o:p>a</p></div>", "o:p", "p", "</p> does not close <o:p>"},
+		{"component", "</mj-button>", "mj-column", "mj-button", "</mj-button> does not close <mj-column>"},
+	}
+	for _, c := range cases {
+		// HTML in a column is parsed as elements (in mj-text it is opaque).
+		src := "<mjml><mj-body><mj-section><mj-column>" + c.body + "</mj-column></mj-section></mj-body></mjml>"
+		_, _, err := mgml.Parse(src, mgml.ParseOptions{})
+		var pe *mgml.ParseError
+		if !errors.As(err, &pe) {
+			t.Errorf("%s: got %v, want a ParseError", c.name, err)
+			continue
+		}
+		if pe.Kind != mgml.ErrUnexpectedToken || pe.Expected != c.expected || pe.Found != c.found {
+			t.Errorf("%s: got %s, expected %q, found %q; want %s, %q, %q",
+				c.name, pe.Kind, pe.Expected, pe.Found, mgml.ErrUnexpectedToken, c.expected, c.found)
+		}
+		if !strings.Contains(pe.Error(), c.msg) {
+			t.Errorf("%s: message %q does not contain %q", c.name, pe.Error(), c.msg)
+		}
+	}
+	// Other unexpected-token errors leave both fields empty.
+	_, _, err := mgml.Parse("<mjml><mj-body><mj-image>x</mj-image></mj-body></mjml>", mgml.ParseOptions{})
+	var pe *mgml.ParseError
+	if !errors.As(err, &pe) || pe.Kind != mgml.ErrUnexpectedToken || pe.Expected != "" || pe.Found != "" {
+		t.Errorf("text in mj-image: got %#v, want unexpected-token with no names", err)
 	}
 }
 

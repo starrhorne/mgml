@@ -61,9 +61,10 @@ loader fails. goldengen sets `roundtrip.print_dense=false` for these 5 cases, wh
 
 ## Spans
 
-- include-load at the `<mjml>` level points at the element start including `<`, e.g.
-  `[9, 20]` (`errors/no-loader-mjml-level`). Everywhere else it points at the tag name, e.g.
-  `[24, 34]`. `missing-attribute` at the `<mjml>` level uses the tag name (`[10, 20]`).
+- include-load and missing-attribute point at the element start including `<`
+  everywhere, e.g. `[9, 20]` at the `<mjml>` level (`errors/no-loader-mjml-level`) and
+  `[23, 34]` in mj-body. Stock mrml used the tag name (`[24, 34]`) except for
+  include-load at the `<mjml>` level; B24 makes them agree.
 - Stock mrml shifted nested spans twice (fixed by B2, see the update below), measured:
   - fragment wrapper (15 bytes): a warning at depth 2 is shifted by -15, at depth 3 by -30
     (`warnings/body-depth-2`, `warnings/body-depth-3`). In general the shift is
@@ -79,11 +80,13 @@ loader fails. goldengen sets `roundtrip.print_dense=false` for these 5 cases, wh
 
 ## Depth limits
 
-- Include depth: 8 levels are accepted, the 9th is `depth-limit`. The origin is the path of
-  the include that would be the 9th level (`errors/chain-of-9`, `nesting/depth-8-ok`). Cycles
-  report the path being opened at level 9 (`errors/cycle-mutual` reports `a.mjml`). The limit
-  applies the same way at the `<mjml>` level and in mj-attributes (`errors/cycle-mjml-level`,
-  `errors/cycle-attributes`).
+- Include depth: 8 levels are accepted, the 9th is `depth-limit`. The origin is the file
+  that holds the mj-include of the 9th level (`errors/chain-of-9` reports `p8.mjml`,
+  `nesting/depth-8-ok`; B25, stock mrml reported the file being opened). Cycles report the
+  file at level 8 (`errors/cycle-mutual` reports `b.mjml`). The limit applies the same way
+  at the `<mjml>` level and in mj-attributes (`errors/cycle-mjml-level`,
+  `errors/cycle-attributes`, `errors/chain-of-9-attributes`). mgml's span (not compared) is
+  that mj-include tag.
 - Element depth (64) is counted across include boundaries
   (`errors/element-depth-across-includes`: 34 levels in the root plus 41 in the include).
 

@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-button","attributes":{"href":"#"},"children":["Go ",{"type":"comment","children":" button comment "}]}]}]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-section","children":[{"type":"mj-column","children":[{"type":"mj-button","attributes":{"href":"#"},"children":["Go <!-- button comment -->"]}]}]}]}]}

@@ -6,13 +6,13 @@
     "path": "inner.mjml"
   },
   "span": [
-    23,
+    22,
     33
   ],
   "attribute": null,
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "unexpected element in template from \"inner.mjml\" at position 23:33",
+  "message": "unexpected element in template from \"inner.mjml\" at position 22:33",
   "source": null
 }

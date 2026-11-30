@@ -6,9 +6,7 @@
           <p style="font-family:Lato">x</p>
         </mj-raw>
         <mj-text font-family="Arial">
-          <span style="font-family:Roboto">
-            y
-          </span>
+          <span style="font-family:Roboto">y</span>
         </mj-text>
       </mj-column>
     </mj-section>

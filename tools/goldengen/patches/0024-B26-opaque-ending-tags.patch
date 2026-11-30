@@ -1,0 +1,202 @@
+diff --git a/packages/mrml-core/src/mj_body/parse.rs b/packages/mrml-core/src/mj_body/parse.rs
+index 61e3956..cdaac4b 100644
+--- a/packages/mrml-core/src/mj_body/parse.rs
++++ b/packages/mrml-core/src/mj_body/parse.rs
+@@ -276,8 +276,25 @@ impl AsyncParseElement<MjBodyChild> for AsyncMrmlParser {
+     }
+ }
+ 
++/// The content of `mj-button` and `mj-table` is opaque, as in mjml (they are
++/// ending tags): one text child, written as it is, so an `mj-*` element in it
++/// is text too.
++fn parse_opaque_children(
++    cursor: &mut MrmlCursor<'_>,
++    name: &str,
++) -> Result<Vec<MjBodyChild>, Error> {
++    Ok(cursor
++        .read_opaque_text(name)?
++        .map(MjBodyChild::Text)
++        .into_iter()
++        .collect())
++}
++
+ impl ParseChildren<Vec<MjBodyChild>> for MrmlParser<'_> {
+     fn parse_children(&self, cursor: &mut MrmlCursor<'_>) -> Result<Vec<MjBodyChild>, Error> {
++        if let Some(name) = cursor.take_opaque() {
++            return parse_opaque_children(cursor, name);
++        }
+         let mut result = Vec::new();
+         while let Some(token) = cursor.next_token() {
+             match token? {
+@@ -322,6 +339,9 @@ impl AsyncParseChildren<Vec<MjBodyChild>> for AsyncMrmlParser {
+         &self,
+         cursor: &mut MrmlCursor<'a>,
+     ) -> Result<Vec<MjBodyChild>, Error> {
++        if let Some(name) = cursor.take_opaque() {
++            return parse_opaque_children(cursor, name);
++        }
+         let mut result = Vec::new();
+         while let Some(token) = cursor.next_token() {
+             match token? {
+diff --git a/packages/mrml-core/src/mj_raw/parse.rs b/packages/mrml-core/src/mj_raw/parse.rs
+index 17ea81d..0b9d32a 100644
+--- a/packages/mrml-core/src/mj_raw/parse.rs
++++ b/packages/mrml-core/src/mj_raw/parse.rs
+@@ -113,21 +113,23 @@ impl crate::prelude::parser::AsyncParseElement<Node<MjRawChild>> for AsyncMrmlPa
+     }
+ }
+ 
+-/// The content of `mj-raw` is opaque, as in mjml: one text child (none when
+-/// empty), written as it is.
+-fn parse_opaque_children(cursor: &mut MrmlCursor<'_>) -> Result<Vec<MjRawChild>, Error> {
+-    let text = cursor.read_opaque(super::NAME)?;
+-    if text.is_empty() {
+-        Ok(Vec::new())
+-    } else {
+-        Ok(vec![MjRawChild::Text(Text::from(text))])
+-    }
++/// The content of an ending tag (`mj-raw`, `mj-text`, ...) is opaque, as in
++/// mjml: one text child (none when empty), written as it is.
++fn parse_opaque_children(
++    cursor: &mut MrmlCursor<'_>,
++    name: &str,
++) -> Result<Vec<MjRawChild>, Error> {
++    Ok(cursor
++        .read_opaque_text(name)?
++        .map(MjRawChild::Text)
++        .into_iter()
++        .collect())
+ }
+ 
+ impl ParseChildren<Vec<MjRawChild>> for MrmlParser<'_> {
+     fn parse_children(&self, cursor: &mut MrmlCursor<'_>) -> Result<Vec<MjRawChild>, Error> {
+-        if cursor.take_opaque_raw() {
+-            return parse_opaque_children(cursor);
++        if let Some(name) = cursor.take_opaque() {
++            return parse_opaque_children(cursor, name);
+         }
+         parse_raw_children(cursor)
+     }
+@@ -141,8 +143,8 @@ impl AsyncParseChildren<Vec<MjRawChild>> for AsyncMrmlParser {
+         &self,
+         cursor: &mut MrmlCursor<'a>,
+     ) -> Result<Vec<MjRawChild>, Error> {
+-        if cursor.take_opaque_raw() {
+-            return parse_opaque_children(cursor);
++        if let Some(name) = cursor.take_opaque() {
++            return parse_opaque_children(cursor, name);
+         }
+         parse_raw_children(cursor)
+     }
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index 84766ce..0b47967 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -229,6 +229,22 @@ const MAX_ELEMENT_DEPTH: usize = 64;
+ /// headroom, well beyond any legitimate include chain.
+ const MAX_INCLUDE_DEPTH: usize = 8;
+ 
++/// The elements whose content mjml copies as written (mjml-parser-xml
++/// `endingTags`): mrml reads it as one opaque text child.
++pub(crate) const ENDING_TAGS: [&str; 7] = [
++    crate::mj_raw::NAME,
++    crate::mj_text::NAME,
++    crate::mj_button::NAME,
++    crate::mj_table::NAME,
++    crate::mj_navbar_link::NAME,
++    crate::mj_social_element::NAME,
++    crate::mj_accordion_text::NAME,
++];
++
++fn ending_tag(name: &str) -> Option<&'static str> {
++    ENDING_TAGS.iter().copied().find(|tag| *tag == name)
++}
++
+ pub struct MrmlCursor<'a> {
+     tokenizer: Tokenizer<'a>,
+     /// The text being tokenized (see [`token::VoidCloseTracker`]).
+@@ -237,9 +253,10 @@ pub struct MrmlCursor<'a> {
+     void_close: token::VoidCloseTracker,
+     /// The end of the last token read from the tokenizer.
+     pos: usize,
+-    /// Set by [`MrmlParser::parse_attributes_and_children`] for an `mj-raw`
+-    /// start tag: its children parser reads the content as opaque text.
+-    opaque_raw: bool,
++    /// Set by [`MrmlParser::parse_attributes_and_children`] to the name of
++    /// an ending tag (`mj-raw`, `mj-text`, ...; see [`ENDING_TAGS`]): its
++    /// children parser reads the content as opaque text.
++    opaque: Option<&'static str>,
+     buffer: Vec<MrmlToken<'a>>,
+     origin: Origin,
+     warnings: Vec<Warning>,
+@@ -266,7 +283,7 @@ impl<'a> MrmlCursor<'a> {
+             source,
+             void_close: Default::default(),
+             pos: 0,
+-            opaque_raw: false,
++            opaque: None,
+             buffer: Default::default(),
+             origin: Origin::Root,
+             warnings: Default::default(),
+@@ -298,7 +315,7 @@ impl<'a> MrmlCursor<'a> {
+             source,
+             void_close: Default::default(),
+             pos: 0,
+-            opaque_raw: false,
++            opaque: None,
+             buffer: Default::default(),
+             origin,
+             warnings: Default::default(),
+@@ -409,7 +426,7 @@ impl<'opts> MrmlParser<'opts> {
+             return Ok((attributes, Default::default()));
+         }
+ 
+-        cursor.opaque_raw = tag.as_str() == crate::mj_raw::NAME;
++        cursor.opaque = ending_tag(tag.as_str());
+         let children: C = self.parse_children(cursor)?;
+ 
+         cursor.assert_element_close()?;
+@@ -486,7 +503,7 @@ impl AsyncMrmlParser {
+             return Ok((attributes, Default::default()));
+         }
+ 
+-        cursor.opaque_raw = tag.as_str() == crate::mj_raw::NAME;
++        cursor.opaque = ending_tag(tag.as_str());
+         let children: C = self.async_parse_children(cursor).await?;
+ 
+         cursor.assert_element_close()?;
+diff --git a/packages/mrml-core/src/prelude/parser/token.rs b/packages/mrml-core/src/prelude/parser/token.rs
+index 5de7f07..b2dfbd4 100644
+--- a/packages/mrml-core/src/prelude/parser/token.rs
++++ b/packages/mrml-core/src/prelude/parser/token.rs
+@@ -465,9 +465,27 @@ impl<'a> super::MrmlCursor<'a> {
+         }
+     }
+ 
+-    /// Returns true once after an `mj-raw` start tag (see `opaque_raw`).
+-    pub(crate) fn take_opaque_raw(&mut self) -> bool {
+-        std::mem::take(&mut self.opaque_raw)
++    /// Returns the name once after the start tag of an ending tag (see
++    /// `opaque`).
++    pub(crate) fn take_opaque(&mut self) -> Option<&'static str> {
++        self.opaque.take()
++    }
++
++    /// Reads the content of the ending tag `name` as opaque text (see
++    /// [`Self::read_opaque`]). `mj-raw` keeps any non-empty content; for the
++    /// other ending tags, content that is only whitespace gives no text, as
++    /// mjml trims it (a blank `mj-social-element` has no label).
++    pub(crate) fn read_opaque_text(
++        &mut self,
++        name: &str,
++    ) -> Result<Option<crate::text::Text>, super::Error> {
++        let text = self.read_opaque(name)?;
++        let blank = if name == crate::mj_raw::NAME {
++            text.is_empty()
++        } else {
++            text.trim().is_empty()
++        };
++        Ok((!blank).then(|| crate::text::Text::from(text)))
+     }
+ 
+     /// Reads the content of an element as opaque text, as mjml does for its

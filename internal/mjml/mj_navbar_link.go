@@ -2,10 +2,10 @@ package mjml
 
 import "github.com/starrhorne/mgml/internal/jsonx"
 
-// parseMjNavbarLink parses MjNavbarLink (generic component, raw children).
+// parseMjNavbarLink parses MjNavbarLink (generic component, opaque content).
 func parseMjNavbarLink(c *cursor, tag token) (*MjNavbarLink, error) {
 	e := &MjNavbarLink{}
-	if err := parseElement(c, &e.Element, parseRawChildren); err != nil {
+	if err := parseElement(c, &e.Element, opaqueChildren(TagMjNavbarLink)); err != nil {
 		return nil, err
 	}
 	return e, nil

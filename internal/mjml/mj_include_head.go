@@ -26,7 +26,7 @@ func parseIncludeHeadChildren(c *cursor) ([]Child, error) {
 		case htmltok.ElementStart:
 			f, ok := includeHeadParsers[t.local]
 			if !ok {
-				return nil, c.errAt(ErrUnexpectedElement, t.localSpan)
+				return nil, c.errAt(ErrUnexpectedElement, t.span)
 			}
 			ch, err := f(c, t)
 			if err != nil {
@@ -57,7 +57,7 @@ func parseIncludeHead(c *cursor, tag token) (Child, error) {
 	if len(inc.Children) > 0 {
 		return inc, nil
 	}
-	content, err := c.resolve(inc.Path, tag.localSpan)
+	content, err := c.resolve(inc.Path, tag.span)
 	if err != nil {
 		return nil, err
 	}
@@ -66,15 +66,15 @@ func parseIncludeHead(c *cursor, tag token) (Child, error) {
 		inc.Children = []Child{&MjStyle{Content: content}}
 		return inc, nil
 	case IncludeCSSInline:
-		e := c.errAt(ErrUnsupportedInclude, tag.localSpan)
+		e := c.errAt(ErrUnsupportedInclude, tag.span)
 		e.IncludeType = "css-inline"
 		return nil, e
 	case IncludeHTML:
-		e := c.errAt(ErrUnsupportedInclude, tag.localSpan)
+		e := c.errAt(ErrUnsupportedInclude, tag.span)
 		e.IncludeType = "html"
 		return nil, e
 	}
-	sub, err := c.newChild(inc.Path, fragmentOpen+content+fragmentClose, len(fragmentOpen), len(fragmentClose))
+	sub, err := c.newChild(tag.span, inc.Path, fragmentOpen+content+fragmentClose, len(fragmentOpen), len(fragmentClose))
 	if err != nil {
 		return nil, err
 	}

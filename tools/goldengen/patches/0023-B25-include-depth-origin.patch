@@ -1,0 +1,34 @@
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index 5c4d62f..84766ce 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -86,7 +86,8 @@ pub enum Error {
+     /// Element nesting went past [`MAX_ELEMENT_DEPTH`] or `mj-include`
+     /// chaining went past [`MAX_INCLUDE_DEPTH`]. Detected before any token of
+     /// the offending content is read, so there is no meaningful position to
+-    /// report.
++    /// report. For an include, the origin is the file that holds the
++    /// `mj-include` that goes too deep.
+     #[error("parser recursion depth limit exceeded in {origin}")]
+     DepthLimitExceeded { origin: Origin },
+ }
+@@ -282,12 +283,16 @@ impl<'a> MrmlCursor<'a> {
+         source: &'b str,
+     ) -> Result<MrmlCursor<'b>, Error> {
+         let include_depth = self.include_depth + 1;
++        if include_depth > MAX_INCLUDE_DEPTH {
++            // Reported in the including file, which holds the mj-include
++            // that goes too deep.
++            return Err(Error::DepthLimitExceeded {
++                origin: self.origin(),
++            });
++        }
+         let origin = Origin::Include {
+             path: origin.into(),
+         };
+-        if include_depth > MAX_INCLUDE_DEPTH {
+-            return Err(Error::DepthLimitExceeded { origin });
+-        }
+         Ok(MrmlCursor {
+             tokenizer: Tokenizer::from(source),
+             source,

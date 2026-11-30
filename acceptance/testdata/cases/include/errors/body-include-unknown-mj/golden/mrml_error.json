@@ -6,13 +6,13 @@
     "path": "text.mjml"
   },
   "span": [
-    22,
+    21,
     30
   ],
   "attribute": null,
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "unexpected element in template from \"text.mjml\" at position 22:30",
+  "message": "unexpected element in template from \"text.mjml\" at position 21:30",
   "source": null
 }

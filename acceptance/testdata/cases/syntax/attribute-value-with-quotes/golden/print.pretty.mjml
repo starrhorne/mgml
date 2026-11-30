@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text font-family="&quot;Helvetica Neue&quot;, Arial">
-          <span title="it's">
-            x
-          </span>
+          <span title="it's">x</span>
         </mj-text>
       </mj-column>
     </mj-section>

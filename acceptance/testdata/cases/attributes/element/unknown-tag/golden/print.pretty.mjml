@@ -9,9 +9,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          <p>
-            para
-          </p>
+          <p>para</p>
         </mj-text>
       </mj-column>
     </mj-section>

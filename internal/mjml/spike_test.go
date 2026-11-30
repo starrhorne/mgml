@@ -24,8 +24,9 @@ func render(t *testing.T, src string, opts RenderOptions) string {
 }
 
 func TestCloseTagNames(t *testing.T) {
+	// HTML in a column is parsed as elements (in mj-text it is opaque).
 	text := func(s string) string {
-		return body("<mj-section><mj-column><mj-text>" + s + "</mj-text></mj-column></mj-section>")
+		return body("<mj-section><mj-column><div>" + s + "</div></mj-column></mj-section>")
 	}
 	at := func(src, sub string) Span {
 		i := strings.Index(src, sub)
@@ -33,7 +34,7 @@ func TestCloseTagNames(t *testing.T) {
 	}
 	cases := []struct{ name, src, close string }{
 		{"wrong name", text("<p>x</div>"), "</div>"},
-		{"unclosed in mj-text", text("<p>x"), "</mj-text>"},
+		{"unclosed in div", text("<p>x"), "</div>"},
 		{"prefix differs", text("<o:p>x</p>"), "</p>"},
 		{"wrong mj close", body("<mj-section><mj-column></mj-section>"), "</mj-section>"},
 	}
@@ -110,6 +111,115 @@ func TestOpaqueMjRaw(t *testing.T) {
 	// No close tag: unexpected-eof at the mj-raw start tag.
 	checkErr(t, "unclosed mj-raw", parseErr(t, "<mjml><mj-body><mj-raw><p>", ParseOptions{}),
 		ErrUnexpectedEOF, Origin{}, Span{15, 22})
+}
+
+// TestOpaqueEndingTags checks R11 (B26): the content of the other ending
+// tags is opaque too.
+func TestOpaqueEndingTags(t *testing.T) {
+	col := func(s string) string { return body("<mj-section><mj-column>" + s + "</mj-column></mj-section>") }
+	wrap := map[string][2]string{
+		TagMjText:          {"", ""},
+		TagMjButton:        {"", ""},
+		TagMjTable:         {"", ""},
+		TagMjNavbarLink:    {"<mj-navbar>", "</mj-navbar>"},
+		TagMjSocialElement: {"<mj-social>", "</mj-social>"},
+		TagMjAccordionText: {"<mj-accordion><mj-accordion-element>", "</mj-accordion-element></mj-accordion>"},
+	}
+	children := func(m *Mjml) []Child {
+		var found []Child
+		var walk func(cs []Child)
+		walk = func(cs []Child) {
+			for _, c := range cs {
+				switch e := c.(type) {
+				case *MjText:
+					found = e.Children
+				case *MjButton:
+					found = e.Children
+				case *MjTable:
+					found = e.Children
+				case *MjNavbarLink:
+					found = e.Children
+				case *MjSocialElement:
+					found = e.Children
+				case *MjAccordionText:
+					found = e.Children
+				case *MjSection:
+					walk(e.Children)
+				case *MjColumn:
+					walk(e.Children)
+				case *MjNavbar:
+					walk(e.Children)
+				case *MjSocial:
+					walk(e.Children)
+				case *MjAccordion:
+					walk(e.Children)
+				case *MjAccordionElement:
+					walk(e.children())
+				}
+			}
+		}
+		walk(m.Body.Children)
+		return found
+	}
+	cases := []struct{ name, content, text string }{
+		{"empty", "", ""},
+		{"blank", "\n   \n", ""},
+		{"whitespace stays", "\n  <p>x</p>\n", "\n  <p>x</p>\n"},
+		{"misnested", "<b><i>x</b></i>", "<b><i>x</b></i>"},
+		{"unbalanced", "<!--[if mso]><table><tr><td><![endif]-->", "<!--[if mso]><table><tr><td><![endif]-->"},
+		{"lt in text", "a < b", "a < b"},
+		{"mj elements", "<mj-image /><mj-include path=\"x\" />", "<mj-image /><mj-include path=\"x\" />"},
+		{"stray void close", "a</br>b</img>", "a</br>b</img>"},
+	}
+	for tag, w := range wrap {
+		for _, c := range cases {
+			src := col(w[0] + "<" + tag + ">" + c.content + "</" + tag + ">" + w[1])
+			m, warns, err := Parse(src, ParseOptions{Loader: mapLoader{}})
+			if err != nil {
+				t.Errorf("%s %s: %v", tag, c.name, err)
+				continue
+			}
+			if len(warns) != 0 {
+				t.Errorf("%s %s: warnings %v", tag, c.name, warns)
+			}
+			got := children(m)
+			switch {
+			case c.text == "" && len(got) != 0:
+				t.Errorf("%s %s: got %d children, want none", tag, c.name, len(got))
+			case c.text != "" && (len(got) != 1 || got[0].(*Text).Content != c.text):
+				t.Errorf("%s %s: got %#v, want one text %q", tag, c.name, got, c.text)
+			}
+		}
+		// The close tag is the literal </name, so </NAME> is text and the
+		// input ends inside the element.
+		src := col(w[0] + "<" + tag + ">x</" + strings.ToUpper(tag) + ">" + w[1])
+		if e := parseErr(t, src, ParseOptions{}); e == nil || e.Kind != ErrUnexpectedEOF {
+			t.Errorf("%s uppercase close: got %v, want unexpected-eof", tag, e)
+		}
+	}
+	// The issue repro: a ghost table split across two mj-text.
+	html := render(t, col(`<mj-text><!--[if mso]><table><tr><td><![endif]-->a</mj-text>
+<mj-text>b<!--[if mso]></td></tr></table><![endif]--></mj-text>`), testRenderOpts)
+	i := strings.Index(html, "<!--[if mso]><table><tr><td><![endif]-->a")
+	j := strings.Index(html, "b<!--[if mso]></td></tr></table><![endif]-->")
+	if i < 0 || j < i {
+		t.Errorf("want both halves of the ghost table in order; got positions %d %d", i, j)
+	}
+	// DisableComments does not remove comments in an ending tag.
+	opts := testRenderOpts
+	opts.DisableComments = true
+	if html := render(t, col("<mj-text><!-- keep --></mj-text>"), opts); !strings.Contains(html, "<!-- keep -->") {
+		t.Error("a comment in mj-text must stay with DisableComments")
+	}
+	// mj-attributes and mj-class still apply to the tag's own attributes.
+	html = render(t, `<mjml><mj-head><mj-attributes><mj-class name="c" color="#123456" /></mj-attributes></mj-head>`+
+		`<mj-body><mj-section><mj-column><mj-text mj-class="c">x</mj-text></mj-column></mj-section></mj-body></mjml>`, testRenderOpts)
+	if !strings.Contains(html, "color:#123456") {
+		t.Error("mj-class must apply to mj-text")
+	}
+	// No close tag: unexpected-eof at the start tag.
+	checkErr(t, "unclosed mj-text", parseErr(t, "<mjml><mj-body><mj-text><p>", ParseOptions{}),
+		ErrUnexpectedEOF, Origin{}, Span{15, 23})
 }
 
 func TestWrapperRawChildren(t *testing.T) {

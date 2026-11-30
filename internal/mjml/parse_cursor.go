@@ -13,6 +13,14 @@ const (
 	DefaultMaxIncludeBytes = 8 << 20
 )
 
+// Caps of MaxElementDepth and MaxIncludeDepth: a larger value uses the cap.
+// They keep the recursion of parsing, rendering and printing far below the
+// goroutine stack limit (see TestDepthCaps).
+const (
+	MaxElementDepthCap = 1000
+	MaxIncludeDepthCap = 100
+)
+
 // token is the cursor's token (MrmlToken). Only the nine kinds mrml accepts
 // reach the parsers: ElementStart, Attribute, ElementEndOpen,
 // ElementEndEmpty, ElementClose, Text, Comment, CondCommentStart,
@@ -22,7 +30,6 @@ type token struct {
 	span      Span // raw span in the tokenized string
 	prefix    string
 	local     string
-	localSpan Span
 	value     Opt[string] // attribute value
 	valueSpan Span
 	text      string // Text content; Comment inner text; conditional marker
@@ -155,17 +162,19 @@ func (c *cursor) enterNested() error {
 
 func (c *cursor) leaveNested() { c.elementDepth-- }
 
-// newChild creates the cursor of an included file. wrapped is the wrapped
-// content, offset the length of the wrapper's start tag and closeLen the
-// length of its close tag.
-func (c *cursor) newChild(path, wrapped string, offset, closeLen int) (*cursor, error) {
+// newChild creates the cursor of an included file. tag is the raw span of
+// the mj-include start tag in c, wrapped the wrapped content, offset the
+// length of the wrapper's start tag and closeLen the length of its close
+// tag.
+func (c *cursor) newChild(tag Span, path, wrapped string, offset, closeLen int) (*cursor, error) {
 	depth := c.includeDepth + 1
 	origin := Origin{Include: true, Path: path}
-	// The span of these errors is the start of the included file.
 	if depth > c.st.maxIncludeDepth {
-		return nil, &Error{Kind: ErrDepthLimit, Origin: origin, Span: &Span{}}
+		// at the mj-include tag that goes too deep, in the including file
+		return nil, c.errAt(ErrDepthLimit, tag)
 	}
 	if tooLarge(wrapped) {
+		// at the start of the included file
 		return nil, &Error{Kind: ErrSizeLimit, Origin: origin, Span: &Span{}}
 	}
 	return &cursor{
@@ -221,16 +230,20 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 	case htmltok.ElementClose:
 		local := c.src[t.Local.Start:t.Local.End]
 		if !IsVoidElement(local) {
-			// The close tag must name the innermost open element. Void
-			// close tags keep the B4 rule and are not checked.
+			// The close tag must name the innermost open element, ignoring
+			// ASCII case as HTML does. Void close tags keep the B4 rule and
+			// are not checked.
 			if n := len(st.open); n > 0 {
-				if c.rawQualifiedName(t) != st.open[n-1].name {
+				name := c.rawQualifiedName(t)
+				if !equalFoldASCII(name, st.open[n-1].name) {
 					if c.offset > 0 && t.Span.End == len(c.src) {
 						// The close tag of the include wrapper: the
 						// included file ends with an element open.
 						return false, c.eof()
 					}
-					return false, c.errAt(ErrUnexpectedToken, Span{t.Span.Start, t.Span.End})
+					e := c.errAt(ErrUnexpectedToken, Span{t.Span.Start, t.Span.End})
+					e.Expected, e.Found = st.open[n-1].name, name
+					return false, e
 				}
 				st.open = st.open[:n-1]
 			}
@@ -253,6 +266,28 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 		}
 	}
 	return false, nil
+}
+
+// equalFoldASCII reports whether a and b are equal when ASCII letters are
+// compared without case (Rust's eq_ignore_ascii_case). Other bytes must
+// match exactly.
+func equalFoldASCII(a, b string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := 0; i < len(a); i++ {
+		if lowerASCII(a[i]) != lowerASCII(b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func lowerASCII(b byte) byte {
+	if 'A' <= b && b <= 'Z' {
+		return b + 'a' - 'A'
+	}
+	return b
 }
 
 // rawQualifiedName is "prefix:local" or "local" of an element token.
@@ -291,11 +326,9 @@ func (c *cursor) readNextToken() (token, bool, error) {
 		case htmltok.ElementStart, htmltok.ElementClose:
 			t.prefix = c.src[raw.Prefix.Start:raw.Prefix.End]
 			t.local = c.src[raw.Local.Start:raw.Local.End]
-			t.localSpan = Span{raw.Local.Start, raw.Local.End}
 		case htmltok.Attribute:
 			t.prefix = c.src[raw.Prefix.Start:raw.Prefix.End]
 			t.local = c.src[raw.Local.Start:raw.Local.End]
-			t.localSpan = Span{raw.Local.Start, raw.Local.End}
 			if raw.HasValue {
 				t.value = Some(c.src[raw.Value.Start:raw.Value.End])
 				t.valueSpan = Span{raw.Value.Start, raw.Value.End}

@@ -3,9 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          before 
-          <!-- text comment -->
-           after
+          before <!-- text comment --> after
         </mj-text>
       </mj-column>
     </mj-section>

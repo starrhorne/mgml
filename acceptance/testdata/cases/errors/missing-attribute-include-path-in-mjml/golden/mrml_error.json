@@ -5,13 +5,13 @@
     "include": false
   },
   "span": [
-    10,
+    9,
     20
   ],
   "attribute": "path",
   "include_type": null,
   "path": null,
   "reason": null,
-  "message": "missing attribute \"path\" in element in root template at position 10:20",
+  "message": "missing attribute \"path\" in element in root template at position 9:20",
   "source": null
 }

@@ -2,7 +2,7 @@
   <mj-body>
     <mj-section>
       <mj-column>
-        <mj-text><o:p>x</p></mj-text>
+        <div><o:p>x</p></div>
       </mj-column>
     </mj-section>
   </mj-body>

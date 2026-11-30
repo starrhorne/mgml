@@ -23,7 +23,7 @@
     "path": "other:text.mjml",
     "reason": "no-matching-loader",
     "span": [
-      63,
+      62,
       73
     ]
   }

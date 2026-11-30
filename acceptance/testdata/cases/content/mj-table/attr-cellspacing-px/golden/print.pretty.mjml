@@ -3,11 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-table cellspacing="2px">
-          <tr>
-            <td>
-              1
-            </td>
-          </tr>
+          <tr><td>1</td></tr>
         </mj-table>
       </mj-column>
     </mj-section>

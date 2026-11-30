@@ -1,0 +1,8 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-include path="p1.mjml" />
+    </mj-attributes>
+  </mj-head>
+  <mj-body></mj-body>
+</mjml>

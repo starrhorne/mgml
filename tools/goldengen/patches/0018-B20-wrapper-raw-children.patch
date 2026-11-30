@@ -1,16 +1,47 @@
 diff --git a/packages/mrml-core/src/mj_wrapper/render.rs b/packages/mrml-core/src/mj_wrapper/render.rs
-index 76b9dff..89a8ba0 100644
+index 76b9dff..7e417ac 100644
 --- a/packages/mrml-core/src/mj_wrapper/render.rs
 +++ b/packages/mrml-core/src/mj_wrapper/render.rs
-@@ -36,7 +36,11 @@ impl<'root> SectionLikeRender<'root> for Renderer<'root, MjWrapper, ()> {
+@@ -30,14 +30,32 @@ impl<'root> SectionLikeRender<'root> for Renderer<'root, MjWrapper, ()> {
+         let raw_siblings = self.get_raw_siblings();
+         let current_width = self.current_width();
+         let container_width = self.container_width.as_ref().map(|v| v.to_string());
++        // The Outlook-only comment is closed around each run of raw
++        // children, so that every client shows them. `open` tells whether it
++        // is open.
++        let mut open = true;
+         for child in self.children().iter() {
++            if matches!(child, crate::mj_body::MjBodyChild::Comment(_))
++                && self.context().options.disable_comments
++            {
++                // renders nothing
++                continue;
++            }
+             let mut renderer = child.renderer(self.context());
+             renderer.set_siblings(siblings);
              renderer.set_raw_siblings(raw_siblings);
              renderer.set_container_width(current_width);
              if child.is_raw() {
-+                // Close the Outlook-only comment, so that every client shows
-+                // the raw child.
-+                cursor.buffer.end_conditional_tag();
++                if open {
++                    cursor.buffer.end_conditional_tag();
++                    open = false;
++                }
                  renderer.render(cursor)?;
-+                cursor.buffer.start_conditional_tag();
              } else {
++                if !open {
++                    cursor.buffer.start_conditional_tag();
++                    open = true;
++                }
                  let td = renderer
                      .set_style("td-outlook", Tag::td())
+                     .maybe_add_attribute("align", renderer.attribute("align"))
+@@ -52,6 +70,9 @@ impl<'root> SectionLikeRender<'root> for Renderer<'root, MjWrapper, ()> {
+                 tr.render_close(&mut cursor.buffer);
+             }
+         }
++        if !open {
++            cursor.buffer.start_conditional_tag();
++        }
+         Ok(())
+     }
+ }

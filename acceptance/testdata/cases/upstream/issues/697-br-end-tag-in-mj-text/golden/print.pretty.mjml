@@ -3,14 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-text>
-          <p>
-            Saludos,
-            <br />
-            <br />
-            <strong>
-              Equipo
-            </strong>
-          </p>
+          <p>Saludos,<br></br><strong>Equipo</strong></p>
         </mj-text>
       </mj-column>
     </mj-section>

@@ -7,7 +7,9 @@ import "github.com/starrhorne/mgml/internal/jsonx"
 // whitespace in it stays, DisableComments does not remove comments in it,
 // its HTML does not count toward the element depth limit and gives no
 // warnings, and an HTML element may be opened in one mj-raw and closed in
-// a later one. FromJSON still accepts element children.
+// a later one. FromJSON still accepts element children. The other ending
+// tags use opaqueChildren (R11), which also drops content that is only
+// whitespace.
 func parseMjRaw(c *cursor, tag token) (*MjRaw, error) {
 	e := &MjRaw{}
 	err := parseWithChildren(c,

@@ -13,8 +13,8 @@ func tooLarge(src string) bool { return uint64(len(src)) > math.MaxUint32 }
 // ParseOptions are the options of Parse.
 type ParseOptions struct {
 	Loader          Loader // never nil (the root package passes a noop loader)
-	MaxElementDepth int    // <= 0: DefaultMaxElementDepth
-	MaxIncludeDepth int    // <= 0: DefaultMaxIncludeDepth
+	MaxElementDepth int    // <= 0: DefaultMaxElementDepth; at most MaxElementDepthCap
+	MaxIncludeDepth int    // <= 0: DefaultMaxIncludeDepth; at most MaxIncludeDepthCap
 	MaxIncludeBytes int    // <= 0: DefaultMaxIncludeBytes
 }
 
@@ -25,8 +25,8 @@ func Parse(src string, opts ParseOptions) (*Mjml, []Warning, error) {
 	}
 	st := &parseState{
 		loader:          opts.Loader,
-		maxElementDepth: orDefault(opts.MaxElementDepth, DefaultMaxElementDepth),
-		maxIncludeDepth: orDefault(opts.MaxIncludeDepth, DefaultMaxIncludeDepth),
+		maxElementDepth: min(orDefault(opts.MaxElementDepth, DefaultMaxElementDepth), MaxElementDepthCap),
+		maxIncludeDepth: min(orDefault(opts.MaxIncludeDepth, DefaultMaxIncludeDepth), MaxIncludeDepthCap),
 		maxIncludeBytes: orDefault(opts.MaxIncludeBytes, DefaultMaxIncludeBytes),
 	}
 	c := newCursor(src, st)

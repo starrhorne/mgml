@@ -208,7 +208,8 @@ type MjPreview struct {
 	One bool
 }
 
-// MjRaw has raw children; used in head and body.
+// MjRaw has raw children; used in head and body. Parse gives it one *Text
+// (its opaque content) or none; FromJSON may give any raw children.
 type MjRaw struct{ Children []Child }
 
 // ---- body ----
@@ -219,9 +220,9 @@ type MjWrapper struct{ Element } // body children
 type MjColumn struct{ Element }  // body children
 type MjGroup struct{ Element }   // body children
 type MjHero struct{ Element }    // body children
-type MjButton struct{ Element }  // body children (not raw children)
-type MjTable struct{ Element }   // body children
-type MjText struct{ Element }    // raw children
+type MjButton struct{ Element }  // body children; Parse gives one *Text (opaque) or none
+type MjTable struct{ Element }   // body children; Parse gives one *Text (opaque) or none
+type MjText struct{ Element }    // raw children; Parse gives one *Text (opaque) or none
 type MjImage struct{ Leaf }
 type MjDivider struct{ Leaf }
 type MjSpacer struct{ Leaf }
@@ -236,13 +237,13 @@ type MjAccordionElement struct {
 }
 
 type MjAccordionTitle struct{ Element } // children: *Text only
-type MjAccordionText struct{ Element }  // raw children
+type MjAccordionText struct{ Element }  // raw children; Parse gives one *Text (opaque) or none
 type MjCarousel struct{ Element }       // children: *Comment, *MjCarouselImage
 type MjCarouselImage struct{ Leaf }
 type MjNavbar struct{ Element }        // children: *Comment, *MjNavbarLink
-type MjNavbarLink struct{ Element }    // raw children
+type MjNavbarLink struct{ Element }    // raw children; Parse gives one *Text (opaque) or none
 type MjSocial struct{ Element }        // children: *Comment, *MjSocialElement
-type MjSocialElement struct{ Element } // raw children
+type MjSocialElement struct{ Element } // raw children; Parse gives one *Text (opaque) or none
 
 // ---- includes ----
 
@@ -286,9 +287,18 @@ type Comment struct{ Content string }            // text between <!-- and -->
 type Text struct{ Content string }               // verbatim, never decoded or escaped
 type ConditionalComment struct{ Content string } // the marker only, e.g. "<!--[if mso]>"
 
-// IsVoidElement: area base br col embed hr img input link meta param source track wbr.
+// IsVoidElement: area base br col embed hr img input link meta param source
+// track wbr, ignoring ASCII case as HTML does ("BR" is void).
 func IsVoidElement(local string) bool {
-	switch local {
+	const maxLen = len("source")
+	if len(local) > maxLen {
+		return false
+	}
+	var buf [maxLen]byte
+	for i := 0; i < len(local); i++ {
+		buf[i] = lowerASCII(local[i])
+	}
+	switch string(buf[:len(local)]) {
 	case "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr":
 		return true
 	}

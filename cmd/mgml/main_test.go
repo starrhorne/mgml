@@ -82,7 +82,7 @@ func TestValidateWarningsAndErrors(t *testing.T) {
 	if code != 0 || out != "" {
 		t.Fatalf("validate: code %d, stdout %q", code, out)
 	}
-	if want := "mgml: warning: duplicate-attribute in root template at 87:102\n"; errOut != want {
+	if want := "mgml: warning: duplicate-attribute in root template at 5:34\n"; errOut != want {
 		t.Fatalf("validate stderr = %q, want %q", errOut, want)
 	}
 
@@ -122,7 +122,7 @@ func TestIncludes(t *testing.T) {
 }
 
 func TestRenderFlags(t *testing.T) {
-	tmpl := `<mjml><mj-body><mj-section><mj-column><mj-text font-family="Inter, Lato">x<!-- note --></mj-text></mj-column></mj-section></mj-body></mjml>`
+	tmpl := `<mjml><mj-body><mj-section><mj-column><!-- note --><mj-text font-family="Inter, Lato">x</mj-text></mj-column></mj-section></mj-body></mjml>`
 
 	_, out, _ := runCLI(t, tmpl, "render")
 	if !strings.Contains(out, "<!-- note -->") || !strings.Contains(out, "family=Lato") {
@@ -217,5 +217,44 @@ func TestRenderInlineStyle(t *testing.T) {
 	code, out, errOut = runCLI(t, big, "render")
 	if code != 1 || out != "" || !strings.Contains(errOut, "CSS inlining failed") {
 		t.Errorf("too large: code %d, %d bytes out, stderr %.200q", code, len(out), errOut)
+	}
+}
+
+// TestPositions checks that errors and warnings give line:column, in the
+// root template or in the include they are in.
+func TestPositions(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, content string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("bad.mjml", "<mj-section>\n  <mj-column>\n    <section><b>é</i></section>\n  </mj-column>\n</mj-section>")
+	write("warn.mjml", "<mj-section>\n  <mj-column>\n    <mj-text color=\"red\" color=\"blue\">x</mj-text>\n  </mj-column>\n</mj-section>")
+	body := func(s string) string { return "<mjml>\n  <mj-body>\n" + s + "\n  </mj-body>\n</mjml>" }
+	for _, tc := range []struct {
+		name, src, want string
+		code            int
+	}{
+		{"eof", "<mjml>\n  <mj-body>", "mgml: unexpected-eof in root template at 2:3\n", 1},
+		{"wrong close tag", body("    <section>\t<b>x</i></section>"),
+			"mgml: unexpected-token in root template at 3:19: </i> does not close <b>\n", 1},
+		{"missing attribute", body("    <mj-include />"),
+			"mgml: missing-attribute \"path\" in root template at 3:5\n", 1},
+		// Column 18 (byte 19 of the line): the é before </i> is one column.
+		{"error in an include", body(`    <mj-include path="bad.mjml" />`),
+			"mgml: unexpected-token in include \"bad.mjml\" at 3:18: </i> does not close <b>\n", 1},
+		{"warning in an include", body(`    <mj-include path="warn.mjml" />`),
+			"mgml: warning: duplicate-attribute in include \"warn.mjml\" at 3:26\n", 0},
+		{"include not found", body(`    <mj-include path="nope.mjml" />`),
+			"mgml: include-load in root template at 3:5: cannot load include \"nope.mjml\": not-found: ", 1},
+	} {
+		code, _, errOut := runCLI(t, tc.src, "validate", "--include-root", dir)
+		// The last message ends with the loader's cause, which names the
+		// temporary directory.
+		if code != tc.code || !strings.HasPrefix(errOut, tc.want) || !strings.HasSuffix(tc.want, ": ") && errOut != tc.want {
+			t.Errorf("%s: code %d, stderr %q; want code %d, %q", tc.name, code, errOut, tc.code, tc.want)
+		}
 	}
 }

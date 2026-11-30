@@ -62,13 +62,16 @@ func TestElementDepthLimit(t *testing.T) {
 	}
 	checkErr(t, "limit 3", parseErr(t, body(divs(2)), ParseOptions{MaxElementDepth: 3}),
 		ErrDepthLimit, Origin{}, Span{20, 24})
-	// mj-raw content is opaque and does not count (M1).
+	// mj-raw and mj-text content is opaque and does not count (M1, R11).
 	if e := parseErr(t, body("<mj-raw>"+strings.Repeat("<div>", 500)+"</mj-raw>"), ParseOptions{}); e != nil {
 		t.Errorf("500 div in mj-raw: %v", e)
 	}
+	if e := parseErr(t, body("<mj-text>"+strings.Repeat("<div>", 500)+"</mj-text>"), ParseOptions{}); e != nil {
+		t.Errorf("500 div in mj-text: %v", e)
+	}
 	// The depth is shared along an include chain.
 	inc := body(divs(30)[:30*5] + `<mj-include path="a" />` + divs(30)[30*5:])
-	files := mapLoader{"a": "<mj-text>" + divs(40) + "</mj-text>"}
+	files := mapLoader{"a": "<mj-column>" + divs(40) + "</mj-column>"}
 	e := parseErr(t, inc, ParseOptions{Loader: files})
 	if e == nil || e.Kind != ErrDepthLimit || e.Origin != (Origin{Include: true, Path: "a"}) {
 		t.Errorf("across an include: got %v, want depth-limit in include a", e)
@@ -89,10 +92,15 @@ func TestIncludeLimits(t *testing.T) {
 	if e := parseErr(t, root, ParseOptions{Loader: chain(8)}); e != nil {
 		t.Errorf("chain of 8: %v", e)
 	}
+	// The error is at the mj-include tag that goes too deep, in the file
+	// that holds it (R5): `<mj-include` after `<mj-section><mj-column>`.
+	tag := Span{len("<mj-section><mj-column>"), len("<mj-section><mj-column><mj-include")}
 	checkErr(t, "chain of 9", parseErr(t, root, ParseOptions{Loader: chain(9)}),
-		ErrDepthLimit, Origin{Include: true, Path: "a8"}, Span{})
+		ErrDepthLimit, Origin{Include: true, Path: "a7"}, tag)
 	checkErr(t, "chain of 3, limit 2", parseErr(t, root, ParseOptions{Loader: chain(3), MaxIncludeDepth: 2}),
-		ErrDepthLimit, Origin{Include: true, Path: "a2"}, Span{})
+		ErrDepthLimit, Origin{Include: true, Path: "a1"}, tag)
+	checkErr(t, "chain of 2, limit 1", parseErr(t, root, ParseOptions{Loader: chain(2), MaxIncludeDepth: 1}),
+		ErrDepthLimit, Origin{Include: true, Path: "a0"}, tag)
 
 	// Each load counts toward MaxIncludeBytes, repeats included.
 	part := `<mj-text>0123456789</mj-text>` // 29 bytes
@@ -103,7 +111,7 @@ func TestIncludeLimits(t *testing.T) {
 	}
 	third := len("<mjml><mj-body>") + 2*len(`<mj-include path="p" />`)
 	checkErr(t, "3 loads over the limit", parseErr(t, three, ParseOptions{Loader: files, MaxIncludeBytes: 3*len(part) - 1}),
-		ErrSizeLimit, Origin{}, Span{third + 1, third + len("<mj-include")}) // the tag name, as for include-load
+		ErrSizeLimit, Origin{}, Span{third, third + len("<mj-include")}) // the start tag, as for include-load
 }
 
 func TestOutputLimit(t *testing.T) {

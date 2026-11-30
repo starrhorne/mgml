@@ -6,13 +6,13 @@
     "path": "outer.mjml"
   },
   "span": [
-    24,
+    23,
     34
   ],
   "attribute": null,
   "include_type": null,
   "path": "missing.mjml",
   "reason": "not-found",
-  "message": "unable to load included template in template from \"outer.mjml\" at position 24:34",
+  "message": "unable to load included template in template from \"outer.mjml\" at position 23:34",
   "source": "missing.mjml entity not found"
 }
