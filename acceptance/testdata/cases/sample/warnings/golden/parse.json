@@ -23,6 +23,16 @@
       ]
     },
     {
+      "kind": "unexpected-element",
+      "origin": {
+        "include": false
+      },
+      "span": [
+        19,
+        28
+      ]
+    },
+    {
       "kind": "duplicate-attribute",
       "origin": {
         "include": false

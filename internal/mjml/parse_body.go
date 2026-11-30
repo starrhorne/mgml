@@ -1,6 +1,10 @@
 package mjml
 
-import "github.com/starrhorne/mgml/internal/htmltok"
+import (
+	"strings"
+
+	"github.com/starrhorne/mgml/internal/htmltok"
+)
 
 // parseBodyChildren is ParseChildren<Vec<MjBodyChild>> (parser.md 5.5).
 // End of input ends the loop; the caller's assertElementClose then fails.
@@ -49,6 +53,11 @@ func parseBodyChild(c *cursor, tag token) (Child, error) {
 	}
 	if f, ok := bodyParsers[tag.local]; ok {
 		return f(c, tag)
+	}
+	if strings.HasPrefix(tag.local, "mj-") {
+		// An unknown mj-* element (a typing error such as mj-buton) is
+		// still a raw node, but gets a warning (S5).
+		c.warn(WarnUnexpectedElement, tag.span)
 	}
 	return parseBodyNode(c, tag, tag.local)
 }
