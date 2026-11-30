@@ -7,15 +7,18 @@ historical.
 
 ## Result
 
-- `go test . -run TestAcceptance` passes all 1,632 corpus cases, every op,
-  byte for byte. `tools/acc.sh "" -q` prints `1632/1632`.
+- `go test . -run TestAcceptance` passes all 1,648 corpus cases, every op,
+  byte for byte. `tools/acc.sh "" -q` prints `1648/1648`. The reference has
+  patches B18 to B22 for the fixes from the mgml spike
+  (`acceptance/README.md`, "mrml bugs fixed in the reference").
 - `go vet ./...` and `gofmt -l .` are clean. One dependency:
   `github.com/customerio/go-juicer` (CSS inlining, see below), which brings
   `github.com/andybalholm/cascadia` and `golang.org/x/net`. Go 1.26 or later
   (go-juicer needs it).
 - The public API (`Parse`, `FromJSON`, `Render`, `JSON`, `PrintDense`,
   `PrintPretty`, `Title`, `Preview`, the loaders) is fuzzed (`fuzz_test.go`)
-  and returns errors instead of panicking.
+  and returns errors instead of panicking. `Parse`, `FromJSON` and `Render`
+  also recover from a panic and return an error that wraps `ErrPanic`.
 
 ## Layout
 
