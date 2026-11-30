@@ -72,9 +72,7 @@ func (r *mjTextRenderer) renderContent(c *renderCursor) {
 		maybeStyle("color", r.attr("color")).
 		maybeStyle("height", r.attr("height"))
 	root.open(c.buf)
-	for _, ch := range r.e.Children {
-		ch.newRenderer(r.ctx).render(c)
-	}
+	renderChildren(r.ctx, c, r.e.Children)
 	root.close(c.buf)
 }
 

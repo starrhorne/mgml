@@ -91,9 +91,7 @@ func (r *mjAccordionTextRenderer) render(c *renderCursor) {
 		td.maybeStyle(s.k, r.attr(s.v))
 	}
 	td.open(c.buf)
-	for _, ch := range r.e.Children {
-		ch.newRenderer(r.ctx).render(c)
-	}
+	renderChildren(r.ctx, c, r.e.Children)
 	td.close(c.buf)
 	tr.close(c.buf)
 	tbody.close(c.buf)

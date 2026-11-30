@@ -1,5 +1,7 @@
 package mjml
 
+import "strings"
+
 // ---- Node ----
 
 type nodeRenderer struct {
@@ -22,7 +24,7 @@ func (r *nodeRenderer) render(c *renderCursor) {
 		c.buf.pushOptAttr(a.Name, a.Value)
 	}
 	if len(e.Children) == 0 {
-		if IsVoidElement(e.Tag) || containsByte(e.Tag, ':') {
+		if IsVoidElement(e.Tag) || strings.IndexByte(e.Tag, ':') >= 0 {
 			c.buf.closedTag()
 		} else {
 			c.buf.closeTag()
@@ -31,21 +33,8 @@ func (r *nodeRenderer) render(c *renderCursor) {
 		return
 	}
 	c.buf.closeTag()
-	for i, ch := range e.Children {
-		cr := ch.newRenderer(r.ctx)
-		cr.setIndex(i)
-		cr.render(c)
-	}
+	renderChildrenIndexed(r.ctx, c, e.Children)
 	c.buf.endTag(e.Tag)
-}
-
-func containsByte(s string, b byte) bool {
-	for i := 0; i < len(s); i++ {
-		if s[i] == b {
-			return true
-		}
-	}
-	return false
 }
 
 // ---- Comment ----

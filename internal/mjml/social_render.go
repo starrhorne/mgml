@@ -192,13 +192,6 @@ func (r *mjSocialElementRenderer) backgroundColor() Opt[string] {
 	return Opt[string]{}
 }
 
-func sizeString(s Opt[units.Size]) Opt[string] {
-	if s.OK {
-		return Some(s.V.String())
-	}
-	return Opt[string]{}
-}
-
 func (r *mjSocialElementRenderer) iconSrc() Opt[string] {
 	if v := r.attr("src"); v.OK {
 		return v
@@ -238,14 +231,14 @@ func (r *mjSocialElementRenderer) renderIcon(c *renderCursor, href Opt[string]) 
 	table := tagTablePresentation().
 		maybeStyle("background", r.backgroundColor()).
 		maybeStyle("border-radius", r.attr("border-radius")).
-		maybeStyle("width", sizeString(iconSize))
+		maybeStyle("width", optString(iconSize))
 	tbody, tr := tagTbody(), tagTr()
 	td := tagTd().
 		maybeStyle("padding", r.attr("icon-padding")).
 		addStyle("font-size", "0").
-		maybeStyle("height", sizeString(iconHeight)).
+		maybeStyle("height", optString(iconHeight)).
 		addStyle("vertical-align", "middle").
-		maybeStyle("width", sizeString(iconSize))
+		maybeStyle("width", optString(iconSize))
 	a := r.link(href)
 	img := newTag("img").
 		maybeStyle("border", r.attr("border")).
@@ -294,9 +287,7 @@ func (r *mjSocialElementRenderer) renderText(c *renderCursor, href Opt[string]) 
 		maybeStyle("text-decoration", r.attr("text-decoration"))
 	td.open(c.buf)
 	w.open(c.buf)
-	for _, ch := range r.e.Children {
-		ch.newRenderer(r.ctx).render(c)
-	}
+	renderChildren(r.ctx, c, r.e.Children)
 	w.close(c.buf)
 	td.close(c.buf)
 }

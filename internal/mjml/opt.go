@@ -1,5 +1,7 @@
 package mjml
 
+import "fmt"
+
 // Opt is Rust's Option<T>.
 type Opt[T any] struct {
 	V  T
@@ -18,4 +20,12 @@ func (o Opt[T]) Or(def T) T {
 		return o.V
 	}
 	return def
+}
+
+// optString maps a present value to its String form.
+func optString[T fmt.Stringer](o Opt[T]) Opt[string] {
+	if !o.OK {
+		return Opt[string]{}
+	}
+	return Some(o.V.String())
 }

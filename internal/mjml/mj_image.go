@@ -84,13 +84,6 @@ func (r *mjImageRenderer) contentWidth() Opt[units.Pixel] {
 	return r.boxWidth()
 }
 
-func pixelString(p Opt[units.Pixel]) Opt[string] {
-	if !p.OK {
-		return Opt[string]{}
-	}
-	return Some(p.V.String())
-}
-
 func pixelValueString(p Opt[units.Pixel]) Opt[string] {
 	if !p.OK {
 		return Opt[string]{}
@@ -140,7 +133,7 @@ func (r *mjImageRenderer) render(c *renderCursor) {
 	if r.isFullWidth() {
 		table.addStyle("min-width", "100%").
 			addStyle("max-width", "100%").
-			maybeStyle("width", pixelString(r.contentWidth()))
+			maybeStyle("width", optString(r.contentWidth()))
 	}
 	table.addStyle("border-collapse", "collapse").
 		addStyle("border-spacing", "0px").
@@ -148,7 +141,7 @@ func (r *mjImageRenderer) render(c *renderCursor) {
 	tbody, tr := tagTbody(), tagTr()
 	td := tagTd()
 	if !r.isFullWidth() {
-		td.maybeStyle("width", pixelString(r.contentWidth()))
+		td.maybeStyle("width", optString(r.contentWidth()))
 	}
 	td.maybeClass(class)
 	table.open(c.buf)

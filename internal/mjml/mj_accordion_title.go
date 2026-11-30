@@ -85,9 +85,7 @@ func (r *mjAccordionTitleRenderer) renderTitle(c *renderCursor) {
 	}
 	td.maybeClass(r.attr("css-class"))
 	td.open(c.buf)
-	for _, ch := range r.e.Children {
-		ch.newRenderer(r.ctx).render(c)
-	}
+	renderChildren(r.ctx, c, r.e.Children)
 	td.close(c.buf)
 }
 

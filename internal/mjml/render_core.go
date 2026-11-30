@@ -107,8 +107,16 @@ func (e *extras) rawExtraAttribute(key string) Opt[string] {
 	return Opt[string]{}
 }
 
+// renderChildren renders children with no context pushed (the content of
+// mj-text, mj-button and the other ending-tag components).
+func renderChildren(ctx *renderContext, c *renderCursor, children []Child) {
+	for _, ch := range children {
+		ch.newRenderer(ctx).render(c)
+	}
+}
+
 // renderChildrenIndexed renders children with only the index set (Node,
-// mj-text, mj-button, mj-table).
+// mj-table).
 func renderChildrenIndexed(ctx *renderContext, c *renderCursor, children []Child) {
 	for i, ch := range children {
 		r := ch.newRenderer(ctx)

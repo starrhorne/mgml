@@ -92,9 +92,7 @@ func (r *mjNavbarLinkRenderer) renderContent(c *renderCursor) {
 		maybeAttr("target", r.attr("target")).
 		maybeAttr("name", r.attr("name"))
 	a.open(c.buf)
-	for _, ch := range r.e.Children {
-		ch.newRenderer(r.ctx).render(c)
-	}
+	renderChildren(r.ctx, c, r.e.Children)
 	a.close(c.buf)
 }
 

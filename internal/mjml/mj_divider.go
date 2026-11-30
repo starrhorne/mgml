@@ -97,7 +97,7 @@ func (r *mjDividerRenderer) outlookWidth() Opt[units.Pixel] {
 
 func (r *mjDividerRenderer) render(c *renderCursor) {
 	r.setStylePWithoutWidth(newTag("p")).maybeStyle("width", r.attr("width")).text(c.buf, "")
-	ow := pixelString(r.outlookWidth())
+	ow := optString(r.outlookWidth())
 	table := r.setStylePWithoutWidth(tagTablePresentation()).
 		maybeStyle("width", ow).
 		addAttr("align", r.attr("align").Or("center")).

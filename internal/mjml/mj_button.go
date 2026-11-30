@@ -142,9 +142,7 @@ func (r *mjButtonRenderer) render(c *renderCursor) {
 	tr.open(c.buf)
 	td.open(c.buf)
 	link.open(c.buf)
-	for _, ch := range r.e.Children {
-		ch.newRenderer(r.ctx).render(c)
-	}
+	renderChildren(r.ctx, c, r.e.Children)
 	link.close(c.buf)
 	td.close(c.buf)
 	tr.close(c.buf)
