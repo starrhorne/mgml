@@ -251,9 +251,12 @@ func (e *ParseError) Error() string {
 
 func (e *ParseError) Unwrap() error { return e.Err }
 
-// ErrInlineCSS is wrapped by every error returned by Document.Render: the
-// CSS of an inline mj-style could not be applied to the rendered HTML (for
-// example, the HTML is over the inliner's 16 MiB input limit).
+// ErrInlineCSS is wrapped by the error Document.Render returns when the CSS
+// of an inline mj-style could not be applied to the rendered HTML (for
+// example, the HTML is over the inliner's 16 MiB input limit or nested
+// deeper than 1,024 elements). The other errors of Render do not wrap it:
+// ErrOutputTooLarge (returned as it is) and the error after a panic (which
+// wraps ErrPanic).
 var ErrInlineCSS = errors.New("mgml: CSS inlining failed")
 
 // ErrOutputTooLarge is returned by Document.Render when the HTML is larger
