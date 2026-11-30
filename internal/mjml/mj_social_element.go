@@ -27,6 +27,3 @@ func decodeMjSocialElement(v jsonx.Value) (*MjSocialElement, error) {
 }
 
 func (e *MjSocialElement) isRaw() bool { return false }
-
-// newRenderer: not implemented yet (stub).
-func (e *MjSocialElement) newRenderer(ctx *renderContext) renderer { return newStub(ctx) }

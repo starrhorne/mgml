@@ -41,6 +41,3 @@ func decodeMjCarousel(v jsonx.Value) (*MjCarousel, error) {
 }
 
 func (e *MjCarousel) isRaw() bool { return false }
-
-// newRenderer: not implemented yet (stub).
-func (e *MjCarousel) newRenderer(ctx *renderContext) renderer { return newStub(ctx) }
