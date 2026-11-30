@@ -22,9 +22,15 @@ JSON errors belong to `include/` and `json/`.
 - `syntax-second-root`: a second `<mjml>` root is a tokenizer error. README D16
   says multiple roots are accepted with the first winning; that is wrong for this
   build (`mrml::parse` via htmlparser).
-- `unexpected-eof-unbalanced-html-in-mj-raw`: mrml requires balanced HTML in
+- `unexpected-token-unbalanced-html-in-mj-raw`: mrml requires balanced HTML in
   `mj-raw`. The common mjml pattern `<mj-raw><!--[if mso]><table><tr><td><![endif]--></mj-raw>`
-  fails: the open tags consume the following close tags, then the stream ends.
+  fails: the open `<td>` does not accept `</mj-raw>` as its close tag (B18).
+  Stock mrml did not compare close-tag names, so the open tags consumed the
+  following close tags and the stream ended (`unexpected-eof`).
+- `unexpected-token-mismatched-close-tag`, `unexpected-token-close-tag-prefix`,
+  `unexpected-token-unclosed-html-in-mj-text`: a close tag must name the
+  innermost open element (B18). These were accepted or gave `unexpected-eof`
+  before B18.
 - `unexpected-token-conditional-comment-in-body` / `-in-column` / `-in-head`:
   conditional comments are only accepted inside `mj-raw` and ending-tag content
   (mj-text, mj-button content, etc.), not directly in containers.

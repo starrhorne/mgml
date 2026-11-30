@@ -1,0 +1,1 @@
+{"description": "close tag names are checked: </mj-button> does not close mj-text", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [72, 84]}}

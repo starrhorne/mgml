@@ -4,8 +4,8 @@ Parser edge cases that mrml accepts. Rejected inputs live in `errors/`.
 
 ## Surprising mrml behaviour
 
-- `mismatched-close-tag`: close-tag names are never checked. `<mj-text>x</mj-button>`
-  parses as if `</mj-text>` had been written. mjml would reject or repair this.
+- `mismatched-close-tag` moved to `errors/unexpected-token-mismatched-close-tag`:
+  stock mrml never checked close-tag names; the reference now does (B18).
 - `namespaced-element-in-body`: a prefixed element directly in a body container
   (`<o:p>`) becomes a node named `p`; the prefix is lost. In `mj-raw`/`mj-text`
   content (`namespaced-element-in-mj-raw`), nested nodes keep the qualified name
@@ -72,4 +72,5 @@ The goldens now come from mrml plus the patches in `tools/goldengen/patches/`
   dense print round-trips (B3). New `css-class-with-double-quote` for `class`.
 - The mj-carousel comment case under "Not covered here" now renders (B1); see
   `interactive/mj-carousel/comment-child`.
-- `mismatched-close-tag` is unchanged and is README deviation D28 (tokenizer design).
+- `mismatched-close-tag` was README deviation D28 (tokenizer design). It is now
+  an error (B18), in `errors/`.

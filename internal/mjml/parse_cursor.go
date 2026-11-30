@@ -50,6 +50,18 @@ type voidTracker struct {
 	lastStartVoid bool
 	fragment      bool
 	afterRoot     bool
+	// lastStart is the last element start.
+	lastStart openElement
+	// open holds the non-void elements that are open (opened with ">"),
+	// innermost last. A close tag must name the innermost one (M1).
+	open []openElement
+}
+
+// openElement is an element start: its qualified name and the raw span of
+// "<name".
+type openElement struct {
+	name string
+	span Span
 }
 
 type cursor struct {
@@ -156,13 +168,31 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 	switch t.Kind {
 	case htmltok.ElementStart:
 		st.lastStartVoid = IsVoidElement(c.src[t.Local.Start:t.Local.End])
+		st.lastStart = openElement{c.rawQualifiedName(t), Span{t.Span.Start, t.Span.End}}
 	case htmltok.ElementEndOpen:
 		st.depth++
 		if st.lastStartVoid {
 			st.openVoids++
+		} else {
+			st.open = append(st.open, st.lastStart)
 		}
 	case htmltok.ElementClose:
 		local := c.src[t.Local.Start:t.Local.End]
+		if !IsVoidElement(local) {
+			// The close tag must name the innermost open element. Void
+			// close tags keep the B4 rule and are not checked.
+			if n := len(st.open); n > 0 {
+				if c.rawQualifiedName(t) != st.open[n-1].name {
+					if c.offset > 0 && t.Span.End == len(c.src) {
+						// The close tag of the include wrapper: the
+						// included file ends with an element open.
+						return false, c.eof()
+					}
+					return false, c.errAt(ErrUnexpectedToken, Span{t.Span.Start, t.Span.End})
+				}
+				st.open = st.open[:n-1]
+			}
+		}
 		if IsVoidElement(local) && st.openVoids == 0 {
 			if !st.fragment {
 				st.fragment = true
@@ -181,6 +211,15 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 		}
 	}
 	return false, nil
+}
+
+// rawQualifiedName is "prefix:local" or "local" of an element token.
+func (c *cursor) rawQualifiedName(t *htmltok.Token) string {
+	local := c.src[t.Local.Start:t.Local.End]
+	if t.Prefix.Start == t.Prefix.End {
+		return local
+	}
+	return c.src[t.Prefix.Start:t.Prefix.End] + ":" + local
 }
 
 // readNextToken: tokenizer, tracker, conversion, blank text filter.
@@ -293,7 +332,8 @@ func (c *cursor) assertElementEnd() (empty bool, err error) {
 	return false, c.unexpected(t)
 }
 
-// assertElementClose skips blank text and accepts any close tag.
+// assertElementClose skips blank text and accepts a close tag. The tracker
+// has already checked that the close tag names the open element (M1).
 func (c *cursor) assertElementClose() error {
 	for {
 		t, err := c.assertNext()

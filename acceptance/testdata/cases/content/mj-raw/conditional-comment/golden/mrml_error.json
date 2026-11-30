@@ -1,0 +1,17 @@
+{
+  "variant": "UnexpectedToken",
+  "kind": "unexpected-token",
+  "origin": {
+    "include": false
+  },
+  "span": [
+    71,
+    80
+  ],
+  "attribute": null,
+  "include_type": null,
+  "path": null,
+  "reason": null,
+  "message": "unexpected token in root template at position 71:80",
+  "source": null
+}

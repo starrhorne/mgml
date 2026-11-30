@@ -1,0 +1,1 @@
+{"description": "a close tag must give the prefix of its element: </p> does not close <o:p>", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [77, 81]}}

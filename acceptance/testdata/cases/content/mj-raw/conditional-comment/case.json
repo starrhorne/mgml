@@ -1,1 +1,1 @@
-{"description": "conditional comments inside mj-raw"}
+{"description": "conditional comments split across two mj-raw: the <td> opened in the first mj-raw does not accept </mj-raw> as its close tag", "expect": "error", "error": {"kind": "unexpected-token", "origin": {"include": false}, "span": [71, 80]}}
