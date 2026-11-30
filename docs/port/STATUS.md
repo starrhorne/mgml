@@ -7,15 +7,18 @@ historical.
 
 ## Result
 
-- `go test . -run TestAcceptance` passes all 1,632 corpus cases, every op,
-  byte for byte. `tools/acc.sh "" -q` prints `1632/1632`.
+- `go test . -run TestAcceptance` passes all 1,648 corpus cases, every op,
+  byte for byte. `tools/acc.sh "" -q` prints `1648/1648`. The reference has
+  patches B18 to B22 for the fixes from the mgml spike
+  (`acceptance/README.md`, "mrml bugs fixed in the reference").
 - `go vet ./...` and `gofmt -l .` are clean. One dependency:
   `github.com/customerio/go-juicer` (CSS inlining, see below), which brings
   `github.com/andybalholm/cascadia` and `golang.org/x/net`. Go 1.26 or later
   (go-juicer needs it).
 - The public API (`Parse`, `FromJSON`, `Render`, `JSON`, `PrintDense`,
   `PrintPretty`, `Title`, `Preview`, the loaders) is fuzzed (`fuzz_test.go`)
-  and returns errors instead of panicking.
+  and returns errors instead of panicking. `Parse`, `FromJSON` and `Render`
+  also recover from a panic and return an error that wraps `ErrPanic`.
 
 ## Layout
 
@@ -39,18 +42,25 @@ helpers), `render_attr.go` (attribute lookup and typed getters),
 
 ## Limits
 
-- Element nesting: 64 (shared along an include chain); include nesting: 8.
-  Both return `depth-limit`.
+- Element nesting: 64 (shared along an include chain; the opaque content of
+  mj-raw does not count); include nesting: 8. Both return `depth-limit`.
+  `ParseOptions.MaxElementDepth` and `MaxIncludeDepth` change them (zero
+  keeps the defaults).
 - JSON nesting: 128 levels, which bounds the element depth of a document built
   with `FromJSON`, and so the recursion of render, JSON and print.
 - Inputs (root or include) over 4 GiB return `size-limit`.
 - CSS inlining (only for a document with inline mj-style CSS) refuses HTML
   over 16 MiB or nested deeper than 1,024 elements: `Render` returns an error
   wrapping `ErrInlineCSS`.
-- Output size is not limited. Some components are quadratic like mrml's: an
-  mj-carousel with n images emits CSS of size O(n^2) (300 images give about
-  2 MB of HTML). Callers rendering untrusted templates should bound the input
-  size.
+- Includes: the loader may return at most `ParseOptions.MaxIncludeBytes`
+  (default 8 MiB) in one parse, each load counted, so an include fan-out
+  cannot use all the memory. Over it is `size-limit` at the mj-include tag.
+- Output: `Render` returns `ErrOutputTooLarge` for HTML over
+  `RenderOptions.MaxOutputBytes` (default 32 MiB); the render buffer stops
+  growing at the limit. Some components are quadratic like mrml's: an
+  mj-carousel with n images builds CSS of size O(n^2) (300 images give about
+  2 MB of HTML) before it is written, so callers rendering untrusted
+  templates should still bound the input size.
 
 ## Deviations from the plan
 
@@ -105,6 +115,10 @@ cannot test it; the tests are `inline_css_test.go`, `FuzzInlineCSS` and
   printed document that is parsed again keeps its inlining.
 
 ## Known gaps (no corpus case)
+
+- HTML in mj-raw is copied as it is (B19, as in mjml). A self-closing
+  non-void tag there (`<div />`) is not expanded to `<div></div>`, so an
+  HTML5 browser reads it as a start tag. The README says so.
 
 - serde's sequence forms of derived structs (`attributes` as an array for
   `<mjml>` or mj-breakpoint, `{"css":[true]}` for includes) are rejected by

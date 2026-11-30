@@ -1,0 +1,73 @@
+diff --git a/packages/mrml-core/src/prelude/parser/token.rs b/packages/mrml-core/src/prelude/parser/token.rs
+index 1864ca9..f4be730 100644
+--- a/packages/mrml-core/src/prelude/parser/token.rs
++++ b/packages/mrml-core/src/prelude/parser/token.rs
+@@ -238,6 +238,19 @@ pub(crate) struct VoidCloseTracker {
+     fragment: bool,
+     /// In fragment mode: the root element has ended.
+     after_root: bool,
++    /// The qualified name of the last element start.
++    last_start: String,
++    /// The qualified names of the open non-void elements (opened with `>`),
++    /// innermost last. A close tag must name the innermost one.
++    open: Vec<String>,
++}
++
++fn qualified(prefix: &StrSpan<'_>, local: &StrSpan<'_>) -> String {
++    if prefix.is_empty() {
++        local.to_string()
++    } else {
++        format!("{}:{}", prefix, local)
++    }
+ }
+ 
+ /// What [`super::MrmlCursor::track_token`] decided about a token.
+@@ -277,8 +290,9 @@ impl<'a> super::MrmlCursor<'a> {
+             };
+         }
+         match token {
+-            Token::ElementStart { local, .. } => {
++            Token::ElementStart { prefix, local, .. } => {
+                 state.last_start_void = is_void_element(local.as_str());
++                state.last_start = qualified(prefix, local);
+             }
+             Token::ElementEnd {
+                 end: htmlparser::ElementEnd::Open,
+@@ -287,12 +301,36 @@ impl<'a> super::MrmlCursor<'a> {
+                 state.depth += 1;
+                 if state.last_start_void {
+                     state.open_voids += 1;
++                } else {
++                    state.open.push(state.last_start.clone());
+                 }
+             }
+             Token::ElementEnd {
+-                end: htmlparser::ElementEnd::Close(_, local),
++                end: htmlparser::ElementEnd::Close(prefix, local),
+                 span,
+             } => {
++                // The close tag must name the innermost open element. Void
++                // close tags keep the B4 rule and are not checked.
++                if !is_void_element(local.as_str()) {
++                    if let Some(top) = state.open.last() {
++                        if *top != qualified(prefix, local) {
++                            if !matches!(self.origin, super::Origin::Root)
++                                && span.end() == self.source.len()
++                            {
++                                // The close tag of the include wrapper: the
++                                // included file ends with an element open.
++                                return Err(super::Error::EndOfStream {
++                                    origin: self.origin(),
++                                });
++                            }
++                            return Err(super::Error::UnexpectedToken {
++                                origin: self.origin(),
++                                position: Span::from(*span),
++                            });
++                        }
++                        state.open.pop();
++                    }
++                }
+                 if is_void_element(local.as_str()) && state.open_voids == 0 {
+                     // Stray: htmlparser has counted it as closing an element.
+                     if !state.fragment {

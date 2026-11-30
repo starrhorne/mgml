@@ -4,9 +4,7 @@
       <mj-group>
         <mj-column>
           <mj-raw>
-            <p>
-              raw
-            </p>
+            <p>raw</p>
           </mj-raw>
         </mj-column>
         <mj-column>

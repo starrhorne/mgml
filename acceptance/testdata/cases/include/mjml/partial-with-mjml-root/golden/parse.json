@@ -12,6 +12,17 @@
         0,
         5
       ]
+    },
+    {
+      "kind": "unexpected-element",
+      "origin": {
+        "include": true,
+        "path": "page.mjml"
+      },
+      "span": [
+        6,
+        14
+      ]
     }
   ],
   "roundtrip": {

@@ -14,18 +14,15 @@ const (
 //	loader failure -> include-load at span (Err = the loader's error)
 //	include depth > 8 -> depth-limit, origin = the include being opened
 func (c *cursor) loadInclude(path string, span Span, wrapper string) (*cursor, error) {
-	content, err := c.st.loader.Resolve(path)
+	content, err := c.resolve(path, span)
 	if err != nil {
-		e := c.errAt(ErrIncludeLoad, span)
-		e.Err = err
-		e.IncludePath = path
-		return nil, e
+		return nil, err
 	}
 	open, close := fragmentOpen, fragmentClose
 	if wrapper == TagMjml {
 		open, close = mjmlOpen, mjmlClose
 	}
-	sub, err := c.newChild(path, open+content+close, len(open))
+	sub, err := c.newChild(path, open+content+close, len(open), len(close))
 	if err != nil {
 		return nil, err
 	}
@@ -36,6 +33,25 @@ func (c *cursor) loadInclude(path string, span Span, wrapper string) (*cursor, e
 		return nil, err
 	}
 	return sub, nil
+}
+
+// resolve loads path with the loader. A loader failure is include-load at
+// span (Err = the loader's error). The bytes the loader returns count
+// toward MaxIncludeBytes for the whole parse, repeats included; over it is
+// size-limit at span (S2).
+func (c *cursor) resolve(path string, span Span) (string, error) {
+	content, err := c.st.loader.Resolve(path)
+	if err != nil {
+		e := c.errAt(ErrIncludeLoad, span)
+		e.Err = err
+		e.IncludePath = path
+		return "", e
+	}
+	c.st.includeBytes += len(content)
+	if c.st.includeBytes > c.st.maxIncludeBytes {
+		return "", c.errAt(ErrSizeLimit, span)
+	}
+	return content, nil
 }
 
 // finishInclude consumes the wrapper's close tag (any close tag).

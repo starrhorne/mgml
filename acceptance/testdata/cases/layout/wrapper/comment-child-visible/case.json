@@ -1,0 +1,1 @@
+{"description": "comment children of mj-wrapper are written outside the Outlook-only conditional comment, and dropped with disable_comments", "renders": [{"name": "default"}, {"name": "nocomments", "options": {"disable_comments": true}}]}

@@ -1,10 +1,7 @@
 <mjml>
   <mj-body>
     <mj-raw>
-      <span>
-      </span>
-      <div>
-      </div>
+      <span /><div></div>
     </mj-raw>
   </mj-body>
 </mjml>

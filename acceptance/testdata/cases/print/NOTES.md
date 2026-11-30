@@ -36,9 +36,10 @@
   conditional comment as real elements, with only `<!--[if mso]>` and
   `<![endif]-->` as raw strings (`conditional-comment-self-contained`). The common
   MJML pattern of opening `<table><tr><td>` in one `mj-raw` and closing it in a
-  later one (`conditional-comments`) therefore nests the following `mj-section`
-  and the second `mj-raw` inside the unclosed `<table>/<tr>`. mjml treats
-  `mj-raw` content as opaque. The case pins mrml's behaviour.
+  later one (`conditional-comments`) works because mj-raw content is opaque
+  text, as in mjml (B19); it prints as written. Stock mrml nested the following
+  `mj-section` and the second `mj-raw` inside the unclosed `<table>/<tr>`. In
+  mj-text and the other ending tags the HTML is still parsed as elements.
 - `--` inside a comment is a hard `syntax` error in mrml ("'--' is not allowed in
   comments"). HTML and mjml accept it.
 

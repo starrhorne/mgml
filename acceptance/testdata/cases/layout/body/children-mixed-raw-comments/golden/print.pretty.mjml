@@ -9,9 +9,7 @@
       </mj-column>
     </mj-section>
     <mj-raw>
-      <p>
-        raw paragraph
-      </p>
+      <p>raw paragraph</p>
     </mj-raw>
     <div>
       html node

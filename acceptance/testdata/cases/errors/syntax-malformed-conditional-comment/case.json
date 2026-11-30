@@ -1,1 +1,1 @@
-{"description": "malformed conditional comment in mj-raw", "expect": "error", "error": {"kind": "syntax", "origin": {"include": false}}}
+{"description": "malformed conditional comment in mj-text", "expect": "error", "error": {"kind": "syntax", "origin": {"include": false}}}

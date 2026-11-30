@@ -12,6 +12,8 @@ imports).
   rendered HTML attribute is broken. Its `print.dense` round trip is also false:
   the printer writes `&quot;`, the parser keeps entities in attribute values as
   they are, so a reparse sees `&quot;Roboto&quot;`.
+- (`mj-raw/stray-br-close` is now opaque text, B19; the note below is about
+  stock mrml.)
 - `mj-text/stray-br-close`, `mj-raw/stray-br-close`: a void end tag
   such as `</br>` is accepted only right after its start tag (`<br></br>`, see
   `mj-text/void-end-tag-after-start` and upstream issue-697). After text or after

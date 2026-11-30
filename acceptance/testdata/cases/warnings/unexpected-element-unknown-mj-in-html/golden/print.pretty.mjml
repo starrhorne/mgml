@@ -1,0 +1,15 @@
+<mjml>
+  <mj-body>
+    <div>
+      <mj-buton>
+        x
+      </mj-buton>
+      <MJ-TEXT>
+        y
+      </MJ-TEXT>
+      <o:mj-text>
+        z
+      </o:mj-text>
+    </div>
+  </mj-body>
+</mjml>

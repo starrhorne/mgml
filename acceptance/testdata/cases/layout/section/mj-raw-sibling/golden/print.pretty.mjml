@@ -7,9 +7,7 @@
         </mj-text>
       </mj-column>
       <mj-raw>
-        <span>
-          r
-        </span>
+        <span>r</span>
       </mj-raw>
     </mj-section>
   </mj-body>

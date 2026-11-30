@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":[{"type":"comment","children":" raw comment "},{"type":"p","children":["raw"]}]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":["<!-- raw comment --><p>raw</p>"]}]}]}

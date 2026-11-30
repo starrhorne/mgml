@@ -1,13 +1,7 @@
 <mjml>
   <mj-body>
     <mj-raw>
-      <table role="presentation">
-        <tr>
-          <td class="x">
-            cell
-          </td>
-        </tr>
-      </table>
+      <table role="presentation"><tr><td class="x">cell</td></tr></table>
     </mj-raw>
   </mj-body>
 </mjml>

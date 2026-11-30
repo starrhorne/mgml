@@ -3,9 +3,7 @@
     <mj-wrapper>
       <!-- w -->
       <mj-raw>
-        <p>
-          r
-        </p>
+        <p>r</p>
       </mj-raw>
       <mj-section>
         <mj-column>

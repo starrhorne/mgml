@@ -1,8 +1,7 @@
 <mjml>
   <mj-head>
     <mj-raw>
-      <!-- raw comment -->
-      <link rel="x" href="y" />
+      <!-- raw comment --><link rel="x" href="y" />
     </mj-raw>
   </mj-head>
   <mj-body>

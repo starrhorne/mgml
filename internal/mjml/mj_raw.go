@@ -2,11 +2,23 @@ package mjml
 
 import "github.com/starrhorne/mgml/internal/jsonx"
 
+// parseMjRaw parses mj-raw in mj-body and mj-head. Its content is opaque,
+// as in mjml (M1): one text child, written as it is, or none when empty. So
+// whitespace in it stays, DisableComments does not remove comments in it,
+// its HTML does not count toward the element depth limit and gives no
+// warnings, and an HTML element may be opened in one mj-raw and closed in
+// a later one. FromJSON still accepts element children.
 func parseMjRaw(c *cursor, tag token) (*MjRaw, error) {
 	e := &MjRaw{}
 	err := parseWithChildren(c,
 		func() error { return parseAttrsEmpty(c) },
-		func() (err error) { e.Children, err = parseRawChildren(c); return })
+		func() error {
+			text, err := c.readOpaque(TagMjRaw)
+			if err == nil && text != "" {
+				e.Children = []Child{&Text{Content: text}}
+			}
+			return err
+		})
 	if err != nil {
 		return nil, err
 	}

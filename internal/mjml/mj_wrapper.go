@@ -75,7 +75,11 @@ func (r *mjWrapperRenderer) renderWrappedChildren(c *renderCursor) {
 		cr.setRawSiblings(raw)
 		cr.setContainerWidth(width)
 		if ch.isRaw() {
+			// Close the Outlook-only comment, so that every client shows
+			// the raw child (M2).
+			c.buf.endConditional()
 			cr.render(c)
+			c.buf.startConditional()
 			continue
 		}
 		td := tagTd()

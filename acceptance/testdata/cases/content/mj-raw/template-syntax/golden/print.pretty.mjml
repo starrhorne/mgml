@@ -3,11 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-raw>
-          {{#if user}}
-          <p>
-            {{ user.name }}
-          </p>
-          {{/if}}
+          {{#if user}}<p>{{ user.name }}</p>{{/if}}
         </mj-raw>
       </mj-column>
     </mj-section>

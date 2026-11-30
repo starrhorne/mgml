@@ -4,9 +4,7 @@
   </mj-head>
   <mj-body>
     <mj-raw>
-      <p>
-        raw
-      </p>
+      <p>raw</p>
     </mj-raw>
   </mj-body>
 </mjml>

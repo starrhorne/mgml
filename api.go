@@ -27,7 +27,14 @@ type RenderOptions struct {
 	// DefaultFonts(); a non-nil map (even an empty one) replaces the whole
 	// default map.
 	Fonts map[string]string
+	// MaxOutputBytes is the largest HTML that Render returns; larger
+	// output is ErrOutputTooLarge. The render stops writing once it is
+	// over. Zero (or less) means DefaultMaxOutputBytes (32 MiB).
+	MaxOutputBytes int
 }
+
+// DefaultMaxOutputBytes is the default of RenderOptions.MaxOutputBytes.
+const DefaultMaxOutputBytes = 32 << 20
 
 var defaultFontNames = []string{"Open Sans", "Droid Sans", "Lato", "Roboto", "Ubuntu"}
 
@@ -47,7 +54,32 @@ type ParseOptions struct {
 	// IncludeLoader resolves mj-include paths. nil means every mj-include
 	// that needs loading fails with a LoaderNotFound LoaderError.
 	IncludeLoader IncludeLoader
+	// MaxElementDepth is the deepest element nesting allowed, counted
+	// across includes (MJML elements and the HTML in them, except the
+	// opaque content of mj-raw). Deeper nesting is an ErrDepthLimit error
+	// at the element's start tag. Zero (or less) means
+	// DefaultMaxElementDepth (64).
+	// The JSON decoder allows 128 levels of JSON nesting, so the JSON
+	// form of a document much deeper than 64 elements does not decode.
+	MaxElementDepth int
+	// MaxIncludeDepth is the longest mj-include chain allowed (an include
+	// cycle ends here). A longer chain is an ErrDepthLimit error. Zero (or
+	// less) means DefaultMaxIncludeDepth (8).
+	MaxIncludeDepth int
+	// MaxIncludeBytes is the most bytes the include loader may return in
+	// one Parse, counting each load (an include that is loaded 10 times
+	// counts 10 times). More is an ErrSizeLimit error at the mj-include
+	// tag, in the file that holds it. Zero (or less) means
+	// DefaultMaxIncludeBytes (8 MiB).
+	MaxIncludeBytes int
 }
+
+// Default limits of ParseOptions.
+const (
+	DefaultMaxElementDepth = 64
+	DefaultMaxIncludeDepth = 8
+	DefaultMaxIncludeBytes = 8 << 20
+)
 
 // IncludeLoader resolves the path attribute of an mj-include to its content.
 // Failures should be reported as *LoaderError.
@@ -147,13 +179,16 @@ const (
 	ErrMissingAttribute   ErrorKind = "missing-attribute" // Attribute is set
 	ErrInvalidAttribute   ErrorKind = "invalid-attribute"
 	ErrInvalidFormat      ErrorKind = "invalid-format"
-	ErrUnexpectedEOF      ErrorKind = "unexpected-eof"      // no span
-	ErrSizeLimit          ErrorKind = "size-limit"          // input larger than 4GiB; no span
-	ErrSyntax             ErrorKind = "syntax"              // tokenizer-level malformed markup; no span
-	ErrNoRootElement      ErrorKind = "no-root-element"     // no span, root origin
+	ErrUnexpectedEOF      ErrorKind = "unexpected-eof"      // span = start tag of the open element
+	ErrSizeLimit          ErrorKind = "size-limit"          // input larger than 4GiB (span = start of the file), or includes over ParseOptions.MaxIncludeBytes (span = the mj-include tag)
+	ErrSyntax             ErrorKind = "syntax"              // tokenizer-level malformed markup; span = where the tokenizer failed
+	ErrNoRootElement      ErrorKind = "no-root-element"     // root origin; span = end of the input
 	ErrIncludeLoad        ErrorKind = "include-load"        // Err is or wraps *LoaderError; span = include tag
 	ErrUnsupportedInclude ErrorKind = "unsupported-include" // IncludeType is "html" or "css-inline"
-	ErrDepthLimit         ErrorKind = "depth-limit"         // no span
+	ErrDepthLimit         ErrorKind = "depth-limit"         // span = start tag of the element, or start of the included file
+	// ErrInternal: a bug in mgml made the parser panic. Err wraps
+	// ErrPanic and holds the panic value. Not produced by mrml.
+	ErrInternal ErrorKind = "internal"
 )
 
 // ParseError is the error returned by parsing. Its message wording is not
@@ -162,7 +197,7 @@ const (
 type ParseError struct {
 	Kind        ErrorKind
 	Origin      Origin
-	Span        *Span  // nil when no position is known
+	Span        *Span  // set for every kind except ErrInternal; see LineCol
 	Attribute   string // ErrMissingAttribute: the missing attribute name
 	IncludeType string // ErrUnsupportedInclude: "html" or "css-inline"
 	Err         error  // underlying cause, if any
@@ -186,7 +221,8 @@ func (e *ParseError) Error() string {
 	}
 	if e.Err != nil {
 		b.WriteString(": ")
-		b.WriteString(e.Err.Error())
+		// A wrapped LoaderError (or sentinel) has its own "mgml: " prefix.
+		b.WriteString(strings.TrimPrefix(e.Err.Error(), "mgml: "))
 	}
 	return b.String()
 }
@@ -197,6 +233,15 @@ func (e *ParseError) Unwrap() error { return e.Err }
 // CSS of an inline mj-style could not be applied to the rendered HTML (for
 // example, the HTML is over the inliner's 16 MiB input limit).
 var ErrInlineCSS = errors.New("mgml: CSS inlining failed")
+
+// ErrOutputTooLarge is returned by Document.Render when the HTML is larger
+// than RenderOptions.MaxOutputBytes.
+var ErrOutputTooLarge = errors.New("mgml: size-limit: output larger than RenderOptions.MaxOutputBytes")
+
+// ErrPanic is wrapped by the error that Parse, FromJSON or Document.Render
+// returns when a bug in mgml makes it panic. The message holds the panic
+// value. Parse returns it in a *ParseError of kind ErrInternal.
+var ErrPanic = errors.New("mgml: internal error")
 
 // ErrInvalidJSON is wrapped by every error returned when building a document
 // from its JSON form fails.

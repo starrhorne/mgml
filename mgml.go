@@ -8,19 +8,34 @@ import (
 )
 
 // Document is a parsed MJML document.
-type Document struct{ root *mjml.Mjml }
+type Document struct {
+	root *mjml.Mjml
+	size int // bytes of the source (MJML or JSON), to pre-size the render buffer
+}
 
 // Parse parses an MJML template. The error, if any, is a *ParseError.
-func Parse(src string, opts ParseOptions) (*Document, []Warning, error) {
+// Parse never panics: a panic (a bug in mgml, or in the include loader)
+// becomes a ParseError of kind ErrInternal that wraps ErrPanic.
+func Parse(src string, opts ParseOptions) (doc *Document, warnings []Warning, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			doc, warnings = nil, nil
+			err = &ParseError{Kind: ErrInternal, Err: panicError(r)}
+		}
+	}()
 	var loader mjml.Loader = noopLoader{}
 	if opts.IncludeLoader != nil {
 		loader = opts.IncludeLoader
 	}
-	root, ws, err := mjml.Parse(src, loader)
+	root, ws, err := mjml.Parse(src, mjml.ParseOptions{
+		Loader:          loader,
+		MaxElementDepth: opts.MaxElementDepth,
+		MaxIncludeDepth: opts.MaxIncludeDepth,
+		MaxIncludeBytes: opts.MaxIncludeBytes,
+	})
 	if err != nil {
 		return nil, nil, convertError(err)
 	}
-	var warnings []Warning
 	for _, w := range ws {
 		warnings = append(warnings, Warning{
 			Kind:   WarningKind(w.Kind),
@@ -28,28 +43,45 @@ func Parse(src string, opts ParseOptions) (*Document, []Warning, error) {
 			Span:   Span(w.Span),
 		})
 	}
-	return &Document{root: root}, warnings, nil
+	return &Document{root: root, size: len(src)}, warnings, nil
 }
 
 // FromJSON builds a document from the mrml JSON AST. Errors wrap
-// ErrInvalidJSON.
-func FromJSON(data []byte) (*Document, error) {
+// ErrInvalidJSON, or ErrPanic after a panic (a bug in mgml).
+func FromJSON(data []byte) (doc *Document, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			doc, err = nil, panicError(r)
+		}
+	}()
 	root, err := mjml.DecodeJSON(data)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrInvalidJSON, err)
 	}
-	return &Document{root: root}, nil
+	// The JSON form is about twice the size of the MJML.
+	return &Document{root: root, size: len(data) / 2}, nil
 }
 
 // Render renders the document to HTML. The error is not nil only when the
 // document has inline mj-style CSS (mj-style inline="inline") and applying
-// it to the HTML fails; such an error wraps ErrInlineCSS. Render never
-// panics.
-func (d *Document) Render(opts RenderOptions) (string, error) {
+// it to the HTML fails (the error wraps ErrInlineCSS), when the HTML is
+// larger than RenderOptions.MaxOutputBytes (ErrOutputTooLarge), or after a
+// panic, a bug in mgml (the error wraps ErrPanic). Render never panics.
+func (d *Document) Render(opts RenderOptions) (html string, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			html, err = "", panicError(r)
+		}
+	}()
 	ro := mjml.RenderOptions{
 		DisableComments:  opts.DisableComments,
 		SocialIconOrigin: opts.SocialIconOrigin,
 		Fonts:            opts.Fonts,
+		MaxOutputBytes:   opts.MaxOutputBytes,
+		SourceBytes:      d.size,
+	}
+	if ro.MaxOutputBytes <= 0 {
+		ro.MaxOutputBytes = DefaultMaxOutputBytes
 	}
 	if ro.Fonts == nil {
 		ro.Fonts = DefaultFonts()
@@ -57,7 +89,10 @@ func (d *Document) Render(opts RenderOptions) (string, error) {
 	if ro.SocialIconOrigin == "" {
 		ro.SocialIconOrigin = DefaultSocialIconOrigin
 	}
-	html, err := d.root.Render(ro)
+	html, err = d.root.Render(ro)
+	if errors.Is(err, mjml.ErrOutputLimit) {
+		return "", ErrOutputTooLarge
+	}
 	if err != nil {
 		return "", fmt.Errorf("%w: %w", ErrInlineCSS, err)
 	}
@@ -79,6 +114,11 @@ func (d *Document) PrintDense() string { return d.root.PrintDense() }
 // PrintPretty prints the document as indented MJML.
 func (d *Document) PrintPretty() string { return d.root.PrintPretty() }
 
+// panicError is the error for a recovered panic value r.
+func panicError(r any) error {
+	return fmt.Errorf("%w: panic: %v", ErrPanic, r)
+}
+
 // noopLoader is used when ParseOptions.IncludeLoader is nil.
 type noopLoader struct{}
 
@@ -89,7 +129,7 @@ func (noopLoader) Resolve(path string) (string, error) {
 func convertError(err error) error {
 	var e *mjml.Error
 	if !errors.As(err, &e) {
-		return &ParseError{Kind: ErrSyntax, Err: err}
+		return &ParseError{Kind: ErrSyntax, Span: &Span{}, Err: err}
 	}
 	pe := &ParseError{
 		Kind:        ErrorKind(e.Kind),

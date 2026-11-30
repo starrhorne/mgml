@@ -1,1 +1,1 @@
-{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":[{"type":"p","attributes":{"class":"x"},"children":["para"]},"\n      text\n      ",{"type":"comment","children":" c "}]}]}]}
+{"type":"mjml","children":[{"type":"mj-body","children":[{"type":"mj-raw","children":["\n      <p class=\"x\">para</p>\n      text\n      <!-- c -->\n    "]}]}]}

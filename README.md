@@ -74,6 +74,22 @@ Other include loaders: `NewMemoryLoader` (a map of path to content) and
 A `Document` also has `Title`, `Preview`, `JSON`, `PrintDense` and
 `PrintPretty`. `FromJSON` builds a `Document` from the mrml JSON AST.
 
+## Behaviour notes
+
+- The content of `<mj-raw>` is copied to the output as it is, as in mjml.
+  So the HTML in it is not checked or repaired. A self-closing non-void
+  tag such as `<div />` or `<span />` stays as written, and HTML5 browsers
+  read it as a start tag: write `<div></div>`. Self-closing MJML components
+  (`<mj-image ... />`, `<mj-spacer />`) are not affected.
+- HTML in `mj-text`, `mj-button` and the other ending tags is parsed: it
+  must be balanced, and each close tag must name its element exactly.
+- Limits, with the default when the option is zero:
+  `ParseOptions.MaxElementDepth` (64), `MaxIncludeDepth` (8),
+  `MaxIncludeBytes` (8 MiB, each include load counted) and
+  `RenderOptions.MaxOutputBytes` (32 MiB).
+- Each `ParseError` has a byte `Span` in the file named by its `Origin`;
+  `mgml.LineCol` converts it to a line and column.
+
 ## Command-line usage
 
 ```bash

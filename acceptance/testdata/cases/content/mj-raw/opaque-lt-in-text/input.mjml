@@ -1,0 +1,6 @@
+<mjml>
+  <mj-body>
+    <mj-raw>{% if a < b %}<p>x</mj-raw>
+    <mj-raw></p>{% endif %}</mj-raw>
+  </mj-body>
+</mjml>

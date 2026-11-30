@@ -307,8 +307,15 @@ func TestInlineChangesNothingElse(t *testing.T) {
 		t.Fatal(err)
 	}
 	dirs = append(dirs, filepath.Join(casesDir, "sample/basic"))
+	// The HTML parser of the inliner repairs raw HTML that is not valid
+	// HTML5. mj-raw content is written as it is (B19), so "<canvas />"
+	// there is an open canvas element for the inliner.
+	skip := map[string]bool{"mj-raw": true}
 	n := 0
 	for _, dir := range dirs {
+		if skip[filepath.Base(dir)] {
+			continue
+		}
 		src, err := os.ReadFile(filepath.Join(dir, "input.mjml"))
 		if err != nil {
 			continue

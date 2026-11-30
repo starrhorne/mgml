@@ -1,0 +1,153 @@
+diff --git a/packages/mrml-core/src/mj_raw/parse.rs b/packages/mrml-core/src/mj_raw/parse.rs
+index 58d2adc..c1b8af5 100644
+--- a/packages/mrml-core/src/mj_raw/parse.rs
++++ b/packages/mrml-core/src/mj_raw/parse.rs
+@@ -113,8 +113,22 @@ impl crate::prelude::parser::AsyncParseElement<Node<MjRawChild>> for AsyncMrmlPa
+     }
+ }
+ 
++/// The content of `mj-raw` is opaque, as in mjml: one text child (none when
++/// empty), written as it is.
++fn parse_opaque_children(cursor: &mut MrmlCursor<'_>) -> Result<Vec<MjRawChild>, Error> {
++    let text = cursor.read_opaque(super::NAME)?;
++    if text.is_empty() {
++        Ok(Vec::new())
++    } else {
++        Ok(vec![MjRawChild::Text(Text::from(text))])
++    }
++}
++
+ impl ParseChildren<Vec<MjRawChild>> for MrmlParser<'_> {
+     fn parse_children(&self, cursor: &mut MrmlCursor<'_>) -> Result<Vec<MjRawChild>, Error> {
++        if cursor.take_opaque_raw() {
++            return parse_opaque_children(cursor);
++        }
+         parse_raw_children(cursor)
+     }
+ }
+@@ -127,6 +141,9 @@ impl AsyncParseChildren<Vec<MjRawChild>> for AsyncMrmlParser {
+         &self,
+         cursor: &mut MrmlCursor<'a>,
+     ) -> Result<Vec<MjRawChild>, Error> {
++        if cursor.take_opaque_raw() {
++            return parse_opaque_children(cursor);
++        }
+         parse_raw_children(cursor)
+     }
+ }
+diff --git a/packages/mrml-core/src/prelude/parser/mod.rs b/packages/mrml-core/src/prelude/parser/mod.rs
+index ad2804c..3c096bc 100644
+--- a/packages/mrml-core/src/prelude/parser/mod.rs
++++ b/packages/mrml-core/src/prelude/parser/mod.rs
+@@ -234,6 +234,11 @@ pub struct MrmlCursor<'a> {
+     source: &'a str,
+     /// Keeps the tokenizer going past stray void end tags such as `</br>`.
+     void_close: token::VoidCloseTracker,
++    /// The end of the last token read from the tokenizer.
++    pos: usize,
++    /// Set by [`MrmlParser::parse_attributes_and_children`] for an `mj-raw`
++    /// start tag: its children parser reads the content as opaque text.
++    opaque_raw: bool,
+     buffer: Vec<MrmlToken<'a>>,
+     origin: Origin,
+     warnings: Vec<Warning>,
+@@ -259,6 +264,8 @@ impl<'a> MrmlCursor<'a> {
+             tokenizer: Tokenizer::from(source),
+             source,
+             void_close: Default::default(),
++            pos: 0,
++            opaque_raw: false,
+             buffer: Default::default(),
+             origin: Origin::Root,
+             warnings: Default::default(),
+@@ -285,6 +292,8 @@ impl<'a> MrmlCursor<'a> {
+             tokenizer: Tokenizer::from(source),
+             source,
+             void_close: Default::default(),
++            pos: 0,
++            opaque_raw: false,
+             buffer: Default::default(),
+             origin,
+             warnings: Default::default(),
+@@ -383,6 +392,7 @@ impl<'opts> MrmlParser<'opts> {
+             return Ok((attributes, Default::default()));
+         }
+ 
++        cursor.opaque_raw = tag.as_str() == crate::mj_raw::NAME;
+         let children: C = self.parse_children(cursor)?;
+ 
+         cursor.assert_element_close()?;
+@@ -459,6 +469,7 @@ impl AsyncMrmlParser {
+             return Ok((attributes, Default::default()));
+         }
+ 
++        cursor.opaque_raw = tag.as_str() == crate::mj_raw::NAME;
+         let children: C = self.async_parse_children(cursor).await?;
+ 
+         cursor.assert_element_close()?;
+diff --git a/packages/mrml-core/src/prelude/parser/token.rs b/packages/mrml-core/src/prelude/parser/token.rs
+index f4be730..ba9af12 100644
+--- a/packages/mrml-core/src/prelude/parser/token.rs
++++ b/packages/mrml-core/src/prelude/parser/token.rs
+@@ -245,6 +245,12 @@ pub(crate) struct VoidCloseTracker {
+     open: Vec<String>,
+ }
+ 
++/// A byte that can continue an element name (htmlparser's name rule, with
++/// every non-ASCII byte allowed).
++fn is_name_byte(c: u8) -> bool {
++    c.is_ascii_alphanumeric() || matches!(c, b'-' | b'_' | b'.' | b':') || c >= 0x80
++}
++
+ fn qualified(prefix: &StrSpan<'_>, local: &StrSpan<'_>) -> String {
+     if prefix.is_empty() {
+         local.to_string()
+@@ -363,6 +369,7 @@ impl<'a> super::MrmlCursor<'a> {
+                 }))
+             }
+         };
++        self.pos = Span::from(token).end;
+         match self.track_token(&token) {
+             Ok(Tracked::Keep) => {}
+             Ok(Tracked::Skip) => return self.read_next_token(),
+@@ -457,6 +464,40 @@ impl<'a> super::MrmlCursor<'a> {
+         }
+     }
+ 
++    /// Returns true once after an `mj-raw` start tag (see `opaque_raw`).
++    pub(crate) fn take_opaque_raw(&mut self) -> bool {
++        std::mem::take(&mut self.opaque_raw)
++    }
++
++    /// Reads the content of an element as opaque text, as mjml does for its
++    /// ending tags: everything up to the literal `</name` (followed by a
++    /// character that cannot be part of a name). The tokenizer continues at
++    /// that close tag. Call it right after the `>` of the start tag.
++    pub(crate) fn read_opaque(&mut self, name: &str) -> Result<&'a str, super::Error> {
++        debug_assert!(self.buffer.is_empty());
++        let source: &'a str = self.source;
++        let start = self.pos;
++        let close = format!("</{name}");
++        let mut from = start;
++        loop {
++            let Some(i) = source[from..].find(close.as_str()) else {
++                return Err(super::Error::EndOfStream {
++                    origin: self.origin(),
++                });
++            };
++            let at = from + i;
++            let after = source.as_bytes().get(at + close.len()).copied();
++            if after.is_some_and(is_name_byte) {
++                from = at + close.len();
++                continue;
++            }
++            self.tokenizer = Tokenizer::from_fragment(source, at..source.len());
++            self.void_close.fragment = true;
++            self.pos = at;
++            return Ok(&source[start..at]);
++        }
++    }
++
+     pub(crate) fn next_text(&mut self) -> Result<Option<Text<'a>>, super::Error> {
+         match self.next_token() {
+             Some(Ok(MrmlToken::Text(inner))) => Ok(Some(inner)),

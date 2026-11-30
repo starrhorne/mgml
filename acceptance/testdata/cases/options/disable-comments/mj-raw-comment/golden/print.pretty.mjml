@@ -1,10 +1,7 @@
 <mjml>
   <mj-body>
     <mj-raw>
-      <!-- raw comment -->
-      <p>
-        raw
-      </p>
+      <!-- raw comment --><p>raw</p>
     </mj-raw>
   </mj-body>
 </mjml>

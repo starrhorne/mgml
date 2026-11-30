@@ -6,9 +6,7 @@
           a
         </mj-text>
         <mj-raw>
-          <p>
-            raw
-          </p>
+          <p>raw</p>
         </mj-raw>
         <mj-text>
           b

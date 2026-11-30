@@ -6,9 +6,11 @@ import (
 	"github.com/starrhorne/mgml/internal/htmltok"
 )
 
+// Default limits (ParseOptions zero values).
 const (
-	maxElementDepth = 64
-	maxIncludeDepth = 8
+	DefaultMaxElementDepth = 64
+	DefaultMaxIncludeDepth = 8
+	DefaultMaxIncludeBytes = 8 << 20
 )
 
 // token is the cursor's token (MrmlToken). Only the nine kinds mrml accepts
@@ -39,8 +41,12 @@ func isBlank(s string) bool { return trimRust(s) == "" }
 
 // parseState is shared by all cursors of one Parse.
 type parseState struct {
-	loader   Loader
-	warnings []Warning
+	loader          Loader
+	warnings        []Warning
+	maxElementDepth int
+	maxIncludeDepth int
+	maxIncludeBytes int
+	includeBytes    int // bytes returned by the loader so far
 }
 
 // voidTracker is the B4 VoidCloseTracker.
@@ -50,6 +56,20 @@ type voidTracker struct {
 	lastStartVoid bool
 	fragment      bool
 	afterRoot     bool
+	// lastStart is the last element start; inStart reports that its start
+	// tag has not ended yet.
+	lastStart openElement
+	inStart   bool
+	// open holds the non-void elements that are open (opened with ">"),
+	// innermost last. A close tag must name the innermost one (M1).
+	open []openElement
+}
+
+// openElement is an element start: its qualified name and the raw span of
+// "<name".
+type openElement struct {
+	name string
+	span Span
 }
 
 type cursor struct {
@@ -57,15 +77,17 @@ type cursor struct {
 	tz           *htmltok.Tokenizer
 	tracker      voidTracker
 	buf          []token // LIFO pushback
+	pos          int     // end of the last token read from the tokenizer
 	origin       Origin
 	offset       int // wrapper length of this include (0 for the root)
+	end          int // end of the file's text in src (before the wrapper's close tag)
 	elementDepth int // shared along the include chain; limit 64
 	includeDepth int // limit 8
 	st           *parseState
 }
 
 func newCursor(src string, st *parseState) *cursor {
-	return &cursor{src: src, tz: htmltok.New(src), st: st}
+	return &cursor{src: src, end: len(src), tz: htmltok.New(src), st: st}
 }
 
 // shift applies the wrapper correction (B2, D15) to a raw span.
@@ -90,18 +112,43 @@ func (c *cursor) errAt(kind string, span Span) *Error {
 	return &Error{Kind: kind, Origin: c.origin, Span: &s}
 }
 
-func (c *cursor) errNoSpan(kind string) *Error {
-	return &Error{Kind: kind, Origin: c.origin}
+// errIn is an error at a raw span that may lie partly outside the file's
+// text (in the include wrapper): the span is clamped to the file.
+func (c *cursor) errIn(kind string, span Span) *Error {
+	n := c.end - c.offset
+	s := c.shift(span)
+	s.Start, s.End = min(s.Start, n), min(s.End, n)
+	return &Error{Kind: kind, Origin: c.origin, Span: &s}
 }
 
-func (c *cursor) eof() *Error { return c.errNoSpan(ErrUnexpectedEOF) }
+// eof is unexpected-eof at the start tag of the element that is open: the
+// start tag being read, or else the innermost open element, or else the
+// end of the file (S4).
+func (c *cursor) eof() *Error {
+	st := &c.tracker
+	switch {
+	case st.inStart:
+		return c.errIn(ErrUnexpectedEOF, st.lastStart.span)
+	case len(st.open) > 0:
+		return c.errIn(ErrUnexpectedEOF, st.open[len(st.open)-1].span)
+	}
+	return c.errIn(ErrUnexpectedEOF, Span{c.end, c.end})
+}
+
+// syntaxErr is a syntax error of the tokenizer at byte pos.
+func (c *cursor) syntaxErr(err error, pos int) *Error {
+	e := c.errIn(ErrSyntax, Span{pos, pos + 1})
+	e.Err = err
+	return e
+}
 
 func (c *cursor) unexpected(t token) *Error { return c.errAt(ErrUnexpectedToken, t.span) }
 
 func (c *cursor) enterNested() error {
 	c.elementDepth++
-	if c.elementDepth > maxElementDepth {
-		return c.errNoSpan(ErrDepthLimit)
+	if c.elementDepth > c.st.maxElementDepth {
+		// at the start tag of the element that goes too deep (S1)
+		return c.errIn(ErrDepthLimit, c.tracker.lastStart.span)
 	}
 	return nil
 }
@@ -109,18 +156,21 @@ func (c *cursor) enterNested() error {
 func (c *cursor) leaveNested() { c.elementDepth-- }
 
 // newChild creates the cursor of an included file. wrapped is the wrapped
-// content and offset the length of the wrapper's start tag.
-func (c *cursor) newChild(path, wrapped string, offset int) (*cursor, error) {
+// content, offset the length of the wrapper's start tag and closeLen the
+// length of its close tag.
+func (c *cursor) newChild(path, wrapped string, offset, closeLen int) (*cursor, error) {
 	depth := c.includeDepth + 1
 	origin := Origin{Include: true, Path: path}
-	if depth > maxIncludeDepth {
-		return nil, &Error{Kind: ErrDepthLimit, Origin: origin}
+	// The span of these errors is the start of the included file.
+	if depth > c.st.maxIncludeDepth {
+		return nil, &Error{Kind: ErrDepthLimit, Origin: origin, Span: &Span{}}
 	}
 	if tooLarge(wrapped) {
-		return nil, &Error{Kind: ErrSizeLimit, Origin: origin}
+		return nil, &Error{Kind: ErrSizeLimit, Origin: origin, Span: &Span{}}
 	}
 	return &cursor{
 		src:          wrapped,
+		end:          len(wrapped) - closeLen,
 		tz:           htmltok.New(wrapped),
 		origin:       origin,
 		offset:       offset,
@@ -151,18 +201,40 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 				return true, nil
 			}
 		}
-		return false, &Error{Kind: ErrSyntax, Origin: c.origin, Err: &htmltok.Error{Code: "UnknownToken", Pos: t.Span.Start}}
+		return false, c.syntaxErr(&htmltok.Error{Code: "UnknownToken", Pos: t.Span.Start}, t.Span.Start)
 	}
 	switch t.Kind {
 	case htmltok.ElementStart:
 		st.lastStartVoid = IsVoidElement(c.src[t.Local.Start:t.Local.End])
+		st.lastStart = openElement{c.rawQualifiedName(t), Span{t.Span.Start, t.Span.End}}
+		st.inStart = true
+	case htmltok.ElementEndEmpty:
+		st.inStart = false
 	case htmltok.ElementEndOpen:
+		st.inStart = false
 		st.depth++
 		if st.lastStartVoid {
 			st.openVoids++
+		} else {
+			st.open = append(st.open, st.lastStart)
 		}
 	case htmltok.ElementClose:
 		local := c.src[t.Local.Start:t.Local.End]
+		if !IsVoidElement(local) {
+			// The close tag must name the innermost open element. Void
+			// close tags keep the B4 rule and are not checked.
+			if n := len(st.open); n > 0 {
+				if c.rawQualifiedName(t) != st.open[n-1].name {
+					if c.offset > 0 && t.Span.End == len(c.src) {
+						// The close tag of the include wrapper: the
+						// included file ends with an element open.
+						return false, c.eof()
+					}
+					return false, c.errAt(ErrUnexpectedToken, Span{t.Span.Start, t.Span.End})
+				}
+				st.open = st.open[:n-1]
+			}
+		}
 		if IsVoidElement(local) && st.openVoids == 0 {
 			if !st.fragment {
 				st.fragment = true
@@ -183,16 +255,30 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 	return false, nil
 }
 
+// rawQualifiedName is "prefix:local" or "local" of an element token.
+func (c *cursor) rawQualifiedName(t *htmltok.Token) string {
+	local := c.src[t.Local.Start:t.Local.End]
+	if t.Prefix.Start == t.Prefix.End {
+		return local
+	}
+	return c.src[t.Prefix.Start:t.Prefix.End] + ":" + local
+}
+
 // readNextToken: tokenizer, tracker, conversion, blank text filter.
 func (c *cursor) readNextToken() (token, bool, error) {
 	for {
 		raw, ok, err := c.tz.Next()
 		if err != nil {
-			return token{}, false, &Error{Kind: ErrSyntax, Origin: c.origin, Err: err}
+			pos := c.end
+			if te, ok := err.(*htmltok.Error); ok {
+				pos = te.Pos
+			}
+			return token{}, false, c.syntaxErr(err, pos)
 		}
 		if !ok {
 			return token{}, false, nil
 		}
+		c.pos = raw.Span.End
 		skip, err := c.trackToken(&raw)
 		if err != nil {
 			return token{}, false, err
@@ -293,7 +379,8 @@ func (c *cursor) assertElementEnd() (empty bool, err error) {
 	return false, c.unexpected(t)
 }
 
-// assertElementClose skips blank text and accepts any close tag.
+// assertElementClose skips blank text and accepts a close tag. The tracker
+// has already checked that the close tag names the open element (M1).
 func (c *cursor) assertElementClose() error {
 	for {
 		t, err := c.assertNext()
@@ -308,6 +395,43 @@ func (c *cursor) assertElementClose() error {
 		}
 		return c.unexpected(t)
 	}
+}
+
+// readOpaque reads the content of an element as opaque text, as mjml does
+// for its ending tags: everything up to the literal "</name" that is not
+// followed by a name character. The tokenizer continues at that close tag.
+// Call it right after the ">" of the start tag. No close tag is
+// unexpected-eof.
+func (c *cursor) readOpaque(name string) (string, error) {
+	start := c.pos
+	close := "</" + name
+	for from := start; ; {
+		i := strings.Index(c.src[from:], close)
+		if i < 0 {
+			return "", c.eof()
+		}
+		at := from + i
+		if end := at + len(close); end < len(c.src) && isNameByte(c.src[end]) {
+			from = end
+			continue
+		}
+		c.tz = htmltok.NewFragment(c.src, at)
+		c.tracker.fragment = true
+		c.pos = at
+		return c.src[start:at], nil
+	}
+}
+
+// isNameByte reports a byte that can continue an element name
+// (htmlparser's rule, with every non-ASCII byte allowed).
+func isNameByte(b byte) bool {
+	switch {
+	case 'a' <= b && b <= 'z', 'A' <= b && b <= 'Z', '0' <= b && b <= '9':
+		return true
+	case b == '-', b == '_', b == '.', b == ':', b >= 0x80:
+		return true
+	}
+	return false
 }
 
 func (c *cursor) nextText() (token, bool, error) {

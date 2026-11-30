@@ -3,7 +3,7 @@
     <mj-section>
       <mj-column>
         <mj-raw>
-          <input type="checkbox" checked />
+          <input type="checkbox" checked>
         </mj-raw>
       </mj-column>
     </mj-section>

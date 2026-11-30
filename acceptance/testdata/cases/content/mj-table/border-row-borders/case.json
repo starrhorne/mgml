@@ -1,0 +1,1 @@
+{"description": "spike repro M3: border without cellspacing adds no border-collapse, so <tr> borders show"}

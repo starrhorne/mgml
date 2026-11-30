@@ -2,9 +2,7 @@
   <mj-body>
     <mj-wrapper>
       <mj-raw>
-        <span>
-          raw
-        </span>
+        <span>raw</span>
       </mj-raw>
       <mj-section>
         <mj-column>

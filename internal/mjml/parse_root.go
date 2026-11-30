@@ -10,13 +10,25 @@ import (
 // (mrml declares Error::SizeLimit but never constructs it).
 func tooLarge(src string) bool { return uint64(len(src)) > math.MaxUint32 }
 
-// Parse parses an MJML document (mrml::parse_with_options). loader is never
-// nil (the root package passes a noop loader).
-func Parse(src string, loader Loader) (*Mjml, []Warning, error) {
+// ParseOptions are the options of Parse.
+type ParseOptions struct {
+	Loader          Loader // never nil (the root package passes a noop loader)
+	MaxElementDepth int    // <= 0: DefaultMaxElementDepth
+	MaxIncludeDepth int    // <= 0: DefaultMaxIncludeDepth
+	MaxIncludeBytes int    // <= 0: DefaultMaxIncludeBytes
+}
+
+// Parse parses an MJML document (mrml::parse_with_options).
+func Parse(src string, opts ParseOptions) (*Mjml, []Warning, error) {
 	if tooLarge(src) {
-		return nil, nil, &Error{Kind: ErrSizeLimit}
+		return nil, nil, &Error{Kind: ErrSizeLimit, Span: &Span{}}
 	}
-	st := &parseState{loader: loader}
+	st := &parseState{
+		loader:          opts.Loader,
+		maxElementDepth: orDefault(opts.MaxElementDepth, DefaultMaxElementDepth),
+		maxIncludeDepth: orDefault(opts.MaxIncludeDepth, DefaultMaxIncludeDepth),
+		maxIncludeBytes: orDefault(opts.MaxIncludeBytes, DefaultMaxIncludeBytes),
+	}
 	c := newCursor(src, st)
 	var root *Mjml
 	for {
@@ -43,7 +55,15 @@ func Parse(src string, loader Loader) (*Mjml, []Warning, error) {
 		}
 	}
 	if root == nil {
-		return nil, nil, &Error{Kind: ErrNoRootElement}
+		return nil, nil, &Error{Kind: ErrNoRootElement, Span: &Span{len(src), len(src)}}
 	}
 	return root, st.warnings, nil
+}
+
+// orDefault is v, or def when v <= 0.
+func orDefault(v, def int) int {
+	if v <= 0 {
+		return def
+	}
+	return v
 }
