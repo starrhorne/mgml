@@ -312,3 +312,96 @@ func TestBrokenHTMLPositionsAndStrict(t *testing.T) {
 		t.Error("strict error has no message")
 	}
 }
+
+func TestStrictUnknownElement(t *testing.T) {
+	src := body(`<mj-section><mj-column><mj-buton>x</mj-buton></mj-column></mj-section>`)
+	start := strings.Index(src, "<mj-buton")
+	span := Span{start, start + len("<mj-buton")}
+	// Not strict: a warning, as before.
+	ws := opaqueWarnings(t, src, ParseOptions{}, WarnUnexpectedElement)
+	if len(ws) != 1 || ws[0].Span != span || ws[0].Message != "" {
+		t.Fatalf("not strict: %+v", ws)
+	}
+	// Strict: an error at the same span.
+	e := parseErr(t, src, ParseOptions{Strict: true})
+	checkErr(t, "strict", e, ErrUnexpectedElement, Origin{}, span)
+	if e != nil && !strings.Contains(e.Message, "<mj-buton> is not an MJML component") {
+		t.Errorf("message %q", e.Message)
+	}
+	// Directly in mj-body, and under <mjml>.
+	for _, in := range []string{
+		`<mjml><mj-body><mj-buton/></mj-body></mjml>`,
+		`<mjml><mj-buton/><mj-body></mj-body></mjml>`,
+	} {
+		at := strings.Index(in, "<mj-buton")
+		checkErr(t, in, parseErr(t, in, ParseOptions{Strict: true}), ErrUnexpectedElement, Origin{}, Span{at, at + 9})
+		if e := parseErr(t, in, ParseOptions{}); e != nil {
+			t.Errorf("%s: not strict: %v", in, e)
+		}
+	}
+	// In an include.
+	inc := "<mj-section><mj-column><mj-buton/></mj-column></mj-section>"
+	main := `<mjml><mj-body><mj-include path="part" /></mj-body></mjml>`
+	at := strings.Index(inc, "<mj-buton")
+	checkErr(t, "include", parseErr(t, main, ParseOptions{Strict: true, Loader: mapLoader{"part": inc}}),
+		ErrUnexpectedElement, Origin{Include: true, Path: "part"}, Span{at, at + 9})
+	// Other unknown elements are still only raw nodes: no error, no warning.
+	ok := body(`<mj-section><mj-column><blink>x</blink><MJ-X/><o:p/></mj-column></mj-section>`)
+	if e := parseErr(t, ok, ParseOptions{Strict: true}); e != nil {
+		t.Errorf("strict, other elements: %v", e)
+	}
+}
+
+// Strict returns the first finding in the document, whatever its kind.
+func TestStrictFirstFinding(t *testing.T) {
+	src := body(`<mj-section><mj-column><mj-text>a<!-- b</mj-text></mj-column></mj-section><mj-section><mj-column><mj-buton/></mj-column></mj-section>`)
+	at := strings.Index(src, "<!--")
+	checkErr(t, "first", parseErr(t, src, ParseOptions{Strict: true}), ErrBrokenHTML, Origin{}, Span{at, at + 4})
+}
+
+// A template with no finding parses the same in Strict mode.
+func TestStrictCleanTemplate(t *testing.T) {
+	src := body(`<mj-section><mj-column><mj-text>a <b>b</b> <br/> 1 < 2</mj-text>` +
+		`<mj-raw><!--[if mso]><table><tr><td><![endif]--></mj-raw><mj-raw><!--[if mso]></td></tr></table><![endif]--></mj-raw>` +
+		`</mj-column></mj-section>`)
+	a, wa, err := Parse(src, ParseOptions{Loader: mapLoader{}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, wb, err := Parse(src, ParseOptions{Loader: mapLoader{}, Strict: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(wa)+len(wb) != 0 || a.PrintDense() != b.PrintDense() {
+		t.Errorf("warnings %v %v", wa, wb)
+	}
+}
+
+// scanOpaque never panics, and every finding is a span inside the text that
+// starts at "<", in order.
+func TestScanOpaqueRandom(t *testing.T) {
+	pieces := []string{"<", ">", "/", "!", "--", "<!--", "-->", "<![endif]-->", "<!--[if mso]>", "<!--[if !mso]><!-->", "<!--<![endif]-->",
+		"<![CDATA[", "<![if x]>", "<![endif]>", "<mj-a", "<table", "</table>", "<svg", "</svg>", "<script>", "</script>", "<style", "<b", "<br/>",
+		"<span/>", "<o:p/>", `"`, "'", "=", " ", "\n", "é", "x", "1", "]>", "[if"}
+	state := uint32(7)
+	next := func(n int) int {
+		state = state*1664525 + 1013904223
+		return int(state>>8) % n
+	}
+	for range 20000 {
+		var b strings.Builder
+		for k := next(14); k >= 0; k-- {
+			b.WriteString(pieces[next(len(pieces))])
+		}
+		s := b.String()
+		for _, host := range []string{TagMjText, TagMjRaw} {
+			last := -1
+			for _, f := range scanOpaque(s, host) {
+				if f.start < 0 || f.end > len(s) || f.start >= f.end || s[f.start] != '<' || f.start < last || f.msg == "" {
+					t.Fatalf("%q in %s: bad finding %+v", s, host, f)
+				}
+				last = f.start
+			}
+		}
+	}
+}

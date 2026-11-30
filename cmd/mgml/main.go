@@ -7,7 +7,9 @@
 // Commands:
 //
 //	render     compile MJML to HTML (the default output)
-//	validate   parse only; print warnings and errors
+//	validate   parse only; print warnings and errors (--strict: the
+//	           checks on mj-raw, mj-text and the other ending tags, and an
+//	           unknown mj-* element, are errors, not warnings)
 //	json       print the JSON AST
 //	print      print the template as MJML (dense; --pretty to indent)
 //	from-json  same as "render --from-json"
@@ -70,6 +72,7 @@ type config struct {
 	fonts            fontFlags
 	noDefaultFonts   bool
 	pretty           bool
+	strict           bool
 }
 
 func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
@@ -99,6 +102,9 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fs.StringVar(&cfg.includeRoot, "include-root", "", "directory for mj-include paths (default: the input file's directory, or the working directory for stdin)")
 	if cmd != "validate" {
 		fs.StringVar(&cfg.output, "o", "", "write the output to this file instead of standard output")
+	}
+	if cmd == "render" || cmd == "validate" {
+		fs.BoolVar(&cfg.strict, "strict", false, "make these errors, not warnings: an mj-* tag or broken HTML in mj-raw, mj-text and the other ending tags, and an unknown mj-* element")
 	}
 	if cmd == "render" {
 		fs.BoolVar(&cfg.disableComments, "disable-comments", false, "drop comments from the HTML (not those inside mj-raw, mj-text and the other ending tags)")
@@ -188,7 +194,7 @@ func load(src []byte, path string, cfg *config, stderr io.Writer) (*mgml.Documen
 	}
 	srcs := &sources{root: string(src), includes: map[string]string{}}
 	loader := recordingLoader{mgml.NewLocalLoader(root), srcs}
-	doc, warnings, err := mgml.Parse(string(src), mgml.ParseOptions{IncludeLoader: loader})
+	doc, warnings, err := mgml.Parse(string(src), mgml.ParseOptions{IncludeLoader: loader, Strict: cfg.strict})
 	if err != nil {
 		var pe *mgml.ParseError
 		if errors.As(err, &pe) {
@@ -197,7 +203,11 @@ func load(src []byte, path string, cfg *config, stderr io.Writer) (*mgml.Documen
 		return nil, err
 	}
 	for _, w := range warnings {
-		fmt.Fprintf(stderr, "mgml: warning: %s in %s%s\n", w.Kind, w.Origin, srcs.at(w.Origin, &w.Span))
+		msg := ""
+		if w.Message != "" {
+			msg = ": " + w.Message
+		}
+		fmt.Fprintf(stderr, "mgml: warning: %s in %s%s%s\n", w.Kind, w.Origin, srcs.at(w.Origin, &w.Span), msg)
 	}
 	return doc, nil
 }
@@ -258,6 +268,10 @@ func (s *sources) describe(e *mgml.ParseError) string {
 	b.WriteString(s.at(e.Origin, e.Span))
 	if e.Found != "" {
 		fmt.Fprintf(&b, ": </%s> does not close <%s>", e.Found, e.Expected)
+	}
+	if e.Message != "" {
+		b.WriteString(": ")
+		b.WriteString(e.Message)
 	}
 	if e.Err != nil {
 		b.WriteString(": ")

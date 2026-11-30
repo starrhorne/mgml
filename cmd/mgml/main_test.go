@@ -258,3 +258,32 @@ func TestPositions(t *testing.T) {
 		}
 	}
 }
+
+func TestStrictFlag(t *testing.T) {
+	tmpl := "<mjml>\n<mj-body>\n<mj-text>a <mj-buton>b</mj-buton></mj-text>\n</mj-body>\n</mjml>"
+	// Without the flag: a warning with its message, exit 0.
+	for _, cmd := range []string{"validate", "render"} {
+		code, _, errOut := runCLI(t, tmpl, cmd)
+		want := "mgml: warning: uncompiled-element in root template at 3:12: <mj-buton> inside <mj-text> is copied to the email as written; MJML elements are not allowed in HTML content\n"
+		if code != 0 || errOut != want {
+			t.Errorf("%s: code %d, stderr %q", cmd, code, errOut)
+		}
+		// With the flag: an error, exit 1, no output.
+		code, out, errOut := runCLI(t, tmpl, cmd, "--strict")
+		want = "mgml: uncompiled-element in root template at 3:12: <mj-buton> inside <mj-text> is copied to the email as written; MJML elements are not allowed in HTML content\n"
+		if code != 1 || out != "" || errOut != want {
+			t.Errorf("%s --strict: code %d, stdout %q, stderr %q", cmd, code, out, errOut)
+		}
+	}
+	// A clean template renders the same with and without the flag.
+	clean := "<mjml><mj-body><mj-text>a</mj-text></mj-body></mjml>"
+	_, a, _ := runCLI(t, clean, "render")
+	code, b, errOut := runCLI(t, clean, "render", "--strict")
+	if code != 0 || a != b || errOut != "" {
+		t.Errorf("clean: code %d, same output %v, stderr %q", code, a == b, errOut)
+	}
+	// The flag is only for render and validate.
+	if code, _, _ := runCLI(t, clean, "print", "--strict"); code != 2 {
+		t.Errorf("print --strict: code %d, want 2", code)
+	}
+}

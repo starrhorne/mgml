@@ -84,13 +84,18 @@ type ParseOptions struct {
 	// tag, in the file that holds it. Zero (or less) means
 	// DefaultMaxIncludeBytes (8 MiB).
 	MaxIncludeBytes int
-	// Strict makes Parse return the first finding of the checks on opaque
-	// content as a *ParseError, not as a warning: an mj-* tag in the content
-	// of mj-raw, mj-text and the other ending tags (ErrUncompiledElement),
-	// and the broken HTML that the same checks find. It also makes an
-	// unknown mj-* element in a container (for example the typing error
-	// <mj-buton>, which is only an unexpected-element warning otherwise)
-	// an ErrUnexpectedElement error. The default, false, keeps the warnings.
+	// Strict makes Parse return the first finding of the author checks as
+	// a *ParseError, not as a warning. The checks are:
+	//   - an mj-* tag in the content of mj-raw, mj-text and the other ending
+	//     tags (ErrUncompiledElement; see WarnUncompiledElement);
+	//   - broken HTML in that content (ErrBrokenHTML; see WarnBrokenHTML);
+	//   - an unknown mj-* element in a container, for example the typing
+	//     error <mj-buton> (ErrUnexpectedElement, with a Message; it is a
+	//     WarnUnexpectedElement warning when Strict is false).
+	// "First" is the first in the order of the template (include content
+	// counts where the mj-include is). ParseError.Message says what to do.
+	// The default, false, only reports warnings; with no finding, Strict
+	// changes nothing.
 	Strict bool
 }
 

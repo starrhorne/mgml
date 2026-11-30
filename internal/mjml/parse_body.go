@@ -56,7 +56,14 @@ func parseBodyChild(c *cursor, tag token) (Child, error) {
 	}
 	if isUnknownMjElement(tag.local) {
 		// An unknown mj-* element (a typing error such as mj-buton) is
-		// still a raw node, but gets a warning (S5).
+		// still a raw node, but gets a warning (S5), or in Strict mode an
+		// error.
+		if c.st.strict {
+			e := c.errAt(ErrUnexpectedElement, tag.span)
+			e.Message = "<" + tag.local + "> is not an MJML component; it would be copied to the email as written. " +
+				"Fix the name, or remove the element"
+			return nil, e
+		}
 		c.warn(WarnUnexpectedElement, tag.span)
 	}
 	return parseBodyNode(c, tag, tag.local)
