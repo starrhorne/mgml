@@ -9,7 +9,10 @@ historical.
 
 - `go test . -run TestAcceptance` passes all 1,632 corpus cases, every op,
   byte for byte. `tools/acc.sh "" -q` prints `1632/1632`.
-- `go vet ./...` and `gofmt -l .` are clean. Standard library only.
+- `go vet ./...` and `gofmt -l .` are clean. One dependency:
+  `github.com/customerio/go-juicer` (CSS inlining, see below), which brings
+  `github.com/andybalholm/cascadia` and `golang.org/x/net`. Go 1.26 or later
+  (go-juicer needs it).
 - The public API (`Parse`, `FromJSON`, `Render`, `JSON`, `PrintDense`,
   `PrintPretty`, `Title`, `Preview`, the loaders) is fuzzed (`fuzz_test.go`)
   and returns errors instead of panicking.
@@ -22,7 +25,7 @@ historical.
 | `internal/htmltok` | port of the htmlparser 0.2.1 tokenizer (same tokens, spans and failures; returns an error where the Rust crate panics) |
 | `internal/units` | `Pixel`, `Percent`, `Size`, `Spacing` with Rust-compatible `f32` parsing and formatting |
 | `internal/jsonx` | order-preserving JSON tree decoder (depth limit 128) and serde_json string writer |
-| `internal/mjml` | AST, parser, includes, renderer, JSON codec and MJML printer |
+| `internal/mjml` | AST, parser, includes, renderer, JSON codec and MJML printer; `inline_css.go` CSS inlining |
 | `cmd/mgml` | command-line tool: `render`, `validate`, `json`, `print`, `from-json` (`go install github.com/starrhorne/mgml/cmd/mgml@latest`; `mgml <command> -h` lists the flags) |
 
 Inside `internal/mjml`, each element has one `mj_*.go` file with its parse,
@@ -41,6 +44,9 @@ helpers), `render_attr.go` (attribute lookup and typed getters),
 - JSON nesting: 128 levels, which bounds the element depth of a document built
   with `FromJSON`, and so the recursion of render, JSON and print.
 - Inputs (root or include) over 4 GiB return `size-limit`.
+- CSS inlining (only for a document with inline mj-style CSS) refuses HTML
+  over 16 MiB or nested deeper than 1,024 elements: `Render` returns an error
+  wrapping `ErrInlineCSS`.
 - Output size is not limited. Some components are quadratic like mrml's: an
   mj-carousel with n images emits CSS of size O(n^2) (300 images give about
   2 MB of HTML). Callers rendering untrusted templates should bound the input
@@ -55,14 +61,54 @@ helpers), `render_attr.go` (attribute lookup and typed getters),
   `wrappedChildren` field is the override hook (Go embedding has no virtual
   dispatch).
 
+## CSS inlining (no corpus case)
+
+`<mj-style inline="inline">` is applied to the `style` attributes of the
+rendered HTML, as mjml does (mrml does it only with its optional
+`css-inline` feature, which the goldens are built without, so the corpus
+cannot test it; the tests are `inline_css_test.go`, `FuzzInlineCSS` and
+`cmd/mgml`). `Parse` no longer emits the `inline-style-unsupported` warning.
+
+- The head collects the trimmed content of every inline mj-style (direct, or
+  from an mjml-type head include) instead of writing a `<style>`. After the
+  render, if that CSS is not blank, `inlineCSS` (`internal/mjml/inline_css.go`)
+  runs go-juicer, a Go port of juice, the inliner mjml uses, with only that
+  CSS. A document without inline CSS is never re-serialized, so its output is
+  unchanged byte for byte.
+- `<style>` elements already in the document (component CSS, media queries,
+  normal mj-style, css includes) are not read and not removed. A head
+  include with `css-inline="inline"` is still a normal `<style>` (D4).
+- Rules that a style attribute cannot hold (`@media` and other at-rules,
+  `:hover` and other dynamic pseudo-classes, pseudo-elements) go to a new
+  `<style>` at the end of `<head>`. mjml drops them
+  (`insertPreservedExtraCss: false`).
+- An existing declaration in a `style` attribute wins over an inlined one,
+  unless the inlined one is `!important`. `!important` is kept in the
+  attribute (mjml, through juice's defaults, removes it). Inlined
+  declarations come first, then the existing ones.
+- Only `style` attributes change: unlike mjml, no `width`, `height`,
+  `bgcolor`, `align` or `background` attributes are copied from the CSS.
+- Rules a browser rejects are skipped; a selector nothing matches is
+  harmless. Content inside conditional comments (`<!--[if mso]>`) is comment
+  text and is not styled, as in mjml.
+- What re-serialization changes in a document with inline CSS (go-juicer
+  writes what juice writes, not an HTML5 tree): every touched `style`
+  attribute is rewritten as `prop: value; prop: value;`; `attr=""` becomes a
+  bare `attr`; `<input ... />` and other void elements lose the `/`;
+  unbalanced markup gets implied end tags (an unclosed mj-hero fluid `<td>`,
+  a block element inside `<p>`) and stray end tags are dropped; unknown tag
+  names are lowercased. Doctype, `<html>` attributes, conditional comments,
+  entities (`&nbsp;`, `&amp;`, `&quot;` from B3) and template tags
+  (`{{ }}`, `{% %}`, `<% %>`) are kept as written.
+- `Render` recovers a panic in the inliner and returns it as an error.
+- The printer writes `inline="…"` on mj-style (mrml drops it, D14), so a
+  printed document that is parsed again keeps its inlining.
+
 ## Known gaps (no corpus case)
 
 - serde's sequence forms of derived structs (`attributes` as an array for
   `<mjml>` or mj-breakpoint, `{"css":[true]}` for includes) are rejected by
   `FromJSON`.
-- `mj-style inline="inline"` has no inlining effect: the reference is built
-  without mrml's `css-inline` feature, so the style is emitted as a normal
-  `<style>` with an `inline-style-unsupported` warning.
 - Error message wording is informative only (the contract checks kinds,
   origins, spans and fields).
 

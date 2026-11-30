@@ -132,6 +132,7 @@ type variableHeader struct {
 	usedFonts    oset             // first-use order
 	mediaQueries omap[units.Size] // class -> size
 	styles       oset             // exact-string dedup
+	inlineStyles []string         // trimmed inline mj-style content, document order
 }
 
 // addFontFamilies parses a font-family value (B3) and records each name.

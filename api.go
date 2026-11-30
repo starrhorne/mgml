@@ -122,8 +122,11 @@ func (s Span) String() string { return fmt.Sprintf("%d:%d", s.Start, s.End) }
 type WarningKind string
 
 const (
-	WarnUnexpectedAttribute    WarningKind = "unexpected-attribute"
-	WarnDuplicateAttribute     WarningKind = "duplicate-attribute"
+	WarnUnexpectedAttribute WarningKind = "unexpected-attribute"
+	WarnDuplicateAttribute  WarningKind = "duplicate-attribute"
+	// WarnInlineStyleUnsupported is no longer emitted: mj-style
+	// inline="inline" is now applied to style attributes by Render. The
+	// constant is kept for compatibility.
 	WarnInlineStyleUnsupported WarningKind = "inline-style-unsupported"
 	WarnUnexpectedElement      WarningKind = "unexpected-element"
 )
@@ -189,6 +192,11 @@ func (e *ParseError) Error() string {
 }
 
 func (e *ParseError) Unwrap() error { return e.Err }
+
+// ErrInlineCSS is wrapped by every error returned by Document.Render: the
+// CSS of an inline mj-style could not be applied to the rendered HTML (for
+// example, the HTML is over the inliner's 16 MiB input limit).
+var ErrInlineCSS = errors.New("mgml: CSS inlining failed")
 
 // ErrInvalidJSON is wrapped by every error returned when building a document
 // from its JSON form fails.

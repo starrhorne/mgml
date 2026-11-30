@@ -163,7 +163,8 @@ Loader reasons:
 
 Warnings:
 - kinds `unexpected-attribute`, `duplicate-attribute`, `inline-style-unsupported`,
-  `unexpected-element`
+  `unexpected-element` (no case has `inline-style-unsupported`, and mgml no
+  longer emits it; see "Not tested")
 - each with origin and span, compared exactly against the goldens
 
 ## Authoring cases
@@ -295,8 +296,9 @@ Decoding is strict: unknown fields are rejected by both Go and goldengen.
   `attribute("…")` / `attribute_as_*` use), plus `src/prelude/render/` and
   `src/helper/`. Port every non-duplicate scenario from the `#[cfg(test)]`
   modules of what you own.
-- Never use `inline="inline"` on `mj-style` or `css-inline` (CSS inlining is not
-  tested). `TestCorpusIntegrity` allows it only in error cases.
+- Never use `inline="inline"` on `mj-style` or `css-inline`: the goldens are built
+  without mrml's `css-inline` feature, so this suite cannot test CSS inlining
+  (see "Not tested"). `TestCorpusIntegrity` allows it only in error cases.
 - Error manifests: write the case with your best guess (`expect`, `kind`,
   `origin`), then run goldengen. On a mismatch it prints mrml's variant, kind,
   origin, span, attribute, include type, path, reason, message and source, plus a
@@ -438,7 +440,7 @@ examples, not complete lists.
 | D2 | No validation levels (strict/soft/skip); mrml has its own warnings and hard errors. | `warnings/*`, `errors/*` |
 | D3 | No minify or beautify; output is one dense stream. Bytes differ from mjml (whitespace, attribute order), though the 157 upstream fixtures are structurally equivalent. | `upstream/compare/*` |
 | D4 | Head includes: `type="html"` is an `unsupported-include` error, raised only after the loader has loaded the file (unloadable gives `include-load`). `css-inline="inline"` is ignored with an `unexpected-attribute` warning and the CSS is included as a normal `<style>` (mjml inlines it). The `css-inline` kind of `unsupported-include` needs `Css{inline: true}`, which MJML parsing never produces, so it is unreachable through `Parse`; only a JSON AST can contain such a node, and JSON input is never loaded. | `include/errors/head-type-html`, `include/errors/head-type-html-not-loadable`, `include/errors/head-css-inline-ignored` |
-| D5 | CSS inlining (`mj-style inline="inline"`) is not tested at the moment (see "Not tested"). | none |
+| D5 | CSS inlining (`mj-style inline="inline"`): the reference is built without mrml's `css-inline` feature, so it does not inline and the corpus has no such case. mgml inlines like mjml, with differences (see "Not tested"). | none |
 | D6 | Unknown elements: in mj-head a hard `unexpected-element` error; in mj-body and its descendants a raw HTML node (an uppercase `mj-*` too); as a child of `<mjml>` (also mj-style, mj-section, mj-title there) ignored with an `unexpected-element` warning, while warnings inside the ignored element are still reported. | `upstream/compare-error/mj-head-unknown-tag`, `syntax/unknown-mj-element-in-body`, `warnings/unexpected-element-mj-style-in-mjml`, `warnings/warning-inside-ignored-element` |
 | D7 | Duplicate attributes: the first value wins, and each later duplicate gets a `duplicate-attribute` warning at its own span, on every element (`<mjml>`, mj-font, mj-breakpoint, mj-style and mj-include included, B16). A duplicate mj-include `type` is not validated. In JSON input the last value wins at the first key's position. | `warnings/duplicate-attribute-mj-text`, `warnings/duplicate-attribute-mjml`, `warnings/duplicate-attribute-mj-font`, `warnings/duplicate-attribute-mj-include-type`, `json/attributes/duplicate-key` |
 | D8 | Include paths go to the loader as written: resolved against the loader's root, not the including file; no `.mjml` extension fallback; memory keys are not normalised (`./a.mjml` is not `a.mjml`). Local `..` is allowed while it stays inside the root. | `include/errors/memory-no-extension-fallback`, `include/errors/memory-key-not-normalized`, `include/loader/local-dotdot-inside-root` |
@@ -447,7 +449,7 @@ examples, not complete lists.
 | D11 | Include directly under `<mjml>`: no AST node of its own; an included head or body replaces the existing one (last wins). A partial wrapped in `<mjml>` gives an `unexpected-element` warning and is dropped. An mjml-type body include accepts only `mj-*` components, comments and text at its top level (raw HTML or `mj-include` there is `unexpected-element`). | `include/mjml/replaces-existing-head`, `include/mjml/partial-with-mjml-root`, `include/errors/body-toplevel-raw-html`, `include/errors/body-toplevel-include` |
 | D12 | mrml additions: depth limits (64 element levels, counted across includes and inside mj-raw; 8 include levels; include cycles end in `depth-limit`), the warnings API, the JSON AST, the MJML printer, title/preview getters. | `errors/depth-limit-65`, `errors/depth-limit-in-mj-raw`, `include/errors/chain-of-9`, `include/errors/cycle-mutual` |
 | D13 | Numbers are computed and printed as f32 (`33.333332%`, `200.33331px`, VML `0.29999998`) where mjml uses JS doubles. | `layout/body/attr-width-fractional-601px-3-cols`, `interactive/mj-carousel/seven-images` |
-| D14 | Printer: attribute values always double-quoted with `"` as `&quot;`; the pretty print trims and re-indents mj-style lines, while the dense print keeps mj-style content verbatim (B14); pretty print does not preserve whitespace in text; `<mjml>` attributes printed as dir, lang, owa. (It also drops `inline` on mj-style, which the corpus does not use.) Known loss, not fixed: mj-include is printed without children, so an include with inline children prints as an empty include, which loads its file when reparsed. The AST does not record whether an include's children were written inline or loaded, and printing loaded content would turn a reference into a copy, so fixing it needs a new AST field (a JSON shape change). | `print/attr-single-quoted-with-double-quote`, `print/include-body`, `print/mj-style-multiline`, `print/mj-style-newline-between-tokens`, `print/text-mixed-inline`, `print/mjml-attributes-order`, `include/body/with-children-no-load` |
+| D14 | Printer: attribute values always double-quoted with `"` as `&quot;`; the pretty print trims and re-indents mj-style lines, while the dense print keeps mj-style content verbatim (B14); pretty print does not preserve whitespace in text; `<mjml>` attributes printed as dir, lang, owa. The reference also drops `inline` on mj-style; mgml prints it, so a printed document that is parsed again keeps its CSS inlining (no corpus case uses `inline`). Known loss, not fixed: mj-include is printed without children, so an include with inline children prints as an empty include, which loads its file when reparsed. The AST does not record whether an include's children were written inline or loaded, and printing loaded content would turn a reference into a copy, so fixing it needs a new AST field (a JSON shape change). | `print/attr-single-quoted-with-double-quote`, `print/include-body`, `print/mj-style-multiline`, `print/mj-style-newline-between-tokens`, `print/text-mixed-inline`, `print/mjml-attributes-order`, `include/body/with-children-no-load` |
 | D15 | Spans of warnings and errors are correct at every include depth: byte offsets into the file named by the origin (B2; stock mrml shifts them at depth 2 and deeper). Errors raised in the including file after a nested include are not shifted either. | `include/warnings/body-depth-2`, `include/warnings/body-depth-3`, `include/warnings/mjml-level-depth-2`, `include/warnings/attributes-depth-2`, `include/errors/depth-2-head-parse-error`, `include/errors/depth-3-body-parse-error`, `include/errors/depth-2-error-after-nested-include`, `sample/error-nested-include` |
 | D16 | Root: whitespace, a UTF-8 BOM and comments around `<mjml>` are accepted (comments only by the crate-level `mrml::parse`, which goldengen uses, not by the CLI's `Mjml::parse`). Text before or after the root, a second `<mjml>` root and an extra close tag after the root are `syntax` errors. A later `mj-head`/`mj-body` replaces an earlier one silently. | `syntax/bom-before-root`, `syntax/comment-before-mjml`, `errors/syntax-second-root`, `errors/syntax-text-before-root`, `syntax/two-bodies-last-wins` |
 | D17 | Upstream `.html` fixtures are mjml output and are not used; goldens are regenerated from mrml. | `upstream/compare/*` |
@@ -500,12 +502,17 @@ The shared input then fails for both cases with a message naming them, and
 
 ## Not tested
 
-- **CSS inlining is not tested at the moment.** `mj-style inline="inline"` needs
+- **CSS inlining is not tested by this suite.** `mj-style inline="inline"` needs
   mrml's optional `css-inline` feature, which re-serializes the whole document
-  with html5ever. Goldens are built without it. In that build such a style is
-  emitted as a normal `<style>` plus an `inline-style-unsupported` warning; no
-  corpus case relies on this, so the `inline-style-unsupported` warning kind is
-  untested.
+  with html5ever. Goldens are built without it: in that build such a style is
+  emitted as a normal `<style>` plus an `inline-style-unsupported` warning. No
+  corpus case relies on this, so that warning kind is untested.
+  mgml does not follow the reference here: it applies the inline CSS to the
+  `style` attributes with go-juicer (a port of juice, the inliner mjml uses),
+  does not emit the warning, and prints the `inline` attribute (D14). The
+  behaviour, and how it differs from mjml and mrml, is in
+  `docs/port/STATUS.md` ("CSS inlining"); the tests are `inline_css_test.go`,
+  `FuzzInlineCSS` in `fuzz_test.go`, and `cmd/mgml/main_test.go`.
 - The HTTP include loader (`http-loader*` features) and HTTP includes.
 - The `size-limit` error (it needs an input over 4 GiB).
 - The `invalid-format` error: mrml declares `Error::InvalidFormat` but never

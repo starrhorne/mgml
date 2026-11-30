@@ -179,3 +179,43 @@ func TestUsage(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderInlineStyle(t *testing.T) {
+	tmpl := `<mjml><mj-head><mj-style inline="inline">.x { color: green; } @media (max-width: 480px) { .x { color: red; } }</mj-style>` +
+		`<mj-style>.n { color: blue; }</mj-style></mj-head>` +
+		`<mj-body><mj-section><mj-column><mj-text><p class="x">a</p><p class="n">b</p></mj-text></mj-column></mj-section></mj-body></mjml>`
+	path := filepath.Join(t.TempDir(), "inline.mjml")
+	if err := os.WriteFile(path, []byte(tmpl), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, errOut := runCLI(t, "", "render", path)
+	if code != 0 || errOut != "" {
+		t.Fatalf("render: code %d, stderr %q", code, errOut)
+	}
+	for _, want := range []string{
+		`<p class="x" style="color: green;">a</p>`,
+		`<p class="n">b</p>`,
+		`<style type="text/css">.n { color: blue; }</style>`,
+		`@media (max-width: 480px)`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("render output lacks %q", want)
+		}
+	}
+	// No warning for the inline style.
+	if code, _, errOut := runCLI(t, tmpl, "validate"); code != 0 || errOut != "" {
+		t.Errorf("validate: code %d, stderr %q", code, errOut)
+	}
+	// The JSON form keeps the inline attribute, so it renders the same.
+	_, js, _ := runCLI(t, tmpl, "json")
+	if code, out2, errOut := runCLI(t, js, "from-json"); code != 0 || out2 != out {
+		t.Errorf("from-json: code %d, stderr %q, same output: %v", code, errOut, out2 == out)
+	}
+	// An inlining failure (the inliner's 16 MiB input limit) is exit code 1.
+	big := `<mjml><mj-head><mj-style inline="inline">p { color: green; }</mj-style></mj-head><mj-body><mj-raw>` +
+		strings.Repeat("a", 17<<20) + `</mj-raw></mj-body></mjml>`
+	code, out, errOut = runCLI(t, big, "render")
+	if code != 1 || out != "" || !strings.Contains(errOut, "CSS inlining failed") {
+		t.Errorf("too large: code %d, %d bytes out, stderr %.200q", code, len(out), errOut)
+	}
+}

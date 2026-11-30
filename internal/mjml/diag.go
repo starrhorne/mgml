@@ -13,10 +13,9 @@ type Origin struct {
 
 // Warning kinds (same strings as mgml.WarningKind).
 const (
-	WarnUnexpectedAttribute    = "unexpected-attribute"
-	WarnDuplicateAttribute     = "duplicate-attribute"
-	WarnInlineStyleUnsupported = "inline-style-unsupported"
-	WarnUnexpectedElement      = "unexpected-element"
+	WarnUnexpectedAttribute = "unexpected-attribute"
+	WarnDuplicateAttribute  = "duplicate-attribute"
+	WarnUnexpectedElement   = "unexpected-element"
 )
 
 // Error kinds (same strings as mgml.ErrorKind).
