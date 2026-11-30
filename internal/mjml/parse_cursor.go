@@ -221,10 +221,11 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 	case htmltok.ElementClose:
 		local := c.src[t.Local.Start:t.Local.End]
 		if !IsVoidElement(local) {
-			// The close tag must name the innermost open element. Void
-			// close tags keep the B4 rule and are not checked.
+			// The close tag must name the innermost open element, ignoring
+			// ASCII case as HTML does. Void close tags keep the B4 rule and
+			// are not checked.
 			if n := len(st.open); n > 0 {
-				if c.rawQualifiedName(t) != st.open[n-1].name {
+				if !equalFoldASCII(c.rawQualifiedName(t), st.open[n-1].name) {
 					if c.offset > 0 && t.Span.End == len(c.src) {
 						// The close tag of the include wrapper: the
 						// included file ends with an element open.
@@ -253,6 +254,28 @@ func (c *cursor) trackToken(t *htmltok.Token) (skip bool, err error) {
 		}
 	}
 	return false, nil
+}
+
+// equalFoldASCII reports whether a and b are equal when ASCII letters are
+// compared without case (Rust's eq_ignore_ascii_case). Other bytes must
+// match exactly.
+func equalFoldASCII(a, b string) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := 0; i < len(a); i++ {
+		if lowerASCII(a[i]) != lowerASCII(b[i]) {
+			return false
+		}
+	}
+	return true
+}
+
+func lowerASCII(b byte) byte {
+	if 'A' <= b && b <= 'Z' {
+		return b + 'a' - 'A'
+	}
+	return b
 }
 
 // rawQualifiedName is "prefix:local" or "local" of an element token.

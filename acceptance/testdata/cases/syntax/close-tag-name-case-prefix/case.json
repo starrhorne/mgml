@@ -1,0 +1,1 @@
+{"description": "the prefix of a close tag also ignores ASCII case: </O:p> closes <o:p>"}

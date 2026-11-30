@@ -1,5 +1,5 @@
 diff --git a/packages/mrml-core/src/prelude/parser/token.rs b/packages/mrml-core/src/prelude/parser/token.rs
-index 1864ca9..f4be730 100644
+index 1864ca9..ee09a15 100644
 --- a/packages/mrml-core/src/prelude/parser/token.rs
 +++ b/packages/mrml-core/src/prelude/parser/token.rs
 @@ -238,6 +238,19 @@ pub(crate) struct VoidCloseTracker {
@@ -33,7 +33,7 @@ index 1864ca9..f4be730 100644
              }
              Token::ElementEnd {
                  end: htmlparser::ElementEnd::Open,
-@@ -287,12 +301,36 @@ impl<'a> super::MrmlCursor<'a> {
+@@ -287,12 +301,37 @@ impl<'a> super::MrmlCursor<'a> {
                  state.depth += 1;
                  if state.last_start_void {
                      state.open_voids += 1;
@@ -46,11 +46,12 @@ index 1864ca9..f4be730 100644
 +                end: htmlparser::ElementEnd::Close(prefix, local),
                  span,
              } => {
-+                // The close tag must name the innermost open element. Void
-+                // close tags keep the B4 rule and are not checked.
++                // The close tag must name the innermost open element, ignoring
++                // ASCII case as HTML does. Void close tags keep the B4 rule
++                // and are not checked.
 +                if !is_void_element(local.as_str()) {
 +                    if let Some(top) = state.open.last() {
-+                        if *top != qualified(prefix, local) {
++                        if !top.eq_ignore_ascii_case(&qualified(prefix, local)) {
 +                            if !matches!(self.origin, super::Origin::Root)
 +                                && span.end() == self.source.len()
 +                            {

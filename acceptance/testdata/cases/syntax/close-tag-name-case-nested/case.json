@@ -1,0 +1,1 @@
+{"description": "close tag names ignore ASCII case at every depth: </TABLE> closes <Table>"}
