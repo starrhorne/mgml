@@ -107,17 +107,6 @@ func (e *extras) rawExtraAttribute(key string) Opt[string] {
 	return Opt[string]{}
 }
 
-// stubRenderer renders nothing; used by components not implemented yet.
-type stubRenderer struct{ base }
-
-func (r *stubRenderer) render(*renderCursor) {}
-
-func newStub(ctx *renderContext) renderer {
-	r := &stubRenderer{}
-	r.init(r, ctx)
-	return r
-}
-
 // renderChildrenIndexed renders children with only the index set (Node,
 // mj-text, mj-button, mj-table).
 func renderChildrenIndexed(ctx *renderContext, c *renderCursor, children []Child) {

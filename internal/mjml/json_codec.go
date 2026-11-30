@@ -268,12 +268,6 @@ func decodeLeaf(v jsonx.Value, tag string, l *Leaf) error {
 	return decodeNoChildren(f.children)
 }
 
-// childrenOnly builds a decoder for a restricted children context: the given
-// tags (Comment included if listed), no strings, no fallback.
-func childrenOnly(table map[string]decodeFn) func(jsonx.Value) (Child, error) {
-	return func(v jsonx.Value) (Child, error) { return decodeInContext(v, table, false, nil) }
-}
-
 // DecodeJSON decodes the mrml JSON AST.
 func DecodeJSON(data []byte) (*Mjml, error) {
 	v, err := jsonx.Parse(data)

@@ -68,17 +68,6 @@ func (m *AttrMap) index(name string) int {
 	return -1
 }
 
-// Has reports whether name is present, with or without a value.
-func (m *AttrMap) Has(name string) bool { return m.index(name) >= 0 }
-
-// Lookup returns (value, present).
-func (m *AttrMap) Lookup(name string) (Opt[string], bool) {
-	if i := m.index(name); i >= 0 {
-		return m.items[i].Value, true
-	}
-	return Opt[string]{}, false
-}
-
 // Get returns Some only if name is present with a value (raw_attribute).
 func (m *AttrMap) Get(name string) Opt[string] {
 	if i := m.index(name); i >= 0 {

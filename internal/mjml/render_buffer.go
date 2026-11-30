@@ -7,7 +7,6 @@ type buffer struct{ sb strings.Builder }
 
 func (b *buffer) String() string   { return b.sb.String() }
 func (b *buffer) pushStr(s string) { b.sb.WriteString(s) }
-func (b *buffer) pushByte(c byte)  { b.sb.WriteByte(c) }
 func (b *buffer) openTag(name string) {
 	b.sb.WriteByte('<')
 	b.sb.WriteString(name)

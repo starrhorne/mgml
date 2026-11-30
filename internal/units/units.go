@@ -187,9 +187,6 @@ func PixelFromBorder(s string) (Pixel, bool) {
 func (p Pixel) String() string   { return FormatF32(float32(p)) + "px" }
 func (p Percent) String() string { return FormatF32(float32(p)) + "%" }
 
-// Value returns the float value.
-func (p Pixel) Value() float32 { return float32(p) }
-
 // Lower is Pixel::lower: v <= 1 ? 0 : v-1.
 func (p Pixel) Lower() Pixel {
 	if p <= 1 {

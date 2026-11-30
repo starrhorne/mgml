@@ -58,9 +58,6 @@ func (s *oset) Add(v string) bool {
 	return true
 }
 
-// Has reports membership.
-func (s *oset) Has(v string) bool { _, ok := s.idx[v]; return ok }
-
 // Len returns the number of items.
 func (s *oset) Len() int { return len(s.items) }
 

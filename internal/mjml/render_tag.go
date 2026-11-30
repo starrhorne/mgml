@@ -84,15 +84,6 @@ func (t *Tag) maybeStyle(k string, v Opt[string]) *Tag {
 	return t
 }
 
-func (t *Tag) clone() *Tag {
-	return &Tag{
-		name:    t.name,
-		attrs:   append([]kv(nil), t.attrs...),
-		classes: append([]string(nil), t.classes...),
-		styles:  append([]kv(nil), t.styles...),
-	}
-}
-
 func (t *Tag) opening(b *buffer) {
 	b.openTag(t.name)
 	for _, a := range t.attrs {
@@ -120,11 +111,5 @@ func (t *Tag) closed(b *buffer) { t.opening(b); b.closedTag() }
 func (t *Tag) text(b *buffer, s string) {
 	t.open(b)
 	b.pushStr(s)
-	t.close(b)
-}
-
-func (t *Tag) with(b *buffer, body func()) {
-	t.open(b)
-	body()
 	t.close(b)
 }
