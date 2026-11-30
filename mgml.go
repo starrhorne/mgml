@@ -8,7 +8,10 @@ import (
 )
 
 // Document is a parsed MJML document.
-type Document struct{ root *mjml.Mjml }
+type Document struct {
+	root *mjml.Mjml
+	size int // bytes of the source (MJML or JSON), to pre-size the render buffer
+}
 
 // Parse parses an MJML template. The error, if any, is a *ParseError.
 // Parse never panics: a panic (a bug in mgml, or in the include loader)
@@ -40,7 +43,7 @@ func Parse(src string, opts ParseOptions) (doc *Document, warnings []Warning, er
 			Span:   Span(w.Span),
 		})
 	}
-	return &Document{root: root}, warnings, nil
+	return &Document{root: root, size: len(src)}, warnings, nil
 }
 
 // FromJSON builds a document from the mrml JSON AST. Errors wrap
@@ -55,7 +58,8 @@ func FromJSON(data []byte) (doc *Document, err error) {
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrInvalidJSON, err)
 	}
-	return &Document{root: root}, nil
+	// The JSON form is about twice the size of the MJML.
+	return &Document{root: root, size: len(data) / 2}, nil
 }
 
 // Render renders the document to HTML. The error is not nil only when the
@@ -74,6 +78,7 @@ func (d *Document) Render(opts RenderOptions) (html string, err error) {
 		SocialIconOrigin: opts.SocialIconOrigin,
 		Fonts:            opts.Fonts,
 		MaxOutputBytes:   opts.MaxOutputBytes,
+		SourceBytes:      d.size,
 	}
 	if ro.MaxOutputBytes <= 0 {
 		ro.MaxOutputBytes = DefaultMaxOutputBytes

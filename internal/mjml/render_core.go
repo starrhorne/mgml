@@ -13,6 +13,24 @@ type RenderOptions struct {
 	SocialIconOrigin string            // never empty
 	Fonts            map[string]string // never nil; lookup only
 	MaxOutputBytes   int               // > 0; larger output is ErrOutputLimit
+	SourceBytes      int               // size of the source, to pre-size the buffer (S6)
+}
+
+// maxPresize caps the initial size of the render buffer.
+const maxPresize = 4 << 20
+
+// newBuffer returns a buffer with room for about n bytes, capped by the
+// output limit and maxPresize.
+func newBuffer(n int, opts RenderOptions) *buffer {
+	b := &buffer{limit: opts.MaxOutputBytes}
+	n = min(n, maxPresize)
+	if opts.MaxOutputBytes > 0 {
+		n = min(n, opts.MaxOutputBytes+1)
+	}
+	if n > 0 {
+		b.sb.Grow(n)
+	}
+	return b
 }
 
 // ErrOutputLimit is returned by Render when the HTML is larger than

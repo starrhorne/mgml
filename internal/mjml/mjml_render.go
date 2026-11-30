@@ -8,7 +8,8 @@ func (m *Mjml) Render(opts RenderOptions) (string, error) {
 	lang := m.Attributes.Lang.Or("und")
 	dir := m.Attributes.Dir.Or("auto")
 	ctx := &renderContext{opts: opts, header: newHeader(m.Head, lang, dir)}
-	c := &renderCursor{buf: &buffer{limit: opts.MaxOutputBytes}, header: &variableHeader{}}
+	// The HTML is usually 5 to 10 times the size of the MJML.
+	c := &renderCursor{buf: newBuffer(8*opts.SourceBytes, opts), header: &variableHeader{}}
 	if m.Body != nil {
 		m.Body.newRenderer(ctx).render(c)
 	} else {
@@ -18,7 +19,7 @@ func (m *Mjml) Render(opts RenderOptions) (string, error) {
 		return "", ErrOutputLimit
 	}
 	body := c.buf.String()
-	c.buf = &buffer{limit: opts.MaxOutputBytes}
+	c.buf = newBuffer(len(body)+8<<10, opts)
 	b := c.buf
 	b.pushStr("<!doctype html>")
 	b.openTag("html")
