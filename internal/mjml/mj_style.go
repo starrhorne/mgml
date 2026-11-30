@@ -55,16 +55,25 @@ func (e *MjStyle) appendJSON(dst []byte) []byte {
 	return append(dst, '}')
 }
 
-// print: dense is verbatim without inline (B14); pretty re-indents lines.
+// print: dense keeps the content verbatim (B14); pretty re-indents lines.
+// The inline attribute is kept (mrml drops it), so a printed document that
+// is parsed again still has its CSS inlining.
 func (e *MjStyle) print(p *printer) {
+	open := func() {
+		p.openTag(TagMjStyle)
+		if e.Inline.OK {
+			p.attr("inline", e.Inline)
+		}
+		p.closeTag()
+	}
 	if !p.pretty {
-		p.pushStr("<mj-style>")
+		open()
 		p.pushStr(e.Content)
 		p.pushStr("</mj-style>")
 		return
 	}
 	p.indent()
-	p.pushStr("<mj-style>")
+	open()
 	p.newline()
 	p.level++
 	for _, line := range strings.Split(e.Content, "\n") {

@@ -351,3 +351,37 @@ func TestInlineChangesNothingElse(t *testing.T) {
 	}
 	t.Logf("%d documents checked", n)
 }
+
+func TestInlineSurvivesPrint(t *testing.T) {
+	src := doc(inlineStyle(`.x { color: green; }`)+`<mj-style>.n { color: red; }</mj-style>`, `<p class="x">a</p>`)
+	d, _, err := mgml.Parse(src, mgml.ParseOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, err := d.Render(mgml.RenderOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, printed := range map[string]string{"dense": d.PrintDense(), "pretty": d.PrintPretty()} {
+		if !strings.Contains(printed, `<mj-style inline="inline">`) || !strings.Contains(printed, "<mj-style>") {
+			t.Errorf("%s print lost or added the inline attribute:\n%s", name, printed)
+		}
+		got := render(t, printed)
+		switch {
+		case name == "dense" && got != want:
+			t.Errorf("dense print: the reparsed document renders differently")
+		case !strings.Contains(got, `<p class="x" style="color: green;">`):
+			// The pretty print re-indents text (D14), so only the inlining
+			// is compared.
+			t.Errorf("%s print: the reparsed document is not inlined", name)
+		}
+	}
+	// Other values are kept as written, with " as &quot;.
+	d, _, err = mgml.Parse(doc(`<mj-style inline='no"'>.n {}</mj-style>`, "a"), mgml.ParseOptions{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := d.PrintDense(); !strings.Contains(got, `<mj-style inline="no&quot;">.n {}</mj-style>`) {
+		t.Errorf("dense print: %s", got)
+	}
+}

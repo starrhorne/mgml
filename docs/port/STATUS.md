@@ -101,14 +101,14 @@ cannot test it; the tests are `inline_css_test.go`, `FuzzInlineCSS` and
   entities (`&nbsp;`, `&amp;`, `&quot;` from B3) and template tags
   (`{{ }}`, `{% %}`, `<% %>`) are kept as written.
 - `Render` recovers a panic in the inliner and returns it as an error.
+- The printer writes `inline="…"` on mj-style (mrml drops it, D14), so a
+  printed document that is parsed again keeps its inlining.
 
 ## Known gaps (no corpus case)
 
 - serde's sequence forms of derived structs (`attributes` as an array for
   `<mjml>` or mj-breakpoint, `{"css":[true]}` for includes) are rejected by
   `FromJSON`.
-- The printer drops `inline` on mj-style (D14), so a printed document that
-  is parsed again loses its CSS inlining.
 - Error message wording is informative only (the contract checks kinds,
   origins, spans and fields).
 
