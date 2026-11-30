@@ -286,9 +286,18 @@ type Comment struct{ Content string }            // text between <!-- and -->
 type Text struct{ Content string }               // verbatim, never decoded or escaped
 type ConditionalComment struct{ Content string } // the marker only, e.g. "<!--[if mso]>"
 
-// IsVoidElement: area base br col embed hr img input link meta param source track wbr.
+// IsVoidElement: area base br col embed hr img input link meta param source
+// track wbr, ignoring ASCII case as HTML does ("BR" is void).
 func IsVoidElement(local string) bool {
-	switch local {
+	const maxLen = len("source")
+	if len(local) > maxLen {
+		return false
+	}
+	var buf [maxLen]byte
+	for i := 0; i < len(local); i++ {
+		buf[i] = lowerASCII(local[i])
+	}
+	switch string(buf[:len(local)]) {
 	case "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr":
 		return true
 	}

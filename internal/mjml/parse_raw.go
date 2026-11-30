@@ -23,7 +23,7 @@ func parseRawChildren(c *cursor) ([]Child, error) {
 			out = append(out, &Text{Content: t.text})
 		case htmltok.ElementClose:
 			if IsVoidElement(t.local) {
-				if t.local == "br" {
+				if equalFoldASCII(t.local, "br") {
 					out = append(out, &Node{Tag: "br"})
 				}
 				continue

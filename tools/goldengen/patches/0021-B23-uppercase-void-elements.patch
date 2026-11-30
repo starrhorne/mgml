@@ -1,0 +1,52 @@
+diff --git a/packages/mrml-core/src/mj_body/parse.rs b/packages/mrml-core/src/mj_body/parse.rs
+index 924d691..61e3956 100644
+--- a/packages/mrml-core/src/mj_body/parse.rs
++++ b/packages/mrml-core/src/mj_body/parse.rs
+@@ -294,7 +294,7 @@ impl ParseChildren<Vec<MjBodyChild>> for MrmlParser<'_> {
+                 // browsers (and mjml, which passes it through), read `</br>` as
+                 // `<br>`, drop others.
+                 MrmlToken::ElementClose(close) if is_void_element(close.local.as_str()) => {
+-                    if close.local.as_str() == "br" {
++                    if close.local.as_str().eq_ignore_ascii_case("br") {
+                         result.push(MjBodyChild::Node(Node::from("br")));
+                     }
+                 }
+@@ -341,7 +341,7 @@ impl AsyncParseChildren<Vec<MjBodyChild>> for AsyncMrmlParser {
+                 // browsers (and mjml, which passes it through), read `</br>` as
+                 // `<br>`, drop others.
+                 MrmlToken::ElementClose(close) if is_void_element(close.local.as_str()) => {
+-                    if close.local.as_str() == "br" {
++                    if close.local.as_str().eq_ignore_ascii_case("br") {
+                         result.push(MjBodyChild::Node(Node::from("br")));
+                     }
+                 }
+diff --git a/packages/mrml-core/src/mj_raw/parse.rs b/packages/mrml-core/src/mj_raw/parse.rs
+index c1b8af5..17ea81d 100644
+--- a/packages/mrml-core/src/mj_raw/parse.rs
++++ b/packages/mrml-core/src/mj_raw/parse.rs
+@@ -62,7 +62,7 @@ fn parse_raw_children(cursor: &mut MrmlCursor<'_>) -> Result<Vec<MjRawChild>, Er
+             // Stray void end tag: read `</br>` as `<br>` and drop others, like
+             // browsers.
+             MrmlToken::ElementClose(close) if is_void_element(close.local.as_str()) => {
+-                if close.local.as_str() == "br" {
++                if close.local.as_str().eq_ignore_ascii_case("br") {
+                     children.push(MjRawChild::Node(Node::from("br")));
+                 }
+             }
+diff --git a/packages/mrml-core/src/prelude/mod.rs b/packages/mrml-core/src/prelude/mod.rs
+index 1a7c3d0..d174544 100644
+--- a/packages/mrml-core/src/prelude/mod.rs
++++ b/packages/mrml-core/src/prelude/mod.rs
+@@ -61,10 +61,11 @@ pub(crate) fn write_attribute_value<W: std::fmt::Write>(
+ }
+ 
+ // see https://developer.mozilla.org/en-US/docs/Glossary/Void_element
++// ASCII case is ignored, as in HTML (`BR` is void).
+ #[cfg(any(feature = "parse", feature = "print", feature = "render"))]
+ pub(crate) fn is_void_element(tag: &str) -> bool {
+     matches!(
+-        tag,
++        tag.to_ascii_lowercase().as_str(),
+         "area"
+             | "base"
+             | "br"
